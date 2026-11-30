@@ -15,6 +15,9 @@ import {
   Clock3,
   ChevronLeft,
   ChevronRight,
+  Phone,
+  MapPin,
+  X,
 } from "lucide-react";
 
 type StoreService = "Phone Charging" | "Pick Me Later";
@@ -28,6 +31,9 @@ interface DayTiming {
 interface StoreData {
   _id: string;
   name: string;
+  address?: string;
+  addressLink?: string;
+  contactNumber?: string;
   services: StoreService[];
   weeklyTimings?: Record<string, DayTiming>;
   timings?: string;
@@ -138,6 +144,7 @@ function CreateBookingContent() {
   const service = searchParams.get("service") as StoreService | null;
 
   const [store, setStore] = useState<StoreData | null>(null);
+  const [scheduleVisible, setScheduleVisible] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -171,8 +178,19 @@ function CreateBookingContent() {
   const [assignPicker, setAssignPicker] = useState(false);
   const [pickerName, setPickerName] = useState("");
   const [pickerPhone, setPickerPhone] = useState("");
-  const [itemName, setItemName] = useState("");
-  const [itemQuantity, setItemQuantity] = useState("1");
+  const [items, setItems] = useState([{ name: "", quantity: "1" }]);
+  const [itemPhotos, setItemPhotos] = useState<File[]>([]);
+  const [itemPhotoPreviews, setItemPhotoPreviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    const previews = itemPhotos.map((photo) => URL.createObjectURL(photo));
+
+    setItemPhotoPreviews(previews);
+
+    return () => {
+      previews.forEach((preview) => URL.revokeObjectURL(preview));
+    };
+  }, [itemPhotos]);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
   const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
@@ -346,8 +364,7 @@ function CreateBookingContent() {
 
     if (service === "Pick Me Later") {
       details.push(
-        `Item: ${itemName}`,
-        `Quantity: ${itemQuantity}`,
+        `Items: ${items.map((item) => `${item.name} (Qty: ${item.quantity})`).join(", ")}`,
         `Storage Time: ${currentStorageTime}`,
         `Collection Date: ${collectionDate}`,
         `Collection Time: ${collectionTime}`,
@@ -450,15 +467,24 @@ function CreateBookingContent() {
       return;
     }
 
-    if (itemName.trim().length < 2) {
-      setError("Please enter the item name.");
+    if (
+      items.length < 1 ||
+      items.length > 20 ||
+      items.some(
+        (item) =>
+          item.name.trim().length < 2 ||
+          item.name.trim().length > 100 ||
+          !Number.isInteger(Number(item.quantity)) ||
+          Number(item.quantity) < 1 ||
+          Number(item.quantity) > 100,
+      )
+    ) {
+      setError("Please enter valid item names and quantities.");
       return;
     }
 
-    const quantity = Number(itemQuantity);
-
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
-      setError("Please enter a valid item quantity.");
+    if (itemPhotos.length < 1 || itemPhotos.length > 3) {
+      setError("Please upload at least 1 and at most 3 item photos.");
       return;
     }
 
@@ -475,6 +501,7 @@ function CreateBookingContent() {
     }
 
     const startAt = new Date(currentTime);
+startAt.setSeconds(0, 0);
 
     const endAt = new Date(`${collectionDate}T${collectionTime}:00+05:30`);
 
@@ -502,10 +529,39 @@ function CreateBookingContent() {
       return;
     }
 
+    const toMinutes = (time: string): number | null => {
+      const match = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+
+      if (!match) return null;
+
+      let hours = Number(match[1]);
+      const minutes = Number(match[2]);
+      const period = match[3]?.toUpperCase();
+
+      if (hours > 23 || minutes > 59) return null;
+
+      if (period) {
+        if (hours < 1 || hours > 12) return null;
+        hours = (hours % 12) + (period === "PM" ? 12 : 0);
+      }
+
+      return hours * 60 + minutes;
+    };
+
+    const selectedMinutes = toMinutes(collectionTime);
+    const openingMinutes = toMinutes(dayTiming.openTime);
+    const closingMinutes = toMinutes(dayTiming.closeTime);
+
     if (
-      collectionTime < dayTiming.openTime ||
-      collectionTime > dayTiming.closeTime
+      selectedMinutes === null ||
+      openingMinutes === null ||
+      closingMinutes === null
     ) {
+      setError("Store operating hours are invalid.");
+      return;
+    }
+
+    if (selectedMinutes < openingMinutes || selectedMinutes >= closingMinutes) {
       setError(
         `Please select a collection time between ${dayTiming.openTime} and ${dayTiming.closeTime}.`,
       );
@@ -521,25 +577,35 @@ function CreateBookingContent() {
     setError("");
 
     try {
+      const formData = new FormData();
+
+      formData.append("storeId", storeId);
+      formData.append("startAt", startAt.toISOString());
+      formData.append("endAt", endAt.toISOString());
+      formData.append("customerName", customerName.trim());
+      formData.append("customerPhone", customerPhone);
+      formData.append(
+        "items",
+        JSON.stringify(
+          items.map((item) => ({
+            name: item.name.trim(),
+            quantity: Number(item.quantity),
+          })),
+        ),
+      );
+      formData.append("assignPicker", String(assignPicker));
+      formData.append("pickerName", assignPicker ? pickerName.trim() : "");
+      formData.append("pickerPhone", assignPicker ? pickerPhone : "");
+
+      itemPhotos.forEach((photo) => {
+        formData.append("itemPhotos", photo);
+      });
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/bookings/pick-me-later`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            storeId,
-            startAt: startAt.toISOString(),
-            endAt: endAt.toISOString(),
-            customerName: customerName.trim(),
-            customerPhone,
-            itemName: itemName.trim(),
-            itemQuantity: quantity,
-            assignPicker,
-            pickerName: assignPicker ? pickerName.trim() : "",
-            pickerPhone: assignPicker ? pickerPhone : "",
-          }),
+          body: formData,
         },
       );
 
@@ -636,32 +702,69 @@ function CreateBookingContent() {
   return (
     <main className="min-h-screen bg-[#F5F8FA] px-4 pb-28 pt-5 text-[#142D46] sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl">
-        <header className="mb-5 flex items-center gap-3">
-          <button
-            onClick={() => router.back()}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm"
-            aria-label="Go back"
-          >
-            <ArrowLeft size={21} />
-          </button>
-          <h1 className="text-lg font-bold sm:text-xl">Create Booking</h1>
+        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:gap-5">
+          {/* Store details */}
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              onClick={() => router.back()}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F8FA] text-[#142D46] transition hover:bg-[#E4F7F3]"
+              aria-label="Go back"
+            >
+              <ArrowLeft size={21} />
+            </button>
+
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3] text-[#00BFA5]">
+              <Store size={25} />
+            </div>
+
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-[#142D46] sm:text-lg">
+                {store.name}
+              </h1>
+              <p className="text-xs text-[#7B8798]">{service}</p>
+            </div>
+          </div>
+
+          <div className="hidden h-10 w-px shrink-0 bg-[#E7EDF1] lg:block" />
+
+          {/* Contact number and store timings */}
+          <div className="flex shrink-0 flex-wrap items-center gap-3 sm:gap-5">
+            <div className="flex items-center gap-2">
+              <Phone size={16} className="shrink-0 text-[#00A98F]" />
+              <a
+                href={`tel:+91${store.contactNumber || ""}`}
+                className="whitespace-nowrap text-xs font-semibold text-[#142D46] hover:text-[#00A98F]"
+              >
+                {store.contactNumber
+                  ? `+91 ${store.contactNumber}`
+                  : "Contact unavailable"}
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setScheduleVisible(true)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-3xl px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:underline cursor-pointer"
+            >
+              <Clock3 size={16} />
+              Store Timings
+            </button>
+          </div>
+
+          {/* Address gets the remaining width */}
+          <div className="flex min-w-0 flex-1 items-start gap-2 border-t border-[#E7EDF1] pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+            <MapPin size={17} className="mt-0.5 shrink-0 text-[#00A98F]" />
+            <p className="text-xs leading-relaxed text-[#64748B]">
+              {store.address || "Address unavailable"}
+            </p>
+          </div>
         </header>
 
         <div className="mx-auto w-full max-w-6xl space-y-5">
-          <section className="flex items-center gap-4 rounded-2xl border border-[#E7EDF1] bg-white p-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3] text-[#00BFA5]">
-              <Store size={27} />
-            </div>
-            <div className="min-w-0">
-              <h2 className="truncate font-bold">{store.name}</h2>
-              <p className="mt-1 text-sm text-[#7B8798]">{service}</p>
-            </div>
-          </section>
-
           {service === "Phone Charging" ? (
             <>
               <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
-                <h2 className="font-bold">Select Date</h2>
+                <h2 className="font-bold">Today's Date</h2>
                 <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E7EDF1] p-4">
                   <CalendarDays className="shrink-0 text-[#00A98F]" />
                   <span className="text-sm font-semibold sm:text-base">
@@ -855,7 +958,7 @@ function CreateBookingContent() {
               </p>
             </>
           ) : (
-            <section className="space-y-5 rounded-2xl border border-[#E7EDF1] bg-white p-5">
+            <section className="flex flex-col gap-5 rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <CalendarClock className="text-[#00BFA5]" size={25} />
                 <div>
@@ -866,7 +969,7 @@ function CreateBookingContent() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_1fr] sm:gap-x-5">
+              <div className="order-1 grid grid-cols-1 items-start gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:gap-x-5">
                 <div className="order-1 sm:col-start-1 sm:row-start-1">
                   <label className="mb-2 block text-sm font-semibold text-[#142D46]">
                     Storage time
@@ -882,7 +985,7 @@ function CreateBookingContent() {
                   </div>
                 </div>
 
-                <div>
+                <div className="order-2 min-w-0 sm:col-start-2 sm:row-start-1 sm:row-span-3">
                   <label className="mb-2 block text-sm font-semibold text-[#142D46]">
                     Collection date
                   </label>
@@ -1058,7 +1161,8 @@ function CreateBookingContent() {
                 </div>
               </div>
 
-              <div className="border-t border-[#E7EDF1] pt-4">
+              {/* Customer details pickme */}
+              <div className="order-2 border-t border-[#E7EDF1] pt-4">
                 <h3 className="mb-3 text-sm font-bold text-[#142D46]">
                   Your details
                 </h3>
@@ -1104,85 +1208,251 @@ function CreateBookingContent() {
                 </div>
               </div>
 
-              <div className="border-t border-[#E7EDF1] pt-4">
-                <h3 className="mb-3 text-sm font-bold text-[#142D46]">
-                  Item details
-                </h3>
+              {/* Item details */}
+              <div className="order-3 border-t border-[#E7EDF1] pt-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-[#142D46]">
+                    Item details
+                  </h3>
+                  <span className="text-xs text-[#7B8798]">
+                    {items.length}/20 items
+                  </span>
+                </div>
 
-                <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-                  <input
-                    value={itemName}
-                    onChange={(event) => setItemName(event.target.value)}
-                    placeholder="Enter item name"
-                    maxLength={100}
-                    className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                  />
+                <div className="space-y-3">
+                  {items.map((item, index) => (
+                    <div
+                      key={index}
+                      className="grid grid-cols-[minmax(0,1fr)_100px_auto] items-center gap-2"
+                    >
+                      <input
+                        value={item.name}
+                        onChange={(event) =>
+                          setItems((current) =>
+                            current.map((entry, i) =>
+                              i === index
+                                ? { ...entry, name: event.target.value }
+                                : entry,
+                            ),
+                          )
+                        }
+                        placeholder="Item name"
+                        maxLength={100}
+                        className="min-w-0 rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                      />
 
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    value={itemQuantity}
-                    onChange={(event) => setItemQuantity(event.target.value)}
-                    placeholder="Quantity"
-                    className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                  />
+                      <input
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={item.quantity}
+                        onChange={(event) =>
+                          setItems((current) =>
+                            current.map((entry, i) =>
+                              i === index
+                                ? { ...entry, quantity: event.target.value }
+                                : entry,
+                            ),
+                          )
+                        }
+                        placeholder="Qty"
+                        className="w-full rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                      />
+
+                      {items.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setItems((current) =>
+                              current.filter((_, i) => i !== index),
+                            )
+                          }
+                          className="px-2 text-sm font-semibold text-red-500 hover:text-red-700"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <span className="w-[54px]" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={items.length >= 20}
+                  onClick={() =>
+                    setItems((current) => [
+                      ...current,
+                      { name: "", quantity: "1" },
+                    ])
+                  }
+                  className="mt-3 flex items-center gap-2 rounded-lg bg-[#E4F7F3] px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:bg-[#D3F2EB] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span className="text-lg leading-none">+</span>
+                  Add another item
+                </button>
+              </div>
+
+              <div className="order-4 border-t border-[#E7EDF1] pt-4">
+                <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                  {/* Item photos */}
+                  <div>
+                    <h3 className="text-sm font-bold text-[#142D46]">
+                      Item photos <span className="text-red-500">*</span>
+                    </h3>
+                    <p className="mt-1 mb-3 text-xs text-[#7B8798]">
+                      Upload 1 to 3 photos of all your items. Maximum 5MB each.
+                    </p>
+
+                    <div className="grid max-w-md grid-cols-3 gap-3">
+                      {itemPhotoPreviews.map((preview, index) => (
+                        <div
+                          key={preview}
+                          className="relative aspect-square overflow-hidden rounded-xl border border-[#E7EDF1]"
+                        >
+                          <img
+                            src={preview}
+                            alt={`Item photo ${index + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItemPhotos((current) =>
+                                current.filter((_, i) => i !== index),
+                              )
+                            }
+                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-sm font-bold text-white"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+
+                      {itemPhotos.length < 3 && (
+                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] transition hover:bg-[#E4F7F3]">
+                          <span className="text-3xl text-[#00A98F]">+</span>
+                          <span className="text-xs font-semibold text-[#008F79]">
+                            Add photo
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            className="hidden"
+                            onChange={(event) => {
+                              const selectedFiles = Array.from(
+                                event.target.files || [],
+                              );
+
+                              if (
+                                selectedFiles.some(
+                                  (file) =>
+                                    ![
+                                      "image/jpeg",
+                                      "image/png",
+                                      "image/webp",
+                                    ].includes(file.type) ||
+                                    file.size > 5 * 1024 * 1024,
+                                )
+                              ) {
+                                setError(
+                                  "Use JPEG, PNG, or WEBP photos up to 5MB each.",
+                                );
+                                event.target.value = "";
+                                return;
+                              }
+
+                              if (
+                                itemPhotos.length + selectedFiles.length >
+                                3
+                              ) {
+                                setError(
+                                  "You can upload a maximum of 3 photos.",
+                                );
+                                event.target.value = "";
+                                return;
+                              }
+
+                              setItemPhotos((current) => [
+                                ...current,
+                                ...selectedFiles,
+                              ]);
+                              setError("");
+                              event.target.value = "";
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+
+                    <p className="mt-2 text-xs text-[#7B8798]">
+                      {itemPhotos.length}/3 photos selected
+                      {itemPhotos.length === 0 &&
+                        " · At least one photo is required"}
+                    </p>
+                  </div>
+
+                  {/* Picker assignment */}
+                  <div className="border-t border-[#E7EDF1] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={assignPicker}
+                        onChange={(event) => {
+                          setAssignPicker(event.target.checked);
+                          if (!event.target.checked) {
+                            setPickerName("");
+                            setPickerPhone("");
+                          }
+                        }}
+                        className="mt-0.5 h-4 w-4 accent-[#00BFA5]"
+                      />
+                      <span className="text-sm font-semibold text-[#142D46]">
+                        Assign someone else to collect this item
+                      </span>
+                    </label>
+
+                    {assignPicker && (
+                      <div className="mt-4 space-y-3">
+                        <input
+                          value={pickerName}
+                          onChange={(event) =>
+                            setPickerName(event.target.value)
+                          }
+                          placeholder="Picker's full name"
+                          maxLength={100}
+                          className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                        />
+
+                        <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
+                          <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                            +91
+                          </span>
+                          <input
+                            value={pickerPhone}
+                            onChange={(event) =>
+                              setPickerPhone(
+                                event.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 10),
+                              )
+                            }
+                            placeholder="10-digit mobile number"
+                            inputMode="numeric"
+                            maxLength={10}
+                            className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="border-t border-[#E7EDF1] pt-4">
-                <label className="flex cursor-pointer items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={assignPicker}
-                    onChange={(event) => {
-                      setAssignPicker(event.target.checked);
-                      if (!event.target.checked) {
-                        setPickerName("");
-                        setPickerPhone("");
-                      }
-                    }}
-                    className="h-4 w-4 accent-[#00BFA5]"
-                  />
-                  <span className="text-sm font-semibold text-[#142D46]">
-                    Assign someone else to collect this item
-                  </span>
-                </label>
-
-                {assignPicker && (
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <input
-                      value={pickerName}
-                      onChange={(event) => setPickerName(event.target.value)}
-                      placeholder="Picker's full name"
-                      maxLength={100}
-                      className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                    />
-
-                    <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                      <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
-                        +91
-                      </span>
-
-                      <input
-                        value={pickerPhone}
-                        onChange={(event) =>
-                          setPickerPhone(
-                            event.target.value.replace(/\D/g, "").slice(0, 10),
-                          )
-                        }
-                        placeholder="10-digit mobile number"
-                        inputMode="numeric"
-                        maxLength={10}
-                        className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {error && (
-                <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
+                <p className="order-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
                   {error}
                 </p>
               )}
@@ -1195,15 +1465,21 @@ function CreateBookingContent() {
                   !/^\d{10}$/.test(customerPhone) ||
                   !collectionDate ||
                   !collectionTime ||
-                  itemName.trim().length < 2 ||
-                  !Number.isInteger(Number(itemQuantity)) ||
-                  Number(itemQuantity) < 1 ||
-                  Number(itemQuantity) > 100 ||
+                  items.length < 1 ||
+                  items.length > 20 ||
+                  items.some(
+                    (item) =>
+                      item.name.trim().length < 2 ||
+                      item.name.trim().length > 100 ||
+                      !Number.isInteger(Number(item.quantity)) ||
+                      Number(item.quantity) < 1 ||
+                      Number(item.quantity) > 100,
+                  ) ||
                   (assignPicker &&
                     (pickerName.trim().length < 2 ||
                       !/^\d{10}$/.test(pickerPhone)))
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-6 py-3.5 font-semibold text-white transition hover:bg-[#00A890] disabled:cursor-not-allowed disabled:opacity-60"
+                className="order-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-6 py-3.5 font-semibold text-white transition hover:bg-[#00A890] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -1332,6 +1608,84 @@ function CreateBookingContent() {
                 </button>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Weekly Store Schedule Popup */}
+      {scheduleVisible && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#123d4a]/40 p-4 backdrop-blur-sm"
+          onClick={() => setScheduleVisible(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="schedule-popup-title"
+            className="w-full max-w-md rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-2xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <h3
+                  id="schedule-popup-title"
+                  className="text-lg font-bold text-[#123d4a]"
+                >
+                  Weekly Schedule
+                </h3>
+                <p className="mt-1 text-sm text-[#70858a]">{store.name}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setScheduleVisible(false)}
+                aria-label="Close schedule"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#70858a] transition hover:bg-[#eaf8f6]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {(
+                [
+                  { key: "monday", label: "Monday" },
+                  { key: "tuesday", label: "Tuesday" },
+                  { key: "wednesday", label: "Wednesday" },
+                  { key: "thursday", label: "Thursday" },
+                  { key: "friday", label: "Friday" },
+                  { key: "saturday", label: "Saturday" },
+                  { key: "sunday", label: "Sunday" },
+                ] as const
+              ).map(({ key, label }) => {
+                const timing = store.weeklyTimings?.[key];
+
+                return (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-3 border-b border-[#edf2f1] pb-3 last:border-0"
+                  >
+                    <span className="text-sm font-semibold text-[#123d4a]">
+                      {label}
+                    </span>
+
+                    {timing?.isClosed ? (
+                      <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+                        Closed
+                      </span>
+                    ) : timing?.openTime && timing?.closeTime ? (
+                      <span className="text-right text-sm font-medium text-[#536b72]">
+                        {timing.openTime} – {timing.closeTime}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-[#829397]">
+                        Not configured
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

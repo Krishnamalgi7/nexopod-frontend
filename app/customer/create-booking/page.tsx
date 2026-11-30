@@ -150,6 +150,7 @@ function CreateBookingContent() {
   const [error, setError] = useState("");
 
   const [slots, setSlots] = useState<ChargingSlot[]>([]);
+
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
 
@@ -161,6 +162,7 @@ function CreateBookingContent() {
     return () => clearInterval(timer);
   }, []);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+
   const [duration, setDuration] = useState<number>(30);
 
   const [customerName, setCustomerName] = useState("");
@@ -225,6 +227,74 @@ function CreateBookingContent() {
   const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
 
   const [selectedDate] = useState(() => new Date());
+
+  const selectedDayName = selectedDate
+    .toLocaleDateString("en-US", { weekday: "long" })
+    .toLowerCase();
+
+  const isStoreClosed =
+    store?.weeklyTimings?.[selectedDayName]?.isClosed === true;
+
+  const selectedDayTiming = store?.weeklyTimings?.[selectedDayName];
+
+  const parseTimeToMinutes = (time?: string) => {
+    if (!time) return null;
+
+    const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return null;
+
+    let hour = Number(match[1]);
+    const minute = Number(match[2]);
+
+    if (hour < 1 || hour > 12 || minute > 59) return null;
+
+    if (match[3].toUpperCase() === "AM" && hour === 12) hour = 0;
+    if (match[3].toUpperCase() === "PM" && hour !== 12) hour += 12;
+
+    return hour * 60 + minute;
+  };
+
+  const currentTimeParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(new Date(currentTime));
+
+  const currentHour = Number(
+    currentTimeParts.find((part) => part.type === "hour")?.value,
+  );
+  const currentMinute = Number(
+    currentTimeParts.find((part) => part.type === "minute")?.value,
+  );
+  const currentPeriod = currentTimeParts.find(
+    (part) => part.type === "dayPeriod",
+  )?.value;
+
+  const currentMinutes =
+    ((currentHour % 12) + (currentPeriod === "PM" ? 12 : 0)) * 60 +
+    currentMinute;
+
+  const closingMinutes = parseTimeToMinutes(selectedDayTiming?.closeTime);
+
+  const openingMinutes = parseTimeToMinutes(selectedDayTiming?.openTime);
+
+  const isOutsideOperatingHours =
+    openingMinutes === null ||
+    closingMinutes === null ||
+    currentMinutes < openingMinutes ||
+    currentMinutes >= closingMinutes;
+
+  const isDurationAllowed = (minutes: number) =>
+    !isStoreClosed &&
+    closingMinutes !== null &&
+    currentMinutes + minutes <= closingMinutes;
+
+  useEffect(() => {
+    if (isStoreClosed || isOutsideOperatingHours) {
+      setSelectedSlot(null);
+    }
+  }, [isStoreClosed, isOutsideOperatingHours]);
 
   const formatDate = (date: Date) => {
     const year = date.getFullYear();
@@ -782,6 +852,18 @@ function CreateBookingContent() {
                   </span>
                 </div>
 
+                {isStoreClosed && (
+                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                    <p className="text-sm font-semibold text-red-700">
+                      Shop is closed today.
+                    </p>
+                    <p className="mt-1 text-xs text-red-600">
+                      Phone Charging is currently unavailable. Please visit on
+                      an open day.
+                    </p>
+                  </div>
+                )}
+
                 {availabilityLoading ? (
                   <div className="flex justify-center py-10">
                     <Loader2 className="h-6 w-6 animate-spin text-[#00BFA5]" />
@@ -794,13 +876,19 @@ function CreateBookingContent() {
                       return (
                         <button
                           key={slot.slotNumber}
-                          disabled={!slot.isAvailable}
+                          disabled={
+                            isStoreClosed ||
+                            isOutsideOperatingHours ||
+                            !slot.isAvailable
+                          }
                           onClick={() => setSelectedSlot(slot.slotNumber)}
                           className={`rounded-xl border p-4 text-center transition ${
-                            selected
-                              ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
-                              : slot.isOccupied
-                                ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8]"
+                            isStoreClosed ||
+                            isOutsideOperatingHours ||
+                            !slot.isAvailable
+                              ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8]"
+                              : selected
+                                ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
                                 : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
                           }`}
                         >
@@ -808,11 +896,15 @@ function CreateBookingContent() {
                             Slot {slot.slotNumber}
                           </div>
                           <div className="mt-1 text-xs">
-                            {selected
-                              ? "Selected"
-                              : slot.isOccupied
-                                ? "Occupied"
-                                : "Available"}
+                            {isStoreClosed
+                              ? "Shop Closed"
+                              : isOutsideOperatingHours
+                                ? "Outside Hours"
+                                : selected
+                                  ? "Selected"
+                                  : slot.isOccupied
+                                    ? "Occupied"
+                                    : "Available"}
                           </div>
 
                           {slot.isOccupied && getSlotCountdown(slot) && (
@@ -843,20 +935,32 @@ function CreateBookingContent() {
               <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
                 <h2 className="font-bold">Select Charging Duration</h2>
                 <div className="mt-4 grid grid-cols-4 gap-2">
-                  {[15, 30, 45, 60].map((minutes) => (
-                    <button
-                      key={minutes}
-                      onClick={() => setDuration(minutes)}
-                      className={`rounded-xl border px-2 py-3 text-sm font-semibold ${
-                        duration === minutes
-                          ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
-                          : "border-[#E7EDF1] bg-white text-[#142D46]"
-                      }`}
-                    >
-                      {minutes} min
-                    </button>
-                  ))}
+                  {[15, 30, 45, 60].map((minutes) => {
+                    const allowed = isDurationAllowed(minutes);
+
+                    return (
+                      <button
+                        key={minutes}
+                        disabled={!allowed}
+                        onClick={() => setDuration(minutes)}
+                        className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
+                          !allowed
+                            ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8] opacity-60"
+                            : duration === minutes
+                              ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
+                              : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
+                        }`}
+                      >
+                        {minutes} min
+                      </button>
+                    );
+                  })}
                 </div>
+
+                <p className="mt-3 text-xs text-[#7B8798]">
+                  Durations that extend beyond the shop's closing time are
+                  unavailable.
+                </p>
               </section>
 
               <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">

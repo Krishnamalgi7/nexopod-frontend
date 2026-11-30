@@ -1,5 +1,4 @@
 "use client";
-import { jsPDF } from "jspdf";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -18,6 +17,8 @@ import {
   Phone,
   MapPin,
   X,
+  Camera,
+  ImagePlus,
 } from "lucide-react";
 
 type StoreService = "Phone Charging" | "Pick Me Later";
@@ -182,6 +183,34 @@ function CreateBookingContent() {
   const [itemPhotos, setItemPhotos] = useState<File[]>([]);
   const [itemPhotoPreviews, setItemPhotoPreviews] = useState<string[]>([]);
 
+  const handleItemPhotoChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const selectedFiles = Array.from(event.target.files || []);
+
+    if (
+      selectedFiles.some(
+        (file) =>
+          !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+          file.size > 5 * 1024 * 1024,
+      )
+    ) {
+      setError("Use JPEG, PNG, or WEBP photos up to 5MB each.");
+      event.target.value = "";
+      return;
+    }
+
+    if (itemPhotos.length + selectedFiles.length > 3) {
+      setError("You can upload a maximum of 3 photos.");
+      event.target.value = "";
+      return;
+    }
+
+    setItemPhotos((current) => [...current, ...selectedFiles]);
+    setError("");
+    event.target.value = "";
+  };
+
   useEffect(() => {
     const previews = itemPhotos.map((photo) => URL.createObjectURL(photo));
 
@@ -330,64 +359,6 @@ function CreateBookingContent() {
     return () => clearInterval(interval);
   }, [service, storeId, fetchAvailability]);
 
-  // currently not in use
-  const downloadBookingPDF = () => {
-    if (!confirmedBooking) return;
-
-    const doc = new jsPDF();
-
-    doc.setFontSize(20);
-    doc.setTextColor(0, 143, 121);
-    doc.text("NexoPod", 20, 25);
-
-    doc.setFontSize(16);
-    doc.setTextColor(20, 45, 70);
-    doc.text("Booking Confirmation", 20, 40);
-
-    doc.setFontSize(11);
-    doc.setTextColor(60, 60, 60);
-
-    const details = [
-      `Booking Reference: ${confirmedBooking.bookingReference || "Not available"}`,
-      `Store: ${store?.name || "NexoPod Store"}`,
-      `Service: ${service || "N/A"}`,
-      `Customer Name: ${confirmedBooking.customerName || customerName}`,
-      `Phone Number: ${confirmedBooking.customerPhone || customerPhone}`,
-    ];
-
-    if (service === "Phone Charging") {
-      details.push(
-        `Charging Slot: ${confirmedBooking.slotNumber}`,
-        `Duration: ${confirmedBooking.durationMinutes} minutes`,
-      );
-    }
-
-    if (service === "Pick Me Later") {
-      details.push(
-        `Items: ${items.map((item) => `${item.name} (Qty: ${item.quantity})`).join(", ")}`,
-        `Storage Time: ${currentStorageTime}`,
-        `Collection Date: ${collectionDate}`,
-        `Collection Time: ${collectionTime}`,
-        `Collection Method: ${assignPicker ? "Assigned Picker" : "Self Collection"}`,
-      );
-    }
-
-    details.forEach((detail, index) => {
-      doc.text(detail, 20, 60 + index * 10);
-    });
-
-    doc.setFontSize(9);
-    doc.text(
-      "Thank you for choosing NexoPod!",
-      20,
-      60 + details.length * 10 + 15,
-    );
-
-    doc.save(
-      `NexoPod-Booking-${confirmedBooking.bookingReference || confirmedBooking._id}.pdf`,
-    );
-  };
-
   const handleConfirmBooking = async () => {
     if (!storeId || !selectedSlot) {
       setError("Please select an available charging slot.");
@@ -501,7 +472,7 @@ function CreateBookingContent() {
     }
 
     const startAt = new Date(currentTime);
-startAt.setSeconds(0, 0);
+    startAt.setSeconds(0, 0);
 
     const endAt = new Date(`${collectionDate}T${collectionTime}:00+05:30`);
 
@@ -1331,59 +1302,35 @@ startAt.setSeconds(0, 0);
                       ))}
 
                       {itemPhotos.length < 3 && (
-                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] transition hover:bg-[#E4F7F3]">
-                          <span className="text-3xl text-[#00A98F]">+</span>
-                          <span className="text-xs font-semibold text-[#008F79]">
-                            Add photo
+                        <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] p-3">
+                          <span className="text-2xl font-semibold text-[#00A98F]">
+                            +
                           </span>
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            multiple
-                            className="hidden"
-                            onChange={(event) => {
-                              const selectedFiles = Array.from(
-                                event.target.files || [],
-                              );
 
-                              if (
-                                selectedFiles.some(
-                                  (file) =>
-                                    ![
-                                      "image/jpeg",
-                                      "image/png",
-                                      "image/webp",
-                                    ].includes(file.type) ||
-                                    file.size > 5 * 1024 * 1024,
-                                )
-                              ) {
-                                setError(
-                                  "Use JPEG, PNG, or WEBP photos up to 5MB each.",
-                                );
-                                event.target.value = "";
-                                return;
-                              }
+                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00BFA5] px-2 py-2 text-xs font-semibold text-white transition hover:bg-[#00A98F]">
+                            <Camera size={15} />
+                            Take Photo
+                            <input
+                              type="file"
+                              accept="image/*"
+                              capture="environment"
+                              className="hidden"
+                              onChange={handleItemPhotoChange}
+                            />
+                          </label>
 
-                              if (
-                                itemPhotos.length + selectedFiles.length >
-                                3
-                              ) {
-                                setError(
-                                  "You can upload a maximum of 3 photos.",
-                                );
-                                event.target.value = "";
-                                return;
-                              }
-
-                              setItemPhotos((current) => [
-                                ...current,
-                                ...selectedFiles,
-                              ]);
-                              setError("");
-                              event.target.value = "";
-                            }}
-                          />
-                        </label>
+                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#BCEDE2] bg-white px-2 py-2 text-xs font-semibold text-[#008F79] transition hover:bg-[#E4F7F3]">
+                            <ImagePlus size={15} />
+                            Gallery
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              multiple
+                              className="hidden"
+                              onChange={handleItemPhotoChange}
+                            />
+                          </label>
+                        </div>
                       )}
                     </div>
 
@@ -1521,6 +1468,73 @@ startAt.setSeconds(0, 0);
                   </p>
                 </>
               )}
+
+              {service === "Pick Me Later" && (
+                <div className="mt-3 space-y-2 border-t border-[#BCEDE2] pt-3 text-sm text-[#142D46]">
+                  <p>
+                    <span className="font-semibold">Storage Time: </span>
+                    {new Date(confirmedBooking.startAt).toLocaleString(
+                      "en-IN",
+                      {
+                        timeZone: "Asia/Kolkata",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      },
+                    )}
+                  </p>
+
+                  <p>
+                    <span className="font-semibold">Collection Time: </span>
+                    {new Date(confirmedBooking.endAt).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: true,
+                    })}
+                  </p>
+
+                  <div>
+                    <p className="font-semibold">Items Stored:</p>
+                    {confirmedBooking.items?.map(
+                      (
+                        item: { name: string; quantity: number },
+                        index: number,
+                      ) => (
+                        <p key={index}>
+                          {item.name} × {item.quantity}
+                        </p>
+                      ),
+                    )}
+                  </div>
+
+                  <p>
+                    <span className="font-semibold">Collection Method: </span>
+                    {confirmedBooking.assignPicker
+                      ? "Assigned Picker"
+                      : "Self Collection"}
+                  </p>
+
+                  {confirmedBooking.assignPicker && (
+                    <>
+                      <p>
+                        <span className="font-semibold">Picker: </span>
+                        {confirmedBooking.pickerName}
+                      </p>
+                      <p>
+                        <span className="font-semibold">Picker Phone: </span>
+                        +91 {confirmedBooking.pickerPhone}
+                      </p>
+                    </>
+                  )}
+                </div>
+              )}
             </section>
           )}
         </div>
@@ -1574,37 +1588,109 @@ startAt.setSeconds(0, 0);
             ) : (
               <>
                 <p className="mt-2 text-center text-sm text-[#7B8798]">
-                  Your booking has been successfully confirmed.
+                  Your Pick Me Later storage booking has been confirmed
+                  successfully.
                 </p>
 
-                <div className="mt-5 rounded-xl bg-[#F5F8FA] p-4">
-                  <p className="text-xs font-medium text-[#7B8798]">
-                    Booking Reference
-                  </p>
-                  <p className="mt-1 break-all text-sm font-bold text-[#142D46]">
-                    {confirmedBooking.bookingReference || "Not available"}
-                  </p>
+                <div className="mt-5 max-h-[55vh] space-y-3 overflow-y-auto rounded-xl bg-[#F5F8FA] p-4">
+                  <div>
+                    <p className="text-xs text-[#7B8798]">Booking Reference</p>
+                    <p className="font-bold text-[#142D46]">
+                      {confirmedBooking.bookingReference || "Not available"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-[#7B8798]">Customer</p>
+                    <p className="font-semibold text-[#142D46]">
+                      {confirmedBooking.customerName}
+                    </p>
+                    <p className="text-sm text-[#526579]">
+                      +91 {confirmedBooking.customerPhone}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-[#7B8798]">Storage Time</p>
+                    <p className="font-semibold text-[#142D46]">
+                      {new Date(confirmedBooking.startAt).toLocaleString(
+                        "en-IN",
+                        {
+                          timeZone: "Asia/Kolkata",
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        },
+                      )}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-[#7B8798]">Collection Time</p>
+                    <p className="font-semibold text-[#142D46]">
+                      {new Date(confirmedBooking.endAt).toLocaleString(
+                        "en-IN",
+                        {
+                          timeZone: "Asia/Kolkata",
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        },
+                      )}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-[#7B8798]">Items Stored</p>
+                    {confirmedBooking.items?.map(
+                      (
+                        item: { name: string; quantity: number },
+                        index: number,
+                      ) => (
+                        <p
+                          key={index}
+                          className="text-sm font-medium text-[#142D46]"
+                        >
+                          {item.name} × {item.quantity}
+                        </p>
+                      ),
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-[#7B8798]">Collection Method</p>
+                    <p className="font-semibold text-[#142D46]">
+                      {confirmedBooking.assignPicker
+                        ? "Assigned Picker"
+                        : "Self Collection"}
+                    </p>
+                  </div>
+
+                  {confirmedBooking.assignPicker && (
+                    <div>
+                      <p className="text-xs text-[#7B8798]">Picker Details</p>
+                      <p className="font-semibold text-[#142D46]">
+                        {confirmedBooking.pickerName}
+                      </p>
+                      <p className="text-sm text-[#526579]">
+                        +91 {confirmedBooking.pickerPhone}
+                      </p>
+                    </div>
+                  )}
                 </div>
-
-                <p className="mt-5 text-center text-sm text-[#7B8798]">
-                  Would you like to download your booking confirmation?
-                </p>
-
-                <button
-                  type="button"
-                  onClick={downloadBookingPDF}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-5 py-3 font-semibold text-white transition hover:bg-[#00A890]"
-                >
-                  <Download size={18} />
-                  Download PDF
-                </button>
 
                 <button
                   type="button"
                   onClick={() => setShowBookingConfirmation(false)}
-                  className="mt-3 w-full rounded-xl border border-[#E7EDF1] px-5 py-3 font-semibold text-[#142D46] transition hover:bg-[#F5F8FA]"
+                  className="mt-5 w-full rounded-xl bg-[#00BFA5] px-5 py-3 font-semibold text-white transition hover:bg-[#00A890]"
                 >
-                  Not Now
+                  Got it
                 </button>
               </>
             )}

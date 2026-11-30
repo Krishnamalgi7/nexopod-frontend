@@ -232,7 +232,7 @@ export default function AllStoresPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
               {stores.map((store) => (
                 <button
                   key={store._id}
@@ -247,15 +247,15 @@ export default function AllStoresPage() {
                   <ImageWithFallback
                     src={getImageUrl(store.image)}
                     alt={store.name}
-                    className="h-48 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                    className="h-28 w-full object-cover transition duration-300 group-hover:scale-[1.02] sm:h-48"
                   />
 
                   <div className="p-5">
-                    <h3 className="text-lg font-bold text-[#142D46]">
+                    <h3 className="truncate text-sm font-bold text-[#142D46] sm:text-lg">
                       {store.name}
                     </h3>
 
-                    <p className="mb-3 mt-4 text-sm font-medium text-[#7B8798]">
+                    <p className="mb-2 mt-3 text-xs font-medium text-[#7B8798] sm:mb-3 sm:mt-4">
                       Available Services
                     </p>
 
@@ -263,7 +263,7 @@ export default function AllStoresPage() {
                       {store.services?.map((service) => (
                         <span
                           key={service}
-                          className="rounded-full bg-[#E4F7F3] px-4 py-2 text-xs font-semibold text-[#164653]"
+                          className="rounded-full bg-[#E4F7F3] px-2.5 py-1.5 text-[10px] font-semibold text-[#164653] sm:px-4 sm:py-2 sm:text-xs"
                         >
                           {service}
                         </span>

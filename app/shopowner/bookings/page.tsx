@@ -35,6 +35,10 @@ interface Booking {
   customerName?: string;
   customerPhone?: string;
 
+  items?: {
+    name: string;
+    quantity: number;
+  }[];
   itemName?: string;
   itemQuantity?: number;
 
@@ -515,7 +519,7 @@ export default function ShopOwnerBookingsPage() {
                     {formatBookingDate(booking.startAt)}
                   </p>
 
-                                    {booking.service === "Phone Charging" && (
+                  {booking.service === "Phone Charging" && (
                     <div className="mt-4 space-y-3 rounded-xl border border-[#B8EDE3] bg-[#F0FBF8] p-4">
                       <h4 className="text-sm font-bold text-[#164653]">
                         Phone Charging Details
@@ -577,14 +581,35 @@ export default function ShopOwnerBookingsPage() {
 
                       <div>
                         <p className="text-xs font-medium text-[#7B8798]">
-                          ITEM
+                          ITEMS
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-[#123D4A]">
-                          {booking.itemName || "Not available"}
-                          {booking.itemQuantity
-                            ? ` × ${booking.itemQuantity}`
-                            : ""}
-                        </p>
+
+                        <div className="mt-1 space-y-1">
+                          {(booking.items?.length
+                            ? booking.items
+                            : booking.itemName
+                              ? [
+                                  {
+                                    name: booking.itemName,
+                                    quantity: booking.itemQuantity || 1,
+                                  },
+                                ]
+                              : []
+                          ).map((item, index) => (
+                            <p
+                              key={`${item.name}-${index}`}
+                              className="text-sm font-semibold text-[#123D4A]"
+                            >
+                              {item.name} × {item.quantity}
+                            </p>
+                          ))}
+
+                          {!booking.items?.length && !booking.itemName && (
+                            <p className="text-sm font-semibold text-[#123D4A]">
+                              Not available
+                            </p>
+                          )}
+                        </div>
                       </div>
 
                       <div>
@@ -651,7 +676,7 @@ export default function ShopOwnerBookingsPage() {
                       <span className="text-sm font-semibold text-[#64748B]">
                         {booking.status === "cancelled"
                           ? "Booking cancelled"
-                          : "Booking completed"}
+                          : "Booking successfulll"}
                       </span>
                     </div>
                   )}

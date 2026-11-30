@@ -37,7 +37,7 @@ export default function HomePage() {
       <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-[#D8FBF6] blur-3xl" />
 
       {/* Header */}
-      <header className="relative z-10 mb-7 mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 py-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-16">
+      <header className="relative z-10 mb-2 mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 py-6 sm:px-10 lg:mb-7 lg:flex-row lg:items-center lg:justify-between lg:px-16">
         <Link href="/" className="flex items-center gap-4">
           <Waypoints size={43} strokeWidth={3} className="text-[#00BFA5]" />
           <span className="text-3xl font-extrabold tracking-tight">
@@ -65,7 +65,7 @@ export default function HomePage() {
       </header>
 
       {/* Hero */}
-      <section className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-10 px-6 pb-12 pt-10 sm:px-10 lg:grid-cols-2 lg:gap-8 lg:px-16 lg:pb-16 lg:pt-12">
+      <section className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-10 px-6 pb-12 pt-2 sm:px-10 lg:grid-cols-2 lg:gap-8 lg:px-16 lg:pb-16 lg:pt-12">
         <div className="max-w-[680px]">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full bg-[#E2F9F1] px-5 py-3 text-sm font-bold text-[#009D60]">
             <UserRound size={19} />

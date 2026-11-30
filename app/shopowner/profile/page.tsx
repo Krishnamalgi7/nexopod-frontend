@@ -13,6 +13,7 @@ import {
   Plus,
   QrCode,
   RefreshCw,
+  Store,
   Store as StoreIcon,
   X,
 } from "lucide-react";
@@ -83,6 +84,7 @@ export default function ShopOwnerProfilePage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [deactivationConfirmOpen, setDeactivationConfirmOpen] = useState(false);
   const [scheduleVisible, setScheduleVisible] = useState(false);
   // Edit Store Profile
   const [editVisible, setEditVisible] = useState(false);
@@ -573,8 +575,8 @@ export default function ShopOwnerProfilePage() {
                   ? profileRequest.status === "pending"
                     ? "Reactivation Request Pending"
                     : profileRequest.status === "approved"
-                      ? "Reactivation Approved"
-                      : "Reactivation Request Rejected"
+                      ? "Request Approved"
+                      : "Request Rejected"
                   : profileRequest.status === "pending"
                     ? "Profile Changes Awaiting Approval"
                     : profileRequest.status === "approved"
@@ -593,7 +595,7 @@ export default function ShopOwnerProfilePage() {
                   ? profileRequest.status === "pending"
                     ? "Your store will remain inactive until the Super Admin approves reactivation."
                     : profileRequest.status === "approved"
-                      ? "Your store reactivation has been approved."
+                      ? "Your store profile request has been approved."
                       : "Your store remains inactive because the reactivation request was rejected."
                   : profileRequest.status === "pending"
                     ? "Your submitted changes are being reviewed. Your current approved profile remains visible until approval."
@@ -724,6 +726,122 @@ export default function ShopOwnerProfilePage() {
           </div>
         )}
       </section>
+
+      {/* Store Deactivation Request */}
+      {store.isActive && (
+        <div className="rounded-2xl border border-red-100 bg-white p-4 shadow-sm">
+          <p className="text-sm text-gray-500">
+            Want to temporarily deactivate your store? Submit a request to the
+            Super Admin.
+          </p>
+
+          {profileRequest?.status === "pending" ? (
+            <div className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-center text-sm font-bold text-amber-800">
+              {profileRequest.proposedProfile?.isActive === false
+                ? "Deactivation Request Pending"
+                : "Another Profile Request Is Pending"}
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={savingProfile}
+              onClick={() => setDeactivationConfirmOpen(true)}
+              className="mt-3 flex h-12 w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 text-sm font-bold text-red-600 disabled:opacity-50"
+            >
+              {savingProfile ? "Submitting..." : "Request Store Deactivation"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Store Deactivation Confirmation Modal */}
+      {deactivationConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#123d4a]/40 p-4 backdrop-blur-sm"
+          onClick={() => setDeactivationConfirmOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="deactivation-modal-title"
+            className="w-full max-w-md rounded-2xl border border-[#dce9e6] bg-white p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
+              <Store size={23} className="text-red-500" />
+            </div>
+
+            <h2
+              id="deactivation-modal-title"
+              className="text-xl font-bold text-[#123d4a]"
+            >
+              Request Store Deactivation
+            </h2>
+
+            <p className="mt-3 text-sm leading-6 text-[#70858a]">
+              Are you sure you want to request deactivation of your store? Your
+              store will remain active until the Super Admin reviews and
+              approves your request.
+            </p>
+
+            <div className="mt-7 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={() => setDeactivationConfirmOpen(false)}
+                className="rounded-xl border border-[#dce9e6] px-5 py-2.5 text-sm font-semibold text-[#536b72] hover:bg-[#f5f8fa] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={async () => {
+                  setSavingProfile(true);
+                  setError("");
+
+                  try {
+                    const response = await fetch(
+                      `${API_BASE_URL}/api/shop-owners/profile-change-request`,
+                      {
+                        method: "POST",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ isActive: false }),
+                      },
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                      throw new Error(
+                        result.message || "Unable to request deactivation.",
+                      );
+                    }
+
+                    setDeactivationConfirmOpen(false);
+                    await fetchProfileRequestStatus();
+                  } catch (err) {
+                    setError(
+                      err instanceof Error
+                        ? err.message
+                        : "Unable to request deactivation.",
+                    );
+                  } finally {
+                    setSavingProfile(false);
+                  }
+                }}
+                className="rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600 disabled:opacity-50"
+              >
+                {savingProfile ? "Submitting..." : "Send Request"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Store Information */}
       <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm">
@@ -870,7 +988,7 @@ export default function ShopOwnerProfilePage() {
               className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#00A985] bg-white px-4 text-sm font-semibold text-[#008F75] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Download size={18} />
-              Download PDF Poster
+              Download PDF
             </button>
           </div>
         </div>

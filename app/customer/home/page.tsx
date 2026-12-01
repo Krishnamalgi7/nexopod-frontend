@@ -7,11 +7,14 @@ import {
   ChevronLeft,
   ChevronRight,
   MapPin,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
+import LoadingState from "@/components/common/LoadingState";
+import SearchBar from "@/components/common/SearchBar";
 
 interface StoreItem {
   _id: string;
@@ -150,17 +153,24 @@ export default function UserHomePage() {
 
         {/* Search and filter */}
         <section className="mb-5 flex flex-col gap-3 sm:flex-row">
-          <div className="flex h-14 flex-1 items-center rounded-2xl border border-[#E7EDF1] bg-white px-4 shadow-sm transition focus-within:border-[#00BFA5]">
-            {" "}
-            <Search size={21} className="shrink-0 text-[#7B8798]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search stores near you..."
-              className="ml-3 h-full w-full bg-transparent py-3 text-sm text-[#142D46] outline-none placeholder:text-[#9AA5B1]"
-            />
-          </div>
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search stores near you..."
+            inputType="text"
+            iconSize={21}
+            iconPosition="inline"
+            className="h-14 flex-1 rounded-2xl border border-[#E7EDF1] bg-white px-4 shadow-sm transition focus-within:border-[#00BFA5]"
+            inputClassName="ml-3 h-full w-full py-3 text-sm text-[#142D46]"
+            onClear={
+              searchQuery || selectedService !== "All Services"
+                ? () => {
+                    setSearchQuery("");
+                    setSelectedService("All Services");
+                  }
+                : undefined
+            }
+          />
 
           <button
             type="button"
@@ -170,6 +180,21 @@ export default function UserHomePage() {
             <SlidersHorizontal size={19} />
             Filter Stores
           </button>
+
+          {(searchQuery || selectedService !== "All Services") && (
+  <button
+    type="button"
+    onClick={() => {
+      setSearchQuery("");
+      setSelectedService("All Services");
+    }}
+    aria-label="Reset search and filters"
+    title="Reset search and filters"
+    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white text-[#64748B] shadow-sm transition hover:border-[#00BFA5] hover:bg-[#E4F7F3] hover:text-[#00A995]"
+  >
+    <RotateCcw size={20} />
+  </button>
+)}
         </section>
 
         {/* Location text */}
@@ -262,8 +287,8 @@ export default function UserHomePage() {
           </div>
 
           {storesLoading ? (
-            <div className="rounded-2xl border border-[#E7EDF1] bg-white py-12 text-center text-sm text-[#7B8798]">
-              Finding stores for you...
+            <div className="flex min-h-40 items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white">
+              <LoadingState size={100} />
             </div>
           ) : filteredStores.length === 0 ? (
             <div className="rounded-2xl border border-[#E7EDF1] bg-white py-12 text-center text-sm text-[#7B8798]">
@@ -418,7 +443,10 @@ export default function UserHomePage() {
             <div className="mt-7 flex gap-3">
               <button
                 type="button"
-                onClick={() => setSelectedService("All Services")}
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedService("All Services");
+                }}
                 className="h-12 flex-1 rounded-xl border border-[#E7EDF1] font-bold text-[#64748B] transition hover:bg-[#F5F8FA]"
               >
                 Reset

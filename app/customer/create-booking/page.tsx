@@ -8,9 +8,7 @@ import {
   Zap,
   CalendarClock,
   CheckCircle2,
-  Loader2,
   RefreshCw,
-  Download,
   Clock3,
   ChevronLeft,
   ChevronRight,
@@ -21,6 +19,8 @@ import {
   ImagePlus,
 } from "lucide-react";
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
+import LoadingState from "@/components/common/LoadingState";
+import ConfirmationModal from "@/components/common/ConfirmationModal";
 
 type StoreService = "Phone Charging" | "Pick Me Later";
 
@@ -226,6 +226,7 @@ function CreateBookingContent() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
   const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
+  const [showBookingReview, setShowBookingReview] = useState(false);
 
   const [selectedDate] = useState(() => new Date());
 
@@ -508,7 +509,7 @@ function CreateBookingContent() {
         durationMinutes: duration,
       });
       setShowBookingConfirmation(true);
-
+setShowBookingReview(false);
       await fetchAvailability(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Booking unsuccessful.");
@@ -687,6 +688,7 @@ function CreateBookingContent() {
       }
 
       setConfirmedBooking(result.data);
+      setShowBookingReview(false);
       setShowBookingConfirmation(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Booking unsuccessful.");
@@ -731,7 +733,7 @@ function CreateBookingContent() {
   if (loading) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-[#F5F8FA]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#00BFA5]" />
+        <LoadingState size={120} />
       </main>
     );
   }
@@ -834,20 +836,20 @@ function CreateBookingContent() {
         {/* Phone charging and pick me later booking content */}
         <div className="mx-auto w-full max-w-6xl space-y-5">
           {isStoreClosedToday ? (
-  <section className="flex min-h-[55vh] flex-col items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white px-6 py-12 text-center shadow-sm">
-    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF4E5] text-[#C58A36]">
-      <Store size={30} />
-    </div>
+            <section className="flex min-h-[55vh] flex-col items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white px-6 py-12 text-center shadow-sm">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF4E5] text-[#C58A36]">
+                <Store size={30} />
+              </div>
 
-    <h2 className="mt-5 text-lg font-bold text-[#142D46]">
-      {service} is unavailable today.
-    </h2>
+              <h2 className="mt-5 text-lg font-bold text-[#142D46]">
+                {service} is unavailable today.
+              </h2>
 
-    <p className="mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">
-      This store is closed today. Please visit when the store is open.
-    </p>
-  </section>
-) : service === "Phone Charging" ? (
+              <p className="mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">
+                This store is closed today. Please visit when the store is open.
+              </p>
+            </section>
+          ) : service === "Phone Charging" ? (
             <>
               <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
                 <h2 className="font-bold">Today's Date</h2>
@@ -911,7 +913,7 @@ function CreateBookingContent() {
 
                 {availabilityLoading ? (
                   <div className="flex justify-center py-10">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#00BFA5]" />
+                    <LoadingState size={80} />
                   </div>
                 ) : (
                   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -1053,7 +1055,7 @@ function CreateBookingContent() {
 
               <button
                 type="button"
-                onClick={handleConfirmBooking}
+                onClick={() => setShowBookingReview(true)}
                 disabled={
                   submitting ||
                   availabilityLoading ||
@@ -1065,7 +1067,7 @@ function CreateBookingContent() {
               >
                 {submitting ? (
                   <>
-                    <Loader2 size={20} className="animate-spin" />
+                    <LoadingState size={32} />
                     Confirming...
                   </>
                 ) : (
@@ -1600,7 +1602,7 @@ function CreateBookingContent() {
                 )}
                 <button
                   type="button"
-                  onClick={handlePickMeLaterBooking}
+                  onClick={() => setShowBookingReview(true)}
                   disabled={
                     submitting ||
                     customerName.trim().length < 2 ||
@@ -1625,7 +1627,7 @@ function CreateBookingContent() {
                 >
                   {submitting ? (
                     <>
-                      <Loader2 size={20} className="animate-spin" />
+                      <LoadingState size={32} />
                       Confirming...
                     </>
                   ) : (
@@ -1739,6 +1741,30 @@ function CreateBookingContent() {
           )}
         </div>
       </div>
+
+      {/* Booking Review Confirmation */}
+      {showBookingReview && (
+        <ConfirmationModal
+          title="Confirm Your Booking"
+          description={
+            service === "Phone Charging"
+              ? "Are you sure you want to confirm this phone charging booking?"
+              : "Are you sure you want to confirm this Pick Me Later storage booking?"
+          }
+          confirmLabel="Yes, Confirm"
+          cancelLabel="Cancel"
+          confirmLoadingLabel="Confirming..."
+          isLoading={submitting}
+          onCancel={() => setShowBookingReview(false)}
+          onConfirm={() => {
+            if (service === "Phone Charging") {
+              void handleConfirmBooking();
+            } else {
+              void handlePickMeLaterBooking();
+            }
+          }}
+        />
+      )}
 
       {/* Booking Confirmation popup */}
       {showBookingConfirmation && confirmedBooking && (
@@ -1917,12 +1943,12 @@ function CreateBookingContent() {
 
       {/* Weekly Store Schedule Popup */}
       {scheduleVisible && store && (
-  <WeeklyScheduleModal
-    storeName={store.name}
-    weeklyTimings={store.weeklyTimings}
-    onClose={() => setScheduleVisible(false)}
-  />
-)}
+        <WeeklyScheduleModal
+          storeName={store.name}
+          weeklyTimings={store.weeklyTimings}
+          onClose={() => setScheduleVisible(false)}
+        />
+      )}
     </main>
   );
 }

@@ -2,13 +2,9 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import {
-  ShieldCheck,
-  LoaderCircle,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
+import LoadingState from "@/components/common/LoadingState";
 
 export default function PickerVerificationPage() {
   const params = useParams<{ token: string }>();
@@ -130,7 +126,7 @@ export default function PickerVerificationPage() {
             >
               {loading ? (
                 <>
-                  <LoaderCircle size={20} className="animate-spin" />
+                  <LoadingState size={32} />
                   Verifying...
                 </>
               ) : (

@@ -13,6 +13,7 @@ import {
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import LoadingState from "@/components/common/LoadingState";
+import SearchBar from "@/components/common/SearchBar";
 
 interface StoreImage {
   type: string;
@@ -145,17 +146,17 @@ export default function AllStoresPage() {
         </header>
 
         {/* Search */}
-        <div className="mt-8 flex h-[58px] items-center gap-3 rounded-2xl border border-[#E7EDF1] bg-white px-5 shadow-sm">
-          <Search size={23} className="shrink-0 text-[#7B8798]" />
-
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(event) => handleSearch(event.target.value)}
-            placeholder="Search stores..."
-            className="h-full w-full bg-transparent text-base text-[#142D46] outline-none placeholder:text-[#9AA5B1]"
-          />
-        </div>
+<SearchBar
+  value={searchQuery}
+  onChange={handleSearch}
+  placeholder="Search stores..."
+  inputType="text"
+  iconSize={23}
+  iconPosition="inline"
+  className="mt-8 flex h-[58px] items-center gap-3 rounded-2xl border border-[#E7EDF1] bg-white px-5 shadow-sm"
+  inputClassName="h-full text-base text-[#142D46]"
+  onClear={() => handleSearch("")}
+/>
 
         {/* Service Filters */}
         <section className="mt-8">

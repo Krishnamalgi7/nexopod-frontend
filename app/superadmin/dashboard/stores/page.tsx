@@ -39,6 +39,7 @@ import ImageWithFallback from "@/components/common/ImageWithFallback";
 import useClickOutside from "@/hooks/common/useClickOutside";
 import Toast, { type ToastType } from "@/components/common/Toast";
 import LoadingState from "@/components/common/LoadingState";
+import SearchBar from "@/components/common/SearchBar";
 
 type DayKey =
   | "monday"
@@ -535,19 +536,15 @@ export default function StoresPage() {
 
           <div className="flex items-center gap-3">
             {/* Search Bar */}
-            <div className="relative w-full sm:w-64">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#829397]"
-              />
-              <input
-                type="text"
-                placeholder="Search by name or phone..."
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full rounded-xl border border-[#dce9e6] bg-white py-2.5 pl-9 pr-4 text-sm text-[#123d4a] outline-none transition focus:border-[#079d98] focus:ring-1 focus:ring-[#079d98]"
-              />
-            </div>
+            <SearchBar
+              value={searchInput}
+              onChange={setSearchInput}
+              placeholder="Search by name or phone..."
+              inputType="text"
+              iconSize={16}
+              className="w-full sm:w-64"
+              inputClassName="rounded-xl border-[#dce9e6] py-2.5 pl-9 text-[#123d4a] focus:border-[#079d98] focus:ring-1"
+            />
 
             {/* Services Filter Dropdown */}
             <div className="relative" ref={servicesDropdownRef}>

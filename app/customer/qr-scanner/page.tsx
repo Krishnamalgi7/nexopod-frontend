@@ -6,11 +6,11 @@ import {
   ArrowLeft,
   Camera,
   CameraOff,
-  LoaderCircle,
   RefreshCw,
   ScanQrCode,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
+import LoadingState from "@/components/common/LoadingState";
 
 export default function CustomerQRScannerPage() {
   const router = useRouter();
@@ -196,10 +196,7 @@ export default function CustomerQRScannerPage() {
 
             {loading && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#142D46] text-center">
-                <LoaderCircle
-                  size={34}
-                  className="animate-spin text-[#00BFA5]"
-                />
+                <LoadingState size={34} />
                 <p className="mt-3 text-sm font-medium text-white">
                   {error ? "Camera unavailable" : "Starting camera..."}
                 </p>

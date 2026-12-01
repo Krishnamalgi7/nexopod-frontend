@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
+import LoadingState from "@/components/common/LoadingState";
+import SearchBar from "@/components/common/SearchBar";
 
 interface Booking {
   _id: string;
@@ -368,19 +370,15 @@ export default function ShopOwnerBookingsPage() {
       </div>
 
       {/* Booking Search */}
-      <div className="relative">
-        <Search
-          size={19}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B8798]"
-        />
-        <input
-          type="search"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search reference, customer, phone or service"
-          className="h-12 w-full rounded-2xl border border-[#E7EDF1] bg-white pl-11 pr-4 text-sm text-[#142D46] outline-none transition placeholder:text-[#9AA6B2] focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
-        />
-      </div>
+      <SearchBar
+        value={searchTerm}
+        
+        onChange={setSearchTerm}
+        placeholder="Search reference, customer, phone or service"
+        iconSize={19}
+        className="w-full"
+        inputClassName="h-12 rounded-2xl border-[#E7EDF1] py-3 pl-11 text-sm text-[#142D46] focus:border-[#00BFA5] focus:ring-[#00BFA5]/10"
+      />
 
       {/* Store Inactive Notice */}
       {isStoreActive === false && (
@@ -443,11 +441,8 @@ export default function ShopOwnerBookingsPage() {
         </div>
 
         {loading ? (
-          <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-[#E7EDF1] bg-white">
-            <LoaderCircle size={32} className="animate-spin text-[#00BFA5]" />
-            <p className="mt-3 text-sm font-medium text-[#7B8798]">
-              Loading bookings...
-            </p>
+          <div className="flex min-h-64 items-center justify-center rounded-3xl border border-[#E7EDF1] bg-white">
+            <LoadingState size={110} />
           </div>
         ) : bookings.length === 0 ? (
           <div className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-[#E7EDF1] bg-white px-5 text-center shadow-sm">
@@ -665,11 +660,7 @@ export default function ShopOwnerBookingsPage() {
                       }
                       className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-[#00B894] text-sm font-bold text-white transition hover:bg-[#009F80] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isUpdating ? (
-                        <LoaderCircle size={20} className="animate-spin" />
-                      ) : (
-                        action.label
-                      )}
+                      {isUpdating ? <LoadingState size={32} /> : action.label}
                     </button>
                   ) : (
                     <div className="mt-4 rounded-xl bg-[#F1F5F9] py-3 text-center">
@@ -695,7 +686,7 @@ export default function ShopOwnerBookingsPage() {
           >
             {loadingMore ? (
               <>
-                <LoaderCircle size={18} className="animate-spin" />
+                <LoadingState size={32} />
                 Loading...
               </>
             ) : (

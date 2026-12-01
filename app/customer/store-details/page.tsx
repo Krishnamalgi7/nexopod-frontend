@@ -21,6 +21,7 @@ import {
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
+import LoadingState from "@/components/common/LoadingState";
 
 const DAYS = [
   "Monday",
@@ -179,15 +180,7 @@ function StoreDetailsContent() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F5F8FA]">
-        <div className="text-center">
-          <LoaderCircle
-            size={36}
-            className="mx-auto animate-spin text-[#00BFA5]"
-          />
-          <p className="mt-3 text-sm text-[#7B8798]">
-            Loading store details...
-          </p>
-        </div>
+        <LoadingState size={120} />
       </main>
     );
   }

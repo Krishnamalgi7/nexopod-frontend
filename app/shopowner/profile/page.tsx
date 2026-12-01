@@ -6,7 +6,6 @@ import {
   Clock,
   Download,
   Image as ImageIcon,
-  LoaderCircle,
   MapPin,
   Pencil,
   Phone,
@@ -20,6 +19,7 @@ import {
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
+import LoadingState from "@/components/common/LoadingState";
 
 interface DayTiming {
   isClosed: boolean;
@@ -498,9 +498,8 @@ export default function ShopOwnerProfilePage() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <LoaderCircle className="animate-spin text-[#00BFA5]" size={32} />
-        <p className="text-sm text-[#7B8798]">Loading profile...</p>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <LoadingState size={120} />
       </div>
     );
   }
@@ -720,7 +719,14 @@ export default function ShopOwnerProfilePage() {
                 }}
                 className="flex h-12 w-full items-center justify-center rounded-xl bg-[#008F75] text-sm font-bold text-white disabled:opacity-50"
               >
-                {savingProfile ? "Submitting..." : "Request Store Reactivation"}
+                {savingProfile ? (
+                  <>
+                    <LoadingState size={32} />
+                    Submitting...
+                  </>
+                ) : (
+                  "Request Store Reactivation"
+                )}
               </button>
             )}
           </div>
@@ -836,7 +842,14 @@ export default function ShopOwnerProfilePage() {
                 }}
                 className="rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600 disabled:opacity-50"
               >
-                {savingProfile ? "Submitting..." : "Send Request"}
+                {savingProfile ? (
+  <>
+    <LoadingState size={32} />
+    Submitting...
+  </>
+) : (
+  "Send Request"
+)}
               </button>
             </div>
           </div>
@@ -1559,7 +1572,7 @@ export default function ShopOwnerProfilePage() {
                 >
                   {savingProfile ? (
                     <>
-                      <LoaderCircle size={18} className="animate-spin" />
+                      <LoadingState size={32} />
                       Submitting...
                     </>
                   ) : (

@@ -15,6 +15,7 @@ import {
 
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
+import LoadingState from "@/components/common/LoadingState";
 
 interface DashboardData {
   store: {
@@ -140,15 +141,12 @@ export default function ShopOwnerDashboardPage() {
   };
 
   if (!authReady || loading) {
-    return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#E4F7F3] border-t-[#00BFA5]" />
-        <p className="text-sm font-medium text-[#7B8798]">
-          Loading your dashboard...
-        </p>
-      </div>
-    );
-  }
+  return (
+    <div className="flex min-h-[70vh] items-center justify-center bg-[#F5F8FA]">
+      <LoadingState size={120} />
+    </div>
+  );
+}
 
   if (error) {
     return (

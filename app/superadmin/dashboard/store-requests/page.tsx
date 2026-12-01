@@ -24,6 +24,7 @@ import {
   type StoreProfileReviewListResponse,
 } from "@/services/superadmin/storeProfileReviewService";
 import LoadingState from "@/components/common/LoadingState";
+import SearchBar from "@/components/common/SearchBar";
 
 type RequestStatus = "all" | "pending" | "approved" | "rejected";
 
@@ -190,19 +191,13 @@ export default function StoreRequestsPage() {
             })}
           </div>
 
-          <div className="relative w-full xl:max-w-xs">
-            <Search
-              size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#829397]"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by store name or ID..."
-              className="w-full rounded-full border border-[#dfe9e7] bg-white py-3 pl-10 pr-4 text-sm outline-none transition placeholder:text-[#9aa9aa] focus:border-[#079d98] focus:ring-2 focus:ring-[#079d98]/10"
-            />
-          </div>
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search by store name or ID..."
+            className="w-full xl:max-w-xs"
+            inputClassName="rounded-full border-[#dfe9e7] py-3 pl-10 text-sm placeholder:text-[#9aa9aa] focus:border-[#079d98] focus:ring-[#079d98]/10"
+          />
         </div>
 
         {/* Request Table */}

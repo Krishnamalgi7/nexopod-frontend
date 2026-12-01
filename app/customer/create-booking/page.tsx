@@ -1646,8 +1646,25 @@ function CreateBookingContent() {
 
       {/* Booking Confirmation popup */}
       {showBookingConfirmation && confirmedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 py-4"
+          onClick={() => setShowBookingConfirmation(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowBookingConfirmation(false)}
+              aria-label="Close booking confirmation"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#7B8798] transition hover:bg-[#F1F5F9] hover:text-[#142D46]"
+            >
+              <X size={20} />
+            </button>
+
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E4F7F3]">
               <CheckCircle2 size={30} className="text-[#00BFA5]" />
             </div>
@@ -1684,7 +1701,7 @@ function CreateBookingContent() {
                 <button
                   type="button"
                   onClick={() => setShowBookingConfirmation(false)}
-                  className="mt-5 w-full rounded-xl bg-[#00BFA5] px-5 py-3 font-semibold text-white transition hover:bg-[#00A890]"
+                  className="mt-4 w-full shrink-0 rounded-xl bg-[#00BFA5] px-5 py-3 font-semibold text-white transition hover:bg-[#00A890]"
                 >
                   Got it
                 </button>
@@ -1696,7 +1713,7 @@ function CreateBookingContent() {
                   successfully.
                 </p>
 
-                <div className="mt-5 max-h-[55vh] space-y-3 overflow-y-auto rounded-xl bg-[#F5F8FA] p-4">
+                <div className="mt-5 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl bg-[#F5F8FA] p-4">
                   <div>
                     <p className="text-xs text-[#7B8798]">Booking Reference</p>
                     <p className="font-bold text-[#142D46]">

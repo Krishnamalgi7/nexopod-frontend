@@ -23,7 +23,7 @@ import {
   rejectStoreProfileReview,
   type StoreProfileReviewRequest,
 } from "@/services/superadmin/storeProfileReviewService";
-
+import LoadingState from "@/components/common/LoadingState";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import API_BASE_URL from "@/services/common/api";
 import { getPendingStoreProfileImage } from "@/services/superadmin/storeProfileReviewService";
@@ -212,7 +212,7 @@ export default function StoreProfileReviewPage() {
     return (
       <main className="min-h-screen bg-[#f5f9f8] px-6 py-10">
         <div className="flex min-h-[60vh] items-center justify-center">
-          <LoaderCircle size={30} className="animate-spin text-[#079d98]" />
+          <LoadingState size={120} />
         </div>
       </main>
     );
@@ -236,6 +236,11 @@ export default function StoreProfileReviewPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f9f8] px-4 py-8 sm:px-6 lg:px-8">
+      {actionLoading && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#F5F8FA]/70 backdrop-blur-sm">
+          <LoadingState size={140} />
+        </div>
+      )}
       <div className="mx-auto max-w-7xl">
         <button
           type="button"
@@ -307,10 +312,10 @@ export default function StoreProfileReviewPage() {
                 />
 
                 <ComparisonDetail
-  label="Physical Store Address"
-  currentValue={currentStore.address}
-  proposedValue={proposed.address}
-/>
+                  label="Physical Store Address"
+                  currentValue={currentStore.address}
+                  proposedValue={proposed.address}
+                />
 
                 <ComparisonDetail
                   label="Address Link"
@@ -426,7 +431,7 @@ export default function StoreProfileReviewPage() {
                 </p>
 
                 {proposed.image?.path ? (
-                  <img
+                  <ImageWithFallback
                     src={
                       requestedMainImage ||
                       `${API_BASE_URL}${proposed.image.path}`

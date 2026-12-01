@@ -10,7 +10,6 @@ import {
   Store,
   Upload,
   X,
-  LoaderCircle,
   CheckCircle2,
   Plus,
   Clock,
@@ -25,6 +24,7 @@ import { createStore } from "@/services/superadmin/storeService";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import Toast, { type ToastType } from "@/components/common/Toast";
 import { createPortal } from "react-dom";
+import LoadingState from "@/components/common/LoadingState";
 
 type DayKey =
   | "monday"
@@ -68,9 +68,9 @@ export default function AddStorePage() {
   const additionalImagesRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
-const [address, setAddress] = useState("");
-const [addressLink, setAddressLink] = useState("");
-const [contactNumber, setContactNumber] = useState("");
+  const [address, setAddress] = useState("");
+  const [addressLink, setAddressLink] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
   const [services, setServices] = useState<string[]>([]);
 
   const [weeklyTimings, setWeeklyTimings] = useState<Record<DayKey, DayTiming>>(
@@ -216,14 +216,14 @@ const [contactNumber, setContactNumber] = useState("");
     }
 
     // 2. Physical store address
-if (address.trim().length < 5) {
-  setToast({
-    type: "warning",
-    title: "Store address required",
-    message: "Please enter the complete physical store address.",
-  });
-  return;
-}
+    if (address.trim().length < 5) {
+      setToast({
+        type: "warning",
+        title: "Store address required",
+        message: "Please enter the complete physical store address.",
+      });
+      return;
+    }
 
     // 2. Contact number
     if (!/^\d{10}$/.test(contactNumber)) {
@@ -401,6 +401,11 @@ if (address.trim().length < 5) {
           onClose={() => setToast(null)}
         />
       )}
+      {loading && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#F5F8FA]/70 backdrop-blur-sm">
+          <LoadingState size={140} />
+        </div>
+      )}
       <div className="mx-auto max-w-7xl">
         <div className="mb-8">
           <div className="flex items-center gap-2 text-[#079d98]">
@@ -467,28 +472,28 @@ if (address.trim().length < 5) {
               </div>
 
               {/* Physical Store Address */}
-<div className="md:col-span-2">
-  <label
-    htmlFor="store-physical-address"
-    className="mb-2 block text-sm font-semibold text-[#123d4a]"
-  >
-    Store address *
-  </label>
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="store-physical-address"
+                  className="mb-2 block text-sm font-semibold text-[#123d4a]"
+                >
+                  Store address *
+                </label>
 
-  <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-    <MapPin size={18} className="shrink-0 text-[#829397]" />
+                <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                  <MapPin size={18} className="shrink-0 text-[#829397]" />
 
-    <input
-      id="store-physical-address"
-      type="text"
-      value={address}
-      onChange={(e) => setAddress(e.target.value)}
-      placeholder="Enter complete store address"
-      required
-      className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
-    />
-  </div>
-</div>
+                  <input
+                    id="store-physical-address"
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Enter complete store address"
+                    required
+                    className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                  />
+                </div>
+              </div>
 
               {/* Contact Number */}
               <div>
@@ -919,10 +924,7 @@ if (address.trim().length < 5) {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#079d98] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#078b86] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
-              <>
-                <LoaderCircle size={18} className="animate-spin" />
-                Creating store...
-              </>
+              "Creating store..."
             ) : (
               <>
                 <Plus size={18} />

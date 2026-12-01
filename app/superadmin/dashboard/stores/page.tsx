@@ -38,6 +38,7 @@ import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import useClickOutside from "@/hooks/common/useClickOutside";
 import Toast, { type ToastType } from "@/components/common/Toast";
+import LoadingState from "@/components/common/LoadingState";
 
 type DayKey =
   | "monday"
@@ -508,6 +509,11 @@ export default function StoresPage() {
           onClose={() => setToast(null)}
         />
       )}
+      {updatingId && storeToEdit && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#F5F8FA]/70 backdrop-blur-sm">
+          <LoadingState size={140} />
+        </div>
+      )}
 
       <div className="mx-auto w-full max-w-7xl">
         {/* Header layout matching reference image */}
@@ -684,12 +690,8 @@ export default function StoresPage() {
               <tbody className="divide-y divide-[#e3edeb]">
                 {loading && stores.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-16 text-center">
-                      <LoaderCircle
-                        size={30}
-                        className="mx-auto animate-spin text-[#079d98]"
-                      />
-                      <p className="mt-3 text-[#70858a]">Loading stores...</p>
+                    <td colSpan={7} className="py-16">
+                      <LoadingState size={110} />
                     </td>
                   </tr>
                 ) : error ? (

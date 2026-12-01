@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
+import LoadingState from "@/components/common/LoadingState";
 
 interface StoreImage {
   type: string;
@@ -125,7 +125,6 @@ export default function AllStoresPage() {
   return (
     <main className="min-h-screen bg-[#F5F8FA] px-5 pb-10 pt-5 text-[#142D46] sm:px-8 lg:px-12">
       <div className="mx-auto w-full max-w-6xl">
-
         {/* Header */}
         <header className="flex items-center gap-4 py-3">
           <button
@@ -138,9 +137,7 @@ export default function AllStoresPage() {
           </button>
 
           <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              All Stores
-            </h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">All Stores</h1>
             <p className="mt-1 text-sm text-[#7B8798] sm:text-base">
               Discover stores and services
             </p>
@@ -164,9 +161,7 @@ export default function AllStoresPage() {
         <section className="mt-8">
           <div className="mb-4 flex items-center gap-3">
             <SlidersHorizontal size={23} className="text-[#164653]" />
-            <h2 className="text-lg font-bold">
-              Filter by Service
-            </h2>
+            <h2 className="text-lg font-bold">Filter by Service</h2>
           </div>
 
           <div className="flex gap-3 overflow-x-auto pb-2">
@@ -194,9 +189,7 @@ export default function AllStoresPage() {
         {/* Store Results */}
         <section className="mt-8">
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-xl font-bold sm:text-2xl">
-              Explore Stores
-            </h2>
+            <h2 className="text-xl font-bold sm:text-2xl">Explore Stores</h2>
 
             <span className="text-sm font-medium text-[#7B8798]">
               {pagination?.totalStores ?? 0} Stores
@@ -204,11 +197,8 @@ export default function AllStoresPage() {
           </div>
 
           {loading ? (
-            <div className="py-16 text-center">
-              <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#E4F7F3] border-t-[#00BFA5]" />
-              <p className="mt-4 text-sm text-[#7B8798]">
-                Finding stores...
-              </p>
+            <div className="flex min-h-64 items-center justify-center">
+              <LoadingState size={130} />
             </div>
           ) : error ? (
             <div className="rounded-2xl border border-red-100 bg-white p-8 text-center">
@@ -224,9 +214,7 @@ export default function AllStoresPage() {
           ) : stores.length === 0 ? (
             <div className="rounded-2xl border border-[#E7EDF1] bg-white px-5 py-14 text-center">
               <MapPin size={38} className="mx-auto text-[#00BFA5]" />
-              <h3 className="mt-4 text-lg font-bold">
-                No stores found
-              </h3>
+              <h3 className="mt-4 text-lg font-bold">No stores found</h3>
               <p className="mt-2 text-sm text-[#7B8798]">
                 Try another search or service filter.
               </p>
@@ -238,9 +226,7 @@ export default function AllStoresPage() {
                   key={store._id}
                   type="button"
                   onClick={() =>
-                    router.push(
-                      `/customer/store-details?storeId=${store._id}`,
-                    )
+                    router.push(`/customer/store-details?storeId=${store._id}`)
                   }
                   className="group overflow-hidden rounded-[22px] border border-[#E7EDF1] bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
                 >

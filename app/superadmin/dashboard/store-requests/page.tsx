@@ -23,6 +23,7 @@ import {
   type StoreProfileReviewRequest,
   type StoreProfileReviewListResponse,
 } from "@/services/superadmin/storeProfileReviewService";
+import LoadingState from "@/components/common/LoadingState";
 
 type RequestStatus = "all" | "pending" | "approved" | "rejected";
 
@@ -221,14 +222,8 @@ export default function StoreRequestsPage() {
               <tbody className="divide-y divide-[#edf2f1]">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="py-16 text-center">
-                      <LoaderCircle
-                        size={28}
-                        className="mx-auto animate-spin text-[#079d98]"
-                      />
-                      <p className="mt-3 text-sm text-[#829397]">
-                        Loading requests...
-                      </p>
+                    <td colSpan={5} className="py-16">
+                      <LoadingState size={110} />
                     </td>
                   </tr>
                 ) : error ? (

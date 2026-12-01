@@ -305,6 +305,19 @@ function CreateBookingContent() {
 
   const todayDate = formatDate(new Date(currentTime));
 
+  const selectedCollectionDay = collectionDate
+    ? new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        timeZone: "Asia/Kolkata",
+      })
+        .format(new Date(`${collectionDate}T12:00:00+05:30`))
+        .toLowerCase()
+    : "";
+
+  const selectedCollectionTiming = selectedCollectionDay
+    ? store?.weeklyTimings?.[selectedCollectionDay]
+    : undefined;
+
   const calendarDays = (() => {
     const year = calendarMonth.getFullYear();
     const month = calendarMonth.getMonth();
@@ -1206,9 +1219,14 @@ function CreateBookingContent() {
                       </div>
                     </div>
 
-                    {/* Selected date */}
-                    <div className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 bg-[#E4F7F3] px-3 py-2.5">
-                      <CalendarDays size={17} className="text-[#00A98F]" />
+                    {/* Selected date and store timings */}
+
+                    <div className="mt-2 flex flex-wrap items-center gap-4 rounded-lg bg-[#E4F7F3] px-3 py-2.5">
+                      <CalendarDays
+                        size={17}
+                        className="shrink-0 text-[#00A98F]"
+                      />
+
                       <span className="text-sm font-semibold text-[#164653]">
                         {new Date(
                           `${collectionDate}T12:00:00`,
@@ -1219,11 +1237,23 @@ function CreateBookingContent() {
                           year: "numeric",
                         })}
                       </span>
+
+                      <Clock3 size={17} className="shrink-0 text-[#00A98F]" />
+
+                      <span className="text-sm font-semibold text-[#164653]">
+                        {selectedCollectionTiming &&
+                        !selectedCollectionTiming.isClosed &&
+                        selectedCollectionTiming.openTime &&
+                        selectedCollectionTiming.closeTime
+                          ? `${selectedCollectionTiming.openTime} – ${selectedCollectionTiming.closeTime}`
+                          : "Unavailable"}
+                      </span>
                     </div>
                   </div>
 
                   <p className="mt-2 text-xs text-[#7B8798]">
-                    Only dates when the store is open can be selected.
+                    Check the store timings before selecting a collection date.
+                    Collection is only possible on days when the store is open.
                   </p>
                 </div>
 

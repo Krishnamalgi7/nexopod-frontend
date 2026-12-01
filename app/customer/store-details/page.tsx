@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
+import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 
 const DAYS = [
   "Monday",
@@ -133,6 +134,22 @@ function StoreDetailsContent() {
       cancelled = true;
     };
   }, [storeId]);
+
+  const todayWeekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
+  })
+    .format(new Date())
+    .toLowerCase();
+
+  const todayTiming = store?.weeklyTimings?.[todayWeekday];
+
+  const isStoreClosedToday =
+    !!store &&
+    (!todayTiming ||
+      todayTiming.isClosed ||
+      !todayTiming.openTime ||
+      !todayTiming.closeTime);
 
   const storeImages = store
     ? [store.image, ...(store.images || [])]
@@ -275,6 +292,24 @@ function StoreDetailsContent() {
             </div>
           )}
         </section>
+
+        {isStoreClosedToday && (
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#F2D3A0] bg-[#FFF8E8] p-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FCECCF] text-[#B7791F]">
+              <Clock size={20} />
+            </div>
+
+            <div>
+              <p className="text-sm font-bold text-[#946117]">
+                This store is closed today.
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#9A752F]">
+                This store is closed today. Please check the weekly schedule for
+                operating hours.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Store Information Card */}
         <section className="mt-5 rounded-3xl border border-[#E7EDF1] bg-white p-5 shadow-sm sm:p-6">
@@ -452,66 +487,12 @@ function StoreDetailsContent() {
       </div>
 
       {/* Weekly Schedule Modal */}
-      {scheduleVisible && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4 py-6"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setScheduleVisible(false);
-            }
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="weekly-schedule-title"
-            className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-xl"
-          >
-            <div className="mb-5 flex items-start justify-between">
-              <div>
-                <h2
-                  id="weekly-schedule-title"
-                  className="text-xl font-bold text-[#142D46]"
-                >
-                  Weekly Schedule
-                </h2>
-                <p className="mt-1 text-sm text-[#7B8798]">
-                  Store operating hours
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setScheduleVisible(false)}
-                aria-label="Close schedule"
-                className="rounded-full bg-[#F5F8FA] p-2 text-[#7B8798]"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {DAYS.map((day) => {
-              const timing = store.weeklyTimings?.[day.toLowerCase()];
-
-              return (
-                <div
-                  key={day}
-                  className="flex items-center justify-between gap-4 border-b border-[#E7EDF1] py-4 last:border-0"
-                >
-                  <span className="font-semibold text-[#142D46]">{day}</span>
-
-                  <span className="text-right text-sm text-[#7B8798]">
-                    {!timing
-                      ? "Not specified"
-                      : timing.isClosed
-                        ? "Closed"
-                        : `${timing.openTime} - ${timing.closeTime}`}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      {scheduleVisible && store && (
+        <WeeklyScheduleModal
+          storeName={store.name}
+          weeklyTimings={store.weeklyTimings}
+          onClose={() => setScheduleVisible(false)}
+        />
       )}
     </main>
   );

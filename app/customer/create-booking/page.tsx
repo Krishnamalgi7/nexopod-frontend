@@ -20,6 +20,7 @@ import {
   Camera,
   ImagePlus,
 } from "lucide-react";
+import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 
 type StoreService = "Phone Charging" | "Pick Me Later";
 
@@ -350,6 +351,22 @@ function CreateBookingContent() {
     minute: "2-digit",
     hour12: true,
   });
+
+  const todayWeekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
+  })
+    .format(new Date(currentTime))
+    .toLowerCase();
+
+  const todayStoreTiming = store?.weeklyTimings?.[todayWeekday];
+
+  const isStoreClosedToday =
+    !!store &&
+    (!todayStoreTiming ||
+      todayStoreTiming.isClosed ||
+      !todayStoreTiming.openTime ||
+      !todayStoreTiming.closeTime);
 
   const formatDisplayDate = (date: Date) =>
     date.toLocaleDateString("en-IN", {
@@ -814,8 +831,23 @@ function CreateBookingContent() {
           </div>
         </header>
 
+        {/* Phone charging and pick me later booking content */}
         <div className="mx-auto w-full max-w-6xl space-y-5">
-          {service === "Phone Charging" ? (
+          {isStoreClosedToday ? (
+  <section className="flex min-h-[55vh] flex-col items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white px-6 py-12 text-center shadow-sm">
+    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF4E5] text-[#C58A36]">
+      <Store size={30} />
+    </div>
+
+    <h2 className="mt-5 text-lg font-bold text-[#142D46]">
+      {service} is unavailable today.
+    </h2>
+
+    <p className="mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">
+      This store is closed today. Please visit when the store is open.
+    </p>
+  </section>
+) : service === "Phone Charging" ? (
             <>
               <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
                 <h2 className="font-bold">Today's Date</h2>
@@ -1046,6 +1078,7 @@ function CreateBookingContent() {
               </p>
             </>
           ) : (
+            // pick me later booking section
             <section className="flex flex-col gap-5 rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <CalendarClock className="text-[#00BFA5]" size={25} />
@@ -1057,117 +1090,133 @@ function CreateBookingContent() {
                 </div>
               </div>
 
-              <div className="order-1 grid grid-cols-1 items-start gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:gap-x-5">
-                <div className="order-1 sm:col-start-1 sm:row-start-1">
-                  <label className="mb-2 block text-sm font-semibold text-[#142D46]">
-                    Storage time
-                  </label>
-                  <div className="flex min-h-[62px] items-center gap-3 rounded-xl border border-[#DCEFEA] bg-[#E4F7F3] px-4">
-                    <Clock3 size={20} className="text-[#00A98F]" />
-                    <span className="text-lg font-bold text-[#00A98F]">
-                      {currentStorageTime}
-                    </span>
-                    <span className="ml-auto text-xs text-[#7B8798]">
-                      Current time
-                    </span>
-                  </div>
+              {isStoreClosedToday && (
+                <div className="rounded-xl border border-[#F2D3A0] bg-[#FFF8E8] px-4 py-3">
+                  <p className="text-sm font-semibold text-[#9A641A]">
+                    Pick Me Later is unavailable today.
+                  </p>
+                  <p className="mt-1 text-xs text-[#9A641A]">
+                    This store is closed today. Please visit when the store is
+                    open.
+                  </p>
                 </div>
+              )}
 
-                <div className="order-2 min-w-0 sm:col-start-2 sm:row-start-1 sm:row-span-3">
-                  <label className="mb-2 block text-sm font-semibold text-[#142D46]">
-                    Collection date
-                  </label>
-
-                  <div className="rounded-xl border border-[#E7EDF1] bg-white p-3 shadow-sm">
-                    {/* Calendar header */}
-                    <div className="mb-2 flex items-center justify-between">
-                      <div>
-                        <p className="text-base font-bold text-[#142D46]">
-                          {calendarMonth.toLocaleDateString("en-IN", {
-                            month: "long",
-                            year: "numeric",
-                          })}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#7B8798]">
-                          Select your collection date
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={
-                            calendarMonth.getMonth() ===
-                              new Date(currentTime).getMonth() &&
-                            calendarMonth.getFullYear() ===
-                              new Date(currentTime).getFullYear()
-                          }
-                          onClick={() =>
-                            setCalendarMonth(
-                              new Date(
-                                calendarMonth.getFullYear(),
-                                calendarMonth.getMonth() - 1,
-                                1,
-                              ),
-                            )
-                          }
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EDF1] text-[#142D46] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-30"
-                          aria-label="Previous month"
-                        >
-                          <ChevronLeft size={18} />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCalendarMonth(
-                              new Date(
-                                calendarMonth.getFullYear(),
-                                calendarMonth.getMonth() + 1,
-                                1,
-                              ),
-                            )
-                          }
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EDF1] text-[#142D46] transition hover:bg-[#E4F7F3]"
-                          aria-label="Next month"
-                        >
-                          <ChevronRight size={18} />
-                        </button>
-                      </div>
+              <fieldset
+                disabled={isStoreClosedToday}
+                className="min-w-0 space-y-5 disabled:cursor-not-allowed"
+              >
+                <div className="order-1 grid grid-cols-1 items-start gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:gap-x-5">
+                  <div className="order-1 sm:col-start-1 sm:row-start-1">
+                    <label className="mb-2 block text-sm font-semibold text-[#142D46]">
+                      Storage time
+                    </label>
+                    <div className="flex min-h-[62px] items-center gap-3 rounded-xl border border-[#DCEFEA] bg-[#E4F7F3] px-4">
+                      <Clock3 size={20} className="text-[#00A98F]" />
+                      <span className="text-lg font-bold text-[#00A98F]">
+                        {currentStorageTime}
+                      </span>
+                      <span className="ml-auto text-xs text-[#7B8798]">
+                        Current time
+                      </span>
                     </div>
+                  </div>
 
-                    {/* Weekday labels */}
-                    <div className="mb-1 grid grid-cols-7">
-                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-                        (day) => (
-                          <div
-                            key={day}
-                            className="py-1 text-center text-xs font-semibold text-[#7B8798]"
-                          >
-                            {day}
-                          </div>
-                        ),
-                      )}
-                    </div>
+                  <div className="order-2 min-w-0 sm:col-start-2 sm:row-start-1 sm:row-span-3">
+                    <label className="mb-2 block text-sm font-semibold text-[#142D46]">
+                      Collection date
+                    </label>
 
-                    {/* Calendar dates */}
-                    <div className="grid grid-cols-7 gap-y-0">
-                      {calendarDays.map((date, index) => {
-                        if (!date) {
-                          return <div key={`empty-${index}`} />;
-                        }
+                    <div className="rounded-xl border border-[#E7EDF1] bg-white p-3 shadow-sm">
+                      {/* Calendar header */}
+                      <div className="mb-2 flex items-center justify-between">
+                        <div>
+                          <p className="text-base font-bold text-[#142D46]">
+                            {calendarMonth.toLocaleDateString("en-IN", {
+                              month: "long",
+                              year: "numeric",
+                            })}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#7B8798]">
+                            Select your collection date
+                          </p>
+                        </div>
 
-                        const isSelected = collectionDate === date.dateKey;
-                        const isToday = date.dateKey === todayDate;
-                        const isDisabled = date.isPast || date.isClosed;
-
-                        return (
+                        <div className="flex items-center gap-2">
                           <button
-                            key={date.dateKey}
                             type="button"
-                            disabled={isDisabled}
-                            onClick={() => setCollectionDate(date.dateKey)}
-                            className={`relative mx-auto flex h-7 w-7 items-center justify-center rounded-lg text-sm font-semibold transition
+                            disabled={
+                              calendarMonth.getMonth() ===
+                                new Date(currentTime).getMonth() &&
+                              calendarMonth.getFullYear() ===
+                                new Date(currentTime).getFullYear()
+                            }
+                            onClick={() =>
+                              setCalendarMonth(
+                                new Date(
+                                  calendarMonth.getFullYear(),
+                                  calendarMonth.getMonth() - 1,
+                                  1,
+                                ),
+                              )
+                            }
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EDF1] text-[#142D46] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-30"
+                            aria-label="Previous month"
+                          >
+                            <ChevronLeft size={18} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCalendarMonth(
+                                new Date(
+                                  calendarMonth.getFullYear(),
+                                  calendarMonth.getMonth() + 1,
+                                  1,
+                                ),
+                              )
+                            }
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EDF1] text-[#142D46] transition hover:bg-[#E4F7F3]"
+                            aria-label="Next month"
+                          >
+                            <ChevronRight size={18} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Weekday labels */}
+                      <div className="mb-1 grid grid-cols-7">
+                        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                          (day) => (
+                            <div
+                              key={day}
+                              className="py-1 text-center text-xs font-semibold text-[#7B8798]"
+                            >
+                              {day}
+                            </div>
+                          ),
+                        )}
+                      </div>
+
+                      {/* Calendar dates */}
+                      <div className="grid grid-cols-7 gap-y-0">
+                        {calendarDays.map((date, index) => {
+                          if (!date) {
+                            return <div key={`empty-${index}`} />;
+                          }
+
+                          const isSelected = collectionDate === date.dateKey;
+                          const isToday = date.dateKey === todayDate;
+                          const isDisabled = date.isPast || date.isClosed;
+
+                          return (
+                            <button
+                              key={date.dateKey}
+                              type="button"
+                              disabled={isDisabled}
+                              onClick={() => setCollectionDate(date.dateKey)}
+                              className={`relative mx-auto flex h-7 w-7 items-center justify-center rounded-lg text-sm font-semibold transition
               ${
                 isSelected
                   ? "bg-[#00BFA5] text-white shadow-md shadow-[#00BFA5]/25"
@@ -1175,408 +1224,425 @@ function CreateBookingContent() {
                     ? "cursor-not-allowed text-[#C5CDD4]"
                     : "text-[#142D46] hover:bg-[#E4F7F3]"
               }`}
-                            title={
-                              date.isClosed
-                                ? "Store is closed"
-                                : date.isPast
-                                  ? "Past date unavailable"
-                                  : "Select collection date"
-                            }
-                          >
-                            {date.day}
+                              title={
+                                date.isClosed
+                                  ? "Store is closed"
+                                  : date.isPast
+                                    ? "Past date unavailable"
+                                    : "Select collection date"
+                              }
+                            >
+                              {date.day}
 
-                            {isToday && !isSelected && (
-                              <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#00BFA5]" />
-                            )}
+                              {isToday && !isSelected && (
+                                <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#00BFA5]" />
+                              )}
 
-                            {date.isClosed && !date.isPast && (
-                              <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#E58A72]" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Legend */}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#00BFA5]" />
-                        <span className="text-[11px] text-[#7B8798]">
-                          Selected
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#E58A72]" />
-                        <span className="text-[11px] text-[#7B8798]">
-                          Store closed
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#C5CDD4]" />
-                        <span className="text-[11px] text-[#7B8798]">
-                          Unavailable
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Selected date and store timings */}
-
-                    <div className="mt-2 flex flex-wrap items-center gap-4 rounded-lg bg-[#E4F7F3] px-3 py-2.5">
-                      <CalendarDays
-                        size={17}
-                        className="shrink-0 text-[#00A98F]"
-                      />
-
-                      <span className="text-sm font-semibold text-[#164653]">
-                        {new Date(
-                          `${collectionDate}T12:00:00`,
-                        ).toLocaleDateString("en-IN", {
-                          weekday: "short",
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
+                              {date.isClosed && !date.isPast && (
+                                <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#E58A72]" />
+                              )}
+                            </button>
+                          );
                         })}
-                      </span>
+                      </div>
 
-                      <Clock3 size={17} className="shrink-0 text-[#00A98F]" />
-
-                      <span className="text-sm font-semibold text-[#164653]">
-                        {selectedCollectionTiming &&
-                        !selectedCollectionTiming.isClosed &&
-                        selectedCollectionTiming.openTime &&
-                        selectedCollectionTiming.closeTime
-                          ? `${selectedCollectionTiming.openTime} – ${selectedCollectionTiming.closeTime}`
-                          : "Unavailable"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="mt-2 text-xs text-[#7B8798]">
-                    Check the store timings before selecting a collection date.
-                    Collection is only possible on days when the store is open.
-                  </p>
-                </div>
-
-                <div className="order-3 min-w-0 sm:col-start-1 sm:row-start-2">
-                  <CustomTimePicker
-                    label="Collection time"
-                    value={collectionTime}
-                    onChange={setCollectionTime}
-                  />
-                </div>
-              </div>
-
-              {/* Customer details pickme */}
-              <div className="order-2 border-t border-[#E7EDF1] pt-4">
-                <h3 className="mb-3 text-sm font-bold text-[#142D46]">
-                  Your details
-                </h3>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
-                      Customer Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      value={customerName}
-                      onChange={(event) => setCustomerName(event.target.value)}
-                      placeholder="Your full name"
-                      maxLength={100}
-                      className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
-                      Phone Number <span className="text-red-500">*</span>
-                    </label>
-
-                    <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                      <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
-                        +91
-                      </span>
-
-                      <input
-                        value={customerPhone}
-                        onChange={(event) =>
-                          setCustomerPhone(
-                            event.target.value.replace(/\D/g, "").slice(0, 10),
-                          )
-                        }
-                        placeholder="10-digit mobile number"
-                        inputMode="numeric"
-                        maxLength={10}
-                        className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Item details */}
-              <div className="order-3 border-t border-[#E7EDF1] pt-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#142D46]">
-                    Item details
-                  </h3>
-                  <span className="text-xs text-[#7B8798]">
-                    {items.length}/20 items
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {items.map((item, index) => (
-                    <div
-                      key={index}
-                      className="grid grid-cols-[minmax(0,1fr)_100px_auto] items-center gap-2"
-                    >
-                      <input
-                        value={item.name}
-                        onChange={(event) =>
-                          setItems((current) =>
-                            current.map((entry, i) =>
-                              i === index
-                                ? { ...entry, name: event.target.value }
-                                : entry,
-                            ),
-                          )
-                        }
-                        placeholder="Item name"
-                        maxLength={100}
-                        className="min-w-0 rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                      />
-
-                      <input
-                        type="number"
-                        min="1"
-                        max="100"
-                        value={item.quantity}
-                        onChange={(event) =>
-                          setItems((current) =>
-                            current.map((entry, i) =>
-                              i === index
-                                ? { ...entry, quantity: event.target.value }
-                                : entry,
-                            ),
-                          )
-                        }
-                        placeholder="Qty"
-                        className="w-full rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                      />
-
-                      {items.length > 1 ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setItems((current) =>
-                              current.filter((_, i) => i !== index),
-                            )
-                          }
-                          className="px-2 text-sm font-semibold text-red-500 hover:text-red-700"
-                        >
-                          Remove
-                        </button>
-                      ) : (
-                        <span className="w-[54px]" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={items.length >= 20}
-                  onClick={() =>
-                    setItems((current) => [
-                      ...current,
-                      { name: "", quantity: "1" },
-                    ])
-                  }
-                  className="mt-3 flex items-center gap-2 rounded-lg bg-[#E4F7F3] px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:bg-[#D3F2EB] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span className="text-lg leading-none">+</span>
-                  Add another item
-                </button>
-              </div>
-
-              <div className="order-4 border-t border-[#E7EDF1] pt-4">
-                <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-                  {/* Item photos */}
-                  <div>
-                    <h3 className="text-sm font-bold text-[#142D46]">
-                      Item photos <span className="text-red-500">*</span>
-                    </h3>
-                    <p className="mt-1 mb-3 text-xs text-[#7B8798]">
-                      Upload 1 to 3 photos of all your items. Maximum 5MB each.
-                    </p>
-
-                    <div className="grid max-w-md grid-cols-3 gap-3">
-                      {itemPhotoPreviews.map((preview, index) => (
-                        <div
-                          key={preview}
-                          className="relative aspect-square overflow-hidden rounded-xl border border-[#E7EDF1]"
-                        >
-                          <img
-                            src={preview}
-                            alt={`Item photo ${index + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setItemPhotos((current) =>
-                                current.filter((_, i) => i !== index),
-                              )
-                            }
-                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-sm font-bold text-white"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-
-                      {itemPhotos.length < 3 && (
-                        <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] p-3">
-                          <span className="text-2xl font-semibold text-[#00A98F]">
-                            +
+                      {/* Legend */}
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#00BFA5]" />
+                          <span className="text-[11px] text-[#7B8798]">
+                            Selected
                           </span>
-
-                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00BFA5] px-2 py-2 text-xs font-semibold text-white transition hover:bg-[#00A98F]">
-                            <Camera size={15} />
-                            Take Photo
-                            <input
-                              type="file"
-                              accept="image/*"
-                              capture="environment"
-                              className="hidden"
-                              onChange={handleItemPhotoChange}
-                            />
-                          </label>
-
-                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#BCEDE2] bg-white px-2 py-2 text-xs font-semibold text-[#008F79] transition hover:bg-[#E4F7F3]">
-                            <ImagePlus size={15} />
-                            Gallery
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              multiple
-                              className="hidden"
-                              onChange={handleItemPhotoChange}
-                            />
-                          </label>
                         </div>
-                      )}
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#E58A72]" />
+                          <span className="text-[11px] text-[#7B8798]">
+                            Store closed
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#C5CDD4]" />
+                          <span className="text-[11px] text-[#7B8798]">
+                            Unavailable
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Selected date and store timings */}
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#E4F7F3] px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <CalendarDays
+                            size={17}
+                            className="shrink-0 text-[#00A98F]"
+                          />
+                          <span className="text-sm font-semibold text-[#164653]">
+                            {new Date(
+                              `${collectionDate}T12:00:00`,
+                            ).toLocaleDateString("en-IN", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+                          <span className="text-[#7B8798]">Store hours:</span>
+                          {selectedCollectionTiming &&
+                          !selectedCollectionTiming.isClosed &&
+                          selectedCollectionTiming.openTime &&
+                          selectedCollectionTiming.closeTime ? (
+                            <span className="font-semibold text-[#087F70]">
+                              {selectedCollectionTiming.openTime} –{" "}
+                              {selectedCollectionTiming.closeTime}
+                            </span>
+                          ) : (
+                            <span className="font-medium text-[#7B8798]">
+                              Store is closed today
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <p className="mt-2 text-xs text-[#7B8798]">
-                      {itemPhotos.length}/3 photos selected
-                      {itemPhotos.length === 0 &&
-                        " · At least one photo is required"}
+                      Check the store timings before selecting a collection
+                      date. Collection is only possible on days when the store
+                      is open.
                     </p>
                   </div>
 
-                  {/* Picker assignment */}
-                  <div className="border-t border-[#E7EDF1] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                    <label className="flex cursor-pointer items-start gap-3">
-                      <input
-                        type="checkbox"
-                        checked={assignPicker}
-                        onChange={(event) => {
-                          setAssignPicker(event.target.checked);
-                          if (!event.target.checked) {
-                            setPickerName("");
-                            setPickerPhone("");
-                          }
-                        }}
-                        className="mt-0.5 h-4 w-4 accent-[#00BFA5]"
-                      />
-                      <span className="text-sm font-semibold text-[#142D46]">
-                        Assign someone else to collect this item
-                      </span>
-                    </label>
-
-                    {assignPicker && (
-                      <div className="mt-4 space-y-3">
-                        <input
-                          value={pickerName}
-                          onChange={(event) =>
-                            setPickerName(event.target.value)
-                          }
-                          placeholder="Picker's full name"
-                          maxLength={100}
-                          className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                        />
-
-                        <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                          <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
-                            +91
-                          </span>
-                          <input
-                            value={pickerPhone}
-                            onChange={(event) =>
-                              setPickerPhone(
-                                event.target.value
-                                  .replace(/\D/g, "")
-                                  .slice(0, 10),
-                              )
-                            }
-                            placeholder="10-digit mobile number"
-                            inputMode="numeric"
-                            maxLength={10}
-                            className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
-                          />
-                        </div>
-                      </div>
-                    )}
+                  <div className="order-3 min-w-0 sm:col-start-1 sm:row-start-2">
+                    <CustomTimePicker
+                      label="Collection time"
+                      value={collectionTime}
+                      onChange={setCollectionTime}
+                    />
                   </div>
                 </div>
-              </div>
 
-              {error && (
-                <p className="order-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
-                  {error}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={handlePickMeLaterBooking}
-                disabled={
-                  submitting ||
-                  customerName.trim().length < 2 ||
-                  !/^\d{10}$/.test(customerPhone) ||
-                  !collectionDate ||
-                  !collectionTime ||
-                  items.length < 1 ||
-                  items.length > 20 ||
-                  items.some(
-                    (item) =>
-                      item.name.trim().length < 2 ||
-                      item.name.trim().length > 100 ||
-                      !Number.isInteger(Number(item.quantity)) ||
-                      Number(item.quantity) < 1 ||
-                      Number(item.quantity) > 100,
-                  ) ||
-                  (assignPicker &&
-                    (pickerName.trim().length < 2 ||
-                      !/^\d{10}$/.test(pickerPhone)))
-                }
-                className="order-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-6 py-3.5 font-semibold text-white transition hover:bg-[#00A890] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 size={20} className="animate-spin" />
-                    Confirming...
-                  </>
-                ) : (
-                  "Confirm Booking"
+                {/* Customer details pickme */}
+                <div className="order-2 border-t border-[#E7EDF1] pt-4">
+                  <h3 className="mb-3 text-sm font-bold text-[#142D46]">
+                    Your details
+                  </h3>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                        Customer Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        value={customerName}
+                        onChange={(event) =>
+                          setCustomerName(event.target.value)
+                        }
+                        placeholder="Your full name"
+                        maxLength={100}
+                        className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                        Phone Number <span className="text-red-500">*</span>
+                      </label>
+
+                      <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
+                        <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                          +91
+                        </span>
+
+                        <input
+                          value={customerPhone}
+                          onChange={(event) =>
+                            setCustomerPhone(
+                              event.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 10),
+                            )
+                          }
+                          placeholder="10-digit mobile number"
+                          inputMode="numeric"
+                          maxLength={10}
+                          className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Item details */}
+                <div className="order-3 border-t border-[#E7EDF1] pt-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-[#142D46]">
+                      Item details
+                    </h3>
+                    <span className="text-xs text-[#7B8798]">
+                      {items.length}/20 items
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {items.map((item, index) => (
+                      <div
+                        key={index}
+                        className="grid grid-cols-[minmax(0,1fr)_100px_auto] items-center gap-2"
+                      >
+                        <input
+                          value={item.name}
+                          onChange={(event) =>
+                            setItems((current) =>
+                              current.map((entry, i) =>
+                                i === index
+                                  ? { ...entry, name: event.target.value }
+                                  : entry,
+                              ),
+                            )
+                          }
+                          placeholder="Item name"
+                          maxLength={100}
+                          className="min-w-0 rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                        />
+
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          value={item.quantity}
+                          onChange={(event) =>
+                            setItems((current) =>
+                              current.map((entry, i) =>
+                                i === index
+                                  ? { ...entry, quantity: event.target.value }
+                                  : entry,
+                              ),
+                            )
+                          }
+                          placeholder="Qty"
+                          className="w-full rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                        />
+
+                        {items.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItems((current) =>
+                                current.filter((_, i) => i !== index),
+                              )
+                            }
+                            className="px-2 text-sm font-semibold text-red-500 hover:text-red-700"
+                          >
+                            Remove
+                          </button>
+                        ) : (
+                          <span className="w-[54px]" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={items.length >= 20}
+                    onClick={() =>
+                      setItems((current) => [
+                        ...current,
+                        { name: "", quantity: "1" },
+                      ])
+                    }
+                    className="mt-3 flex items-center gap-2 rounded-lg bg-[#E4F7F3] px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:bg-[#D3F2EB] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span className="text-lg leading-none">+</span>
+                    Add another item
+                  </button>
+                </div>
+
+                <div className="order-4 border-t border-[#E7EDF1] pt-4">
+                  <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                    {/* Item photos */}
+                    <div>
+                      <h3 className="text-sm font-bold text-[#142D46]">
+                        Item photos <span className="text-red-500">*</span>
+                      </h3>
+                      <p className="mt-1 mb-3 text-xs text-[#7B8798]">
+                        Upload 1 to 3 photos of all your items. Maximum 5MB
+                        each.
+                      </p>
+
+                      <div className="grid max-w-md grid-cols-3 gap-3">
+                        {itemPhotoPreviews.map((preview, index) => (
+                          <div
+                            key={preview}
+                            className="relative aspect-square overflow-hidden rounded-xl border border-[#E7EDF1]"
+                          >
+                            <img
+                              src={preview}
+                              alt={`Item photo ${index + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setItemPhotos((current) =>
+                                  current.filter((_, i) => i !== index),
+                                )
+                              }
+                              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-sm font-bold text-white"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+
+                        {itemPhotos.length < 3 && (
+                          <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] p-3">
+                            <span className="text-2xl font-semibold text-[#00A98F]">
+                              +
+                            </span>
+
+                            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00BFA5] px-2 py-2 text-xs font-semibold text-white transition hover:bg-[#00A98F]">
+                              <Camera size={15} />
+                              Take Photo
+                              <input
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                className="hidden"
+                                onChange={handleItemPhotoChange}
+                              />
+                            </label>
+
+                            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#BCEDE2] bg-white px-2 py-2 text-xs font-semibold text-[#008F79] transition hover:bg-[#E4F7F3]">
+                              <ImagePlus size={15} />
+                              Gallery
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                className="hidden"
+                                onChange={handleItemPhotoChange}
+                              />
+                            </label>
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="mt-2 text-xs text-[#7B8798]">
+                        {itemPhotos.length}/3 photos selected
+                        {itemPhotos.length === 0 &&
+                          " · At least one photo is required"}
+                      </p>
+                    </div>
+
+                    {/* Picker assignment */}
+                    <div className="border-t border-[#E7EDF1] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input
+                          type="checkbox"
+                          checked={assignPicker}
+                          onChange={(event) => {
+                            setAssignPicker(event.target.checked);
+                            if (!event.target.checked) {
+                              setPickerName("");
+                              setPickerPhone("");
+                            }
+                          }}
+                          className="mt-0.5 h-4 w-4 accent-[#00BFA5]"
+                        />
+                        <span className="text-sm font-semibold text-[#142D46]">
+                          Assign someone else to collect this item
+                        </span>
+                      </label>
+
+                      {assignPicker && (
+                        <div className="mt-4 space-y-3">
+                          <input
+                            value={pickerName}
+                            onChange={(event) =>
+                              setPickerName(event.target.value)
+                            }
+                            placeholder="Picker's full name"
+                            maxLength={100}
+                            className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                          />
+
+                          <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
+                            <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                              +91
+                            </span>
+                            <input
+                              value={pickerPhone}
+                              onChange={(event) =>
+                                setPickerPhone(
+                                  event.target.value
+                                    .replace(/\D/g, "")
+                                    .slice(0, 10),
+                                )
+                              }
+                              placeholder="10-digit mobile number"
+                              inputMode="numeric"
+                              maxLength={10}
+                              className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {error && (
+                  <p className="order-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
+                    {error}
+                  </p>
                 )}
-              </button>
+                <button
+                  type="button"
+                  onClick={handlePickMeLaterBooking}
+                  disabled={
+                    submitting ||
+                    customerName.trim().length < 2 ||
+                    !/^\d{10}$/.test(customerPhone) ||
+                    !collectionDate ||
+                    !collectionTime ||
+                    items.length < 1 ||
+                    items.length > 20 ||
+                    items.some(
+                      (item) =>
+                        item.name.trim().length < 2 ||
+                        item.name.trim().length > 100 ||
+                        !Number.isInteger(Number(item.quantity)) ||
+                        Number(item.quantity) < 1 ||
+                        Number(item.quantity) > 100,
+                    ) ||
+                    (assignPicker &&
+                      (pickerName.trim().length < 2 ||
+                        !/^\d{10}$/.test(pickerPhone)))
+                  }
+                  className="order-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-6 py-3.5 font-semibold text-white transition hover:bg-[#00A890] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin" />
+                      Confirming...
+                    </>
+                  ) : (
+                    "Confirm Booking"
+                  )}
+                </button>
+              </fieldset>
             </section>
           )}
+
           {confirmedBooking && (
             <section className="mt-5 rounded-2xl border border-[#BCEDE2] bg-[#E4F7F3] p-5">
               <h2 className="font-bold text-[#087F6B]">Booking Confirmed</h2>
-
+              <p>
+                Please keep this booking reference safe. You will need it to
+                collect your item.
+              </p>
               <p>
                 Booking Reference:{" "}
                 <span>
@@ -1850,82 +1916,13 @@ function CreateBookingContent() {
       )}
 
       {/* Weekly Store Schedule Popup */}
-      {scheduleVisible && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#123d4a]/40 p-4 backdrop-blur-sm"
-          onClick={() => setScheduleVisible(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="schedule-popup-title"
-            className="w-full max-w-md rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-2xl sm:p-6"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div>
-                <h3
-                  id="schedule-popup-title"
-                  className="text-lg font-bold text-[#123d4a]"
-                >
-                  Weekly Schedule
-                </h3>
-                <p className="mt-1 text-sm text-[#70858a]">{store.name}</p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setScheduleVisible(false)}
-                aria-label="Close schedule"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#70858a] transition hover:bg-[#eaf8f6]"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {(
-                [
-                  { key: "monday", label: "Monday" },
-                  { key: "tuesday", label: "Tuesday" },
-                  { key: "wednesday", label: "Wednesday" },
-                  { key: "thursday", label: "Thursday" },
-                  { key: "friday", label: "Friday" },
-                  { key: "saturday", label: "Saturday" },
-                  { key: "sunday", label: "Sunday" },
-                ] as const
-              ).map(({ key, label }) => {
-                const timing = store.weeklyTimings?.[key];
-
-                return (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between gap-3 border-b border-[#edf2f1] pb-3 last:border-0"
-                  >
-                    <span className="text-sm font-semibold text-[#123d4a]">
-                      {label}
-                    </span>
-
-                    {timing?.isClosed ? (
-                      <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
-                        Closed
-                      </span>
-                    ) : timing?.openTime && timing?.closeTime ? (
-                      <span className="text-right text-sm font-medium text-[#536b72]">
-                        {timing.openTime} – {timing.closeTime}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-[#829397]">
-                        Not configured
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {scheduleVisible && store && (
+  <WeeklyScheduleModal
+    storeName={store.name}
+    weeklyTimings={store.weeklyTimings}
+    onClose={() => setScheduleVisible(false)}
+  />
+)}
     </main>
   );
 }

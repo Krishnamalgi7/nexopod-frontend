@@ -17,7 +17,7 @@ import {
   Store as StoreIcon,
   X,
 } from "lucide-react";
-
+import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 
@@ -995,58 +995,12 @@ export default function ShopOwnerProfilePage() {
       </section>
 
       {/* Weekly Schedule Modal */}
-      {scheduleVisible && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setScheduleVisible(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#142D46]">
-                Weekly Schedule
-              </h2>
-
-              <button
-                onClick={() => setScheduleVisible(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div>
-              {DAYS.map((day) => {
-                const timing = store.weeklyTimings?.[day.toLowerCase()];
-
-                return (
-                  <div
-                    key={day}
-                    className="flex items-center justify-between border-b border-gray-100 py-3 last:border-0"
-                  >
-                    <span className="text-sm font-semibold text-[#142D46]">
-                      {day}
-                    </span>
-
-                    <span
-                      className={`text-sm font-medium ${
-                        timing?.isClosed ? "text-red-500" : "text-[#00BFA5]"
-                      }`}
-                    >
-                      {!timing
-                        ? "Not specified"
-                        : timing.isClosed
-                          ? "Closed"
-                          : `${timing.openTime} - ${timing.closeTime}`}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+      {scheduleVisible && store && (
+        <WeeklyScheduleModal
+          storeName={store.name}
+          weeklyTimings={store.weeklyTimings}
+          onClose={() => setScheduleVisible(false)}
+        />
       )}
 
       {/* Store Gallery */}

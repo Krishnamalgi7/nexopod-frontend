@@ -33,7 +33,7 @@ import {
   type PaginationData,
   type StoreDayTiming,
 } from "@/services/superadmin/storeService";
-
+import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import useClickOutside from "@/hooks/common/useClickOutside";
@@ -121,7 +121,7 @@ export default function StoresPage() {
 
   const [editForm, setEditForm] = useState({
     name: "",
-      address: "",
+    address: "",
     contactNumber: "",
     addressLink: "",
     openTime: "",
@@ -392,14 +392,14 @@ export default function StoresPage() {
     }
 
     // 2. Physical store address
-if (editForm.address.trim().length < 5) {
-  setToast({
-    type: "warning",
-    title: "Store address required",
-    message: "Please enter the complete physical store address.",
-  });
-  return;
-}
+    if (editForm.address.trim().length < 5) {
+      setToast({
+        type: "warning",
+        title: "Store address required",
+        message: "Please enter the complete physical store address.",
+      });
+      return;
+    }
 
     // 2. Contact number
     if (!/^\d{10}$/.test(editForm.contactNumber)) {
@@ -879,74 +879,13 @@ if (editForm.address.trim().length < 5) {
         </div>
       </div>
 
-      {/* WEEKLY SCHEDULE POPUP */}
+      {/* WEEKLY SCHEDULE POPUP COMPONENT */}
       {selectedScheduleStore && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#123d4a]/40 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedScheduleStore(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="schedule-popup-title"
-            className="w-full max-w-md rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-2xl sm:p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div>
-                <h3
-                  id="schedule-popup-title"
-                  className="text-lg font-bold text-[#123d4a]"
-                >
-                  Weekly Schedule
-                </h3>
-                <p className="mt-1 text-sm text-[#70858a]">
-                  {selectedScheduleStore.name}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSelectedScheduleStore(null)}
-                aria-label="Close schedule"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#70858a] transition hover:bg-[#eaf8f6]"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {DAYS.map(({ key, label }) => {
-                const timing = selectedScheduleStore.weeklyTimings?.[key];
-
-                return (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between gap-3 border-b border-[#edf2f1] pb-3 last:border-0"
-                  >
-                    <span className="text-sm font-semibold text-[#123d4a]">
-                      {label}
-                    </span>
-
-                    {timing?.isClosed ? (
-                      <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
-                        Closed
-                      </span>
-                    ) : timing?.openTime && timing?.closeTime ? (
-                      <span className="text-right text-sm font-medium text-[#536b72]">
-                        {timing.openTime} – {timing.closeTime}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-[#829397]">
-                        Not configured
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <WeeklyScheduleModal
+          storeName={selectedScheduleStore.name}
+          weeklyTimings={selectedScheduleStore.weeklyTimings}
+          onClose={() => setSelectedScheduleStore(null)}
+        />
       )}
 
       {/* THEMED CONFIRMATION MODAL */}
@@ -1068,27 +1007,27 @@ if (editForm.address.trim().length < 5) {
                   </div>
 
                   {/* Physical Store Address */}
-<div className="md:col-span-2">
-  <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
-    Physical store address *
-  </label>
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
+                      Physical store address *
+                    </label>
 
-  <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-    <MapPin size={18} className="shrink-0 text-[#829397]" />
+                    <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                      <MapPin size={18} className="shrink-0 text-[#829397]" />
 
-    <input
-      type="text"
-      value={editForm.address}
-      onChange={(e) =>
-        setEditForm({ ...editForm, address: e.target.value })
-      }
-      required
-      minLength={5}
-      placeholder="Enter complete physical store address"
-      className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
-    />
-  </div>
-</div>
+                      <input
+                        type="text"
+                        value={editForm.address}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, address: e.target.value })
+                        }
+                        required
+                        minLength={5}
+                        placeholder="Enter complete physical store address"
+                        className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                      />
+                    </div>
+                  </div>
 
                   {/* Contact Number */}
                   <div>

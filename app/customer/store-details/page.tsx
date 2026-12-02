@@ -170,11 +170,12 @@ function StoreDetailsContent() {
   const handleContinue = () => {
     if (!selectedService || !storeId) return;
 
-    router.push(
-      `/customer/create-booking?storeId=${encodeURIComponent(
-        storeId,
-      )}&service=${encodeURIComponent(selectedService)}`,
-    );
+    const bookingPath =
+      selectedService === "Phone Charging"
+        ? "/customer/create-booking/phone-charging"
+        : "/customer/create-booking/pick-me-later";
+
+    router.push(`${bookingPath}?storeId=${encodeURIComponent(storeId)}`);
   };
 
   if (loading) {

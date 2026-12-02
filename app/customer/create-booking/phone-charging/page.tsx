@@ -1,0 +1,843 @@
+"use client";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Store,
+  Zap,
+  CalendarClock,
+  CheckCircle2,
+  RefreshCw,
+  Clock3,
+  ChevronLeft,
+  ChevronRight,
+  Phone,
+  MapPin,
+  X,
+  Camera,
+  ImagePlus,
+} from "lucide-react";
+import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
+import LoadingState from "@/components/common/LoadingState";
+import ConfirmationModal from "@/components/common/ConfirmationModal";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
+
+type StoreService = "Phone Charging" | "Pick Me Later";
+
+interface DayTiming {
+  isClosed: boolean;
+  openTime?: string;
+  closeTime?: string;
+}
+
+interface StoreData {
+  _id: string;
+  name: string;
+  address?: string;
+  addressLink?: string;
+  contactNumber?: string;
+  services: StoreService[];
+  weeklyTimings?: Record<string, DayTiming>;
+  timings?: string;
+}
+
+interface ChargingSlot {
+  slotNumber: number;
+  isOccupied: boolean;
+  isAvailable: boolean;
+  bookedRanges: {
+    startAt: string;
+    serviceEndAt: string;
+  }[];
+}
+
+function CreateBookingContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const storeId = searchParams.get("storeId");
+  const service: StoreService = "Phone Charging";
+
+  const [store, setStore] = useState<StoreData | null>(null);
+  const [scheduleVisible, setScheduleVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [slots, setSlots] = useState<ChargingSlot[]>([]);
+
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+
+  const [duration, setDuration] = useState<number>(30);
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
+  const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
+  const [showBookingReview, setShowBookingReview] = useState(false);
+
+  const [selectedDate] = useState(() => new Date());
+
+  const formatDisplayDate = (date: Date) =>
+    date.toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+
+  const selectedDayName = selectedDate
+    .toLocaleDateString("en-US", { weekday: "long" })
+    .toLowerCase();
+
+  const isStoreClosed =
+    store?.weeklyTimings?.[selectedDayName]?.isClosed === true;
+
+  const selectedDayTiming = store?.weeklyTimings?.[selectedDayName];
+
+  const parseTimeToMinutes = (time?: string) => {
+    if (!time) return null;
+
+    const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return null;
+
+    let hour = Number(match[1]);
+    const minute = Number(match[2]);
+
+    if (hour < 1 || hour > 12 || minute > 59) return null;
+
+    if (match[3].toUpperCase() === "AM" && hour === 12) hour = 0;
+    if (match[3].toUpperCase() === "PM" && hour !== 12) hour += 12;
+
+    return hour * 60 + minute;
+  };
+
+  const currentTimeParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(new Date(currentTime));
+
+  const currentHour = Number(
+    currentTimeParts.find((part) => part.type === "hour")?.value,
+  );
+  const currentMinute = Number(
+    currentTimeParts.find((part) => part.type === "minute")?.value,
+  );
+  const currentPeriod = currentTimeParts.find(
+    (part) => part.type === "dayPeriod",
+  )?.value;
+
+  const currentMinutes =
+    ((currentHour % 12) + (currentPeriod === "PM" ? 12 : 0)) * 60 +
+    currentMinute;
+
+  const closingMinutes = parseTimeToMinutes(selectedDayTiming?.closeTime);
+  const openingMinutes = parseTimeToMinutes(selectedDayTiming?.openTime);
+
+  const isOutsideOperatingHours =
+    openingMinutes === null ||
+    closingMinutes === null ||
+    currentMinutes < openingMinutes ||
+    currentMinutes >= closingMinutes;
+
+  const isDurationAllowed = (minutes: number) =>
+    !isStoreClosed &&
+    closingMinutes !== null &&
+    currentMinutes + minutes <= closingMinutes;
+
+  useEffect(() => {
+    if (isStoreClosed || isOutsideOperatingHours) {
+      setSelectedSlot(null);
+    }
+  }, [isStoreClosed, isOutsideOperatingHours]);
+
+  const formatDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const fetchStore = useCallback(async () => {
+    if (!storeId) {
+      setError("Store information is missing.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/public/stores/${storeId}`,
+      );
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to load store details.");
+      }
+
+      setStore(result.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load store.");
+    } finally {
+      setLoading(false);
+    }
+  }, [storeId]);
+
+  const fetchAvailability = useCallback(
+    async (silent = false) => {
+      if (!storeId || service !== "Phone Charging") return;
+
+      if (!silent) setAvailabilityLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/public/stores/${storeId}/phone-charging/availability?date=${formatDate(selectedDate)}`,
+          { cache: "no-store" },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Unable to load slot availability.",
+          );
+        }
+
+        setSlots(result.data.slots || []);
+        setSelectedSlot((current) => {
+          const stillAvailable = result.data.slots?.some(
+            (slot: ChargingSlot) =>
+              slot.slotNumber === current && slot.isAvailable,
+          );
+          return stillAvailable ? current : null;
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Unable to load availability.",
+        );
+      } finally {
+        if (!silent) setAvailabilityLoading(false);
+      }
+    },
+    [storeId, service, selectedDate],
+  );
+
+  useEffect(() => {
+    fetchStore();
+  }, [fetchStore]);
+
+  useEffect(() => {
+    fetchAvailability();
+  }, [fetchAvailability]);
+
+  useEffect(() => {
+    if (service !== "Phone Charging" || !storeId) return;
+
+    const interval = setInterval(() => {
+      fetchAvailability(true);
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [service, storeId, fetchAvailability]);
+
+  const handleConfirmBooking = async () => {
+    if (!storeId || !selectedSlot) {
+      setError("Please select an available charging slot.");
+      return;
+    }
+
+    if (customerName.trim().length < 2) {
+      setError("Please enter your name.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(customerPhone)) {
+      setError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/bookings/phone-charging`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            storeId,
+            slotNumber: selectedSlot,
+            durationMinutes: duration,
+            customerName: customerName.trim(),
+            customerPhone,
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Booking unsuccessful.");
+      }
+
+      setConfirmedBooking({
+        ...result.data,
+        slotNumber: selectedSlot,
+        durationMinutes: duration,
+      });
+      setShowBookingConfirmation(true);
+      setShowBookingReview(false);
+      await fetchAvailability(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Booking unsuccessful.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const getSlotCountdown = (slot: ChargingSlot) => {
+    const nextEndTime = slot.bookedRanges
+      .map((range) => new Date(range.serviceEndAt).getTime())
+      .filter((endTime) => endTime > currentTime)
+      .sort((a, b) => a - b)[0];
+
+    if (!nextEndTime) return null;
+
+    const remainingSeconds = Math.ceil((nextEndTime - currentTime) / 1000);
+
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  };
+
+  const storeTiming = (() => {
+    if (!store?.weeklyTimings) return "Store timings unavailable";
+
+    const day = new Intl.DateTimeFormat("en-IN", {
+      weekday: "long",
+      timeZone: "Asia/Kolkata",
+    })
+      .format(new Date())
+      .toLowerCase();
+
+    const timing = store.weeklyTimings[day];
+
+    if (!timing || timing.isClosed) return "Closed today";
+
+    return `${timing.openTime || "--"} – ${timing.closeTime || "--"}`;
+  })();
+
+  if (loading) {
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center bg-[#F5F8FA]">
+        <LoadingState size={120} />
+      </main>
+    );
+  }
+
+  if (error && !store) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center bg-[#F5F8FA] px-4">
+        <div className="text-center">
+          <p className="font-semibold text-[#142D46]">{error}</p>
+          <button
+            onClick={() => router.back()}
+            className="mt-4 text-sm font-semibold text-[#00A98F]"
+          >
+            Go Back
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!store || !service || !store.services?.includes(service)) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center bg-[#F5F8FA]">
+        <div className="text-center">
+          <p className="font-semibold text-[#142D46]">
+            Booking details unavailable
+          </p>
+          <button
+            onClick={() => router.back()}
+            className="mt-4 text-sm font-semibold text-[#00A98F]"
+          >
+            Go Back
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#F5F8FA] px-4 pb-28 pt-5 text-[#142D46] sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl">
+        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:gap-5">
+          {/* Store details */}
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              onClick={() => router.back()}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F8FA] text-[#142D46] transition hover:bg-[#E4F7F3]"
+              aria-label="Go back"
+            >
+              <ArrowLeft size={21} />
+            </button>
+
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3] text-[#00BFA5]">
+              <Store size={25} />
+            </div>
+
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-[#142D46] sm:text-lg">
+                {store.name}
+              </h1>
+              <p className="text-xs text-[#7B8798]">{service}</p>
+            </div>
+          </div>
+
+          <div className="hidden h-10 w-px shrink-0 bg-[#E7EDF1] lg:block" />
+
+          {/* Contact number and store timings */}
+          <div className="flex shrink-0 flex-wrap items-center gap-3 sm:gap-5">
+            <div className="flex items-center gap-2">
+              <Phone size={16} className="shrink-0 text-[#00A98F]" />
+              <a
+                href={`tel:+91${store.contactNumber || ""}`}
+                className="whitespace-nowrap text-xs font-semibold text-[#142D46] hover:text-[#00A98F]"
+              >
+                {store.contactNumber
+                  ? `+91 ${store.contactNumber}`
+                  : "Contact unavailable"}
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setScheduleVisible(true)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-3xl px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:underline cursor-pointer"
+            >
+              <Clock3 size={16} />
+              Store Timings
+            </button>
+          </div>
+
+          {/* Address gets the remaining width */}
+          <div className="flex min-w-0 flex-1 items-start gap-2 border-t border-[#E7EDF1] pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+            <MapPin size={17} className="mt-0.5 shrink-0 text-[#00A98F]" />
+            <p className="text-xs leading-relaxed text-[#64748B]">
+              {store.address || "Address unavailable"}
+            </p>
+          </div>
+        </header>
+
+        {/* Phone charging and pick me later booking content */}
+        <div className="mx-auto w-full max-w-6xl space-y-5">
+          {isStoreClosed ? (
+            <section className="flex min-h-[55vh] flex-col items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white px-6 py-12 text-center shadow-sm">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF4E5] text-[#C58A36]">
+                <Store size={30} />
+              </div>
+
+              <h2 className="mt-5 text-lg font-bold text-[#142D46]">
+                {service} is unavailable today.
+              </h2>
+
+              <p className="mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">
+                This store is closed today. Please visit when the store is open.
+              </p>
+            </section>
+          ) : service === "Phone Charging" ? (
+            <>
+              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+                <h2 className="font-bold">Today's Date</h2>
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E7EDF1] p-4">
+                  <CalendarDays className="shrink-0 text-[#00A98F]" />
+                  <span className="text-sm font-semibold sm:text-base">
+                    {formatDisplayDate(selectedDate)}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 font-bold">Store Timings</h3>
+                <p className="mt-2 text-sm text-[#7B8798]">{storeTiming}</p>
+                <p className="mt-2 text-xs text-[#7B8798]">
+                  Phone Charging is available for today only.
+                </p>
+              </section>
+
+              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-bold">Select Charging Slot</h2>
+                  <button
+                    onClick={() => fetchAvailability()}
+                    disabled={availabilityLoading}
+                    aria-label="Refresh availability"
+                    title="Refresh availability"
+                    className="rounded-lg p-2 text-[#00A98F] transition hover:bg-[#E4F7F3] disabled:opacity-50 cursor-pointer"
+                  >
+                    <RefreshCw
+                      size={17}
+                      className={availabilityLoading ? "animate-spin" : ""}
+                    />
+                  </button>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#7B8798]">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded bg-[#00BFA5]" />
+                    Available
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded bg-[#CBD5E1]" />
+                    Occupied
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded border-2 border-[#00BFA5]" />
+                    Selected
+                  </span>
+                </div>
+
+                {isStoreClosed && (
+                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                    <p className="text-sm font-semibold text-red-700">
+                      Shop is closed today.
+                    </p>
+                    <p className="mt-1 text-xs text-red-600">
+                      Phone Charging is currently unavailable. Please visit on
+                      an open day.
+                    </p>
+                  </div>
+                )}
+
+                {availabilityLoading ? (
+                  <div className="flex justify-center py-10">
+                    <LoadingState size={80} />
+                  </div>
+                ) : (
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {slots.map((slot) => {
+                      const selected = selectedSlot === slot.slotNumber;
+
+                      return (
+                        <button
+                          key={slot.slotNumber}
+                          disabled={
+                            isStoreClosed ||
+                            isOutsideOperatingHours ||
+                            !slot.isAvailable
+                          }
+                          onClick={() => setSelectedSlot(slot.slotNumber)}
+                          className={`rounded-xl border p-4 text-center transition ${
+                            isStoreClosed ||
+                            isOutsideOperatingHours ||
+                            !slot.isAvailable
+                              ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8]"
+                              : selected
+                                ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
+                                : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
+                          }`}
+                        >
+                          <div className="text-sm font-bold">
+                            Slot {slot.slotNumber}
+                          </div>
+                          <div className="mt-1 text-xs">
+                            {isStoreClosed
+                              ? "Shop Closed"
+                              : isOutsideOperatingHours
+                                ? "Outside Hours"
+                                : selected
+                                  ? "Selected"
+                                  : slot.isOccupied
+                                    ? "Occupied"
+                                    : "Available"}
+                          </div>
+
+                          {slot.isOccupied && getSlotCountdown(slot) && (
+                            <div className="mt-2 flex items-center justify-center gap-2">
+                              <span className="text-xs font-medium text-[#7B8798]">
+                                Slot opens in
+                              </span>
+                              <span className="text-sm font-bold tabular-nums text-[#D97706]">
+                                {getSlotCountdown(slot)}
+                              </span>
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {!availabilityLoading && slots.length === 0 && !error && (
+                  <p className="py-6 text-center text-sm text-[#7B8798]">
+                    No charging slots are available.
+                  </p>
+                )}
+
+                {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+              </section>
+
+              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+                <h2 className="font-bold">Select Charging Duration</h2>
+                <div className="mt-4 grid grid-cols-4 gap-2">
+                  {[15, 30, 45, 60].map((minutes) => {
+                    const allowed = isDurationAllowed(minutes);
+
+                    return (
+                      <button
+                        key={minutes}
+                        disabled={!allowed}
+                        onClick={() => setDuration(minutes)}
+                        className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
+                          !allowed
+                            ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8] opacity-60"
+                            : duration === minutes
+                              ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
+                              : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
+                        }`}
+                      >
+                        {minutes} min
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-3 text-xs text-[#7B8798]">
+                  Durations that extend beyond the shop's closing time are
+                  unavailable.
+                </p>
+              </section>
+
+              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+                <h2 className="font-bold">Your Details</h2>
+
+                <div className="mt-4 space-y-3">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                      Customer Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      value={customerName}
+                      onChange={(event) => setCustomerName(event.target.value)}
+                      placeholder="Enter your name"
+                      maxLength={100}
+                      className="w-full rounded-xl border border-[#E7EDF1] bg-white px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                      Phone Number <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
+                      <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                        +91
+                      </span>
+
+                      <input
+                        value={customerPhone}
+                        onChange={(event) =>
+                          setCustomerPhone(
+                            event.target.value.replace(/\D/g, "").slice(0, 10),
+                          )
+                        }
+                        placeholder="10-digit mobile number"
+                        inputMode="numeric"
+                        maxLength={10}
+                        className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <button
+                type="button"
+                onClick={() => setShowBookingReview(true)}
+                disabled={
+                  submitting ||
+                  availabilityLoading ||
+                  !selectedSlot ||
+                  customerName.trim().length < 2 ||
+                  customerPhone.length !== 10
+                }
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-5 py-4 font-bold text-white transition hover:bg-[#00A98F] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <LoadingState size={32} />
+                    Confirming...
+                  </>
+                ) : (
+                  "Confirm Booking"
+                )}
+              </button>
+
+              <p className="text-center text-xs text-[#7B8798]">
+                Charging starts immediately after booking confirmation.
+              </p>
+            </>
+          ) : null}
+
+          {confirmedBooking && (
+            <section className="mt-5 rounded-2xl border border-[#BCEDE2] bg-[#E4F7F3] p-5">
+              <h2 className="font-bold text-[#087F6B]">Booking Confirmed</h2>
+              <p>
+                Please keep this booking reference safe. You will need it to
+                collect your item.
+              </p>
+              <p>
+                Booking Reference:{" "}
+                <span>
+                  {confirmedBooking.bookingReference || "Not available"}
+                </span>
+              </p>
+
+              <p className="mt-2 text-sm text-[#142D46]">
+                Customer: {confirmedBooking.customerName || customerName}
+              </p>
+
+              <p className="mt-1 text-sm text-[#142D46]">
+                Phone: {confirmedBooking.customerPhone || customerPhone}
+              </p>
+              {service === "Phone Charging" && (
+                <>
+                  <p className="mt-2 text-sm text-[#142D46]">
+                    Charging Slot: {confirmedBooking.slotNumber}
+                  </p>
+
+                  <p className="mt-1 text-sm text-[#142D46]">
+                    Duration: {confirmedBooking.durationMinutes} minutes
+                  </p>
+                </>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* Booking Review Confirmation */}
+      {showBookingReview && (
+        <ConfirmationModal
+          title="Confirm Your Booking"
+          description="Are you sure you want to confirm this phone charging booking?"
+          confirmLabel="Yes, Confirm"
+          cancelLabel="Cancel"
+          confirmLoadingLabel="Confirming..."
+          isLoading={submitting}
+          onCancel={() => setShowBookingReview(false)}
+          onConfirm={() => {
+            void handleConfirmBooking();
+          }}
+        />
+      )}
+
+      {/* Booking Confirmation popup */}
+      {showBookingConfirmation && confirmedBooking && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 py-4"
+          onClick={() => setShowBookingConfirmation(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowBookingConfirmation(false)}
+              aria-label="Close booking confirmation"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#7B8798] transition hover:bg-[#F1F5F9] hover:text-[#142D46]"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E4F7F3]">
+              <CheckCircle2 size={30} className="text-[#00BFA5]" />
+            </div>
+
+            <h2 className="mt-4 text-center text-xl font-bold text-[#142D46]">
+              Booking Confirmed!
+            </h2>
+
+            {service === "Phone Charging" ? (
+              <>
+                <p className="mt-3 text-center text-sm leading-6 text-[#7B8798]">
+                  Your phone charging booking has been confirmed successfully.
+                </p>
+
+                <div className="mt-5 rounded-2xl border border-[#BCEDE2] bg-[#E4F7F3] p-4 text-center">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white">
+                    <Zap size={25} className="text-[#00A98F]" />
+                  </div>
+
+                  <p className="text-base font-bold text-[#087F6B]">
+                    Please hand over your phone to the shop owner.
+                  </p>
+
+                  <div className="mt-4 border-t border-[#BCEDE2] pt-3">
+                    <p className="text-xs font-medium text-[#526579]">
+                      Booking Reference
+                    </p>
+                    <p className="mt-1 text-lg font-bold text-[#142D46]">
+                      {confirmedBooking.bookingReference || "Not available"}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowBookingConfirmation(false)}
+                  className="mt-4 w-full shrink-0 rounded-xl bg-[#00BFA5] px-5 py-3 font-semibold text-white transition hover:bg-[#00A890]"
+                >
+                  Got it
+                </button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* Weekly Store Schedule Popup */}
+      {scheduleVisible && store && (
+        <WeeklyScheduleModal
+          storeName={store.name}
+          weeklyTimings={store.weeklyTimings}
+          onClose={() => setScheduleVisible(false)}
+        />
+      )}
+    </main>
+  );
+}
+
+export default function CreateBookingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#F5F8FA]">
+          Loading booking details...
+        </div>
+      }
+    >
+      <CreateBookingContent />
+    </Suspense>
+  );
+}

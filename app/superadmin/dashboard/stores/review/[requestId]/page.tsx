@@ -413,7 +413,7 @@ export default function StoreProfileReviewPage() {
                 </p>
 
                 {currentStore.image?.path ? (
-                  <img
+                  <ImageWithFallback
                     src={`${API_BASE_URL}${currentStore.image.path}`}
                     alt="Current store"
                     className="h-56 w-full rounded-xl border border-[#edf2f1] object-cover"
@@ -467,7 +467,7 @@ export default function StoreProfileReviewPage() {
                 {currentStore.images?.length ? (
                   <div className="grid grid-cols-2 gap-3">
                     {currentStore.images.map((image, index) => (
-                      <img
+                      <ImageWithFallback
                         key={`${image.path}-${index}`}
                         src={`${API_BASE_URL}${image.path}`}
                         alt={`Current gallery ${index + 1}`}
@@ -506,7 +506,7 @@ export default function StoreProfileReviewPage() {
                         return (
                           <div key={`${image.path}-${index}`}>
                             {src ? (
-                              <img
+                              <ImageWithFallback
                                 src={src}
                                 alt={`Requested gallery ${index + 1}`}
                                 className="h-36 w-full rounded-xl border border-[#b9e5df] object-cover"

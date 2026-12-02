@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, LogOut } from "lucide-react";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import BottomNavigation from "@/components/shopowner/BottomNavigation";
+import { useState } from "react";
+import ConfirmationModal from "@/components/common/ConfirmationModal";
 
 export default function ShopOwnerLayout({
   children,
@@ -15,14 +17,19 @@ export default function ShopOwnerLayout({
   const isBookingsPage = pathname === "/shopowner/bookings";
   const router = useRouter();
   const logout = useShopOwnerAuthStore((state) => state.logout);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   if (pathname === "/shopowner/login") {
     return <>{children}</>;
   }
 
   const handleLogout = () => {
+    setLogoutConfirmOpen(true);
+  };
+
+  const confirmLogout = () => {
     logout();
-    router.replace("/shopowner/login");
+    window.location.href = "/";
   };
 
   return (
@@ -71,6 +78,18 @@ export default function ShopOwnerLayout({
       </main>
 
       <BottomNavigation />
+
+      {logoutConfirmOpen && (
+        <ConfirmationModal
+          title="Confirm Logout"
+          description="Are you sure you want to log out of your Shop Owner account?"
+          confirmLabel="Yes, Logout"
+          cancelLabel="Cancel"
+          confirmVariant="danger"
+          onConfirm={confirmLogout}
+          onCancel={() => setLogoutConfirmOpen(false)}
+        />
+      )}
     </div>
   );
 }

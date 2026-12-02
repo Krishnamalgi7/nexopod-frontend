@@ -21,6 +21,7 @@ import {
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import LoadingState from "@/components/common/LoadingState";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 type StoreService = "Phone Charging" | "Pick Me Later";
 
@@ -1479,7 +1480,7 @@ setShowBookingReview(false);
                             key={preview}
                             className="relative aspect-square overflow-hidden rounded-xl border border-[#E7EDF1]"
                           >
-                            <img
+                            <ImageWithFallback
                               src={preview}
                               alt={`Item photo ${index + 1}`}
                               className="h-full w-full object-cover"

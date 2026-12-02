@@ -15,6 +15,7 @@ import {
 import API_BASE_URL from "@/services/common/api";
 import LoadingState from "@/components/common/LoadingState";
 import SearchBar from "@/components/common/SearchBar";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 interface StoreItem {
   _id: string;
@@ -182,19 +183,19 @@ export default function UserHomePage() {
           </button>
 
           {(searchQuery || selectedService !== "All Services") && (
-  <button
-    type="button"
-    onClick={() => {
-      setSearchQuery("");
-      setSelectedService("All Services");
-    }}
-    aria-label="Reset search and filters"
-    title="Reset search and filters"
-    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white text-[#64748B] shadow-sm transition hover:border-[#00BFA5] hover:bg-[#E4F7F3] hover:text-[#00A995]"
-  >
-    <RotateCcw size={20} />
-  </button>
-)}
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedService("All Services");
+              }}
+              aria-label="Reset search and filters"
+              title="Reset search and filters"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white text-[#64748B] shadow-sm transition hover:border-[#00BFA5] hover:bg-[#E4F7F3] hover:text-[#00A995]"
+            >
+              <RotateCcw size={20} />
+            </button>
+          )}
         </section>
 
         {/* Location text */}
@@ -214,7 +215,7 @@ export default function UserHomePage() {
             >
               {carouselImages.map((image, index) => (
                 <div key={image} className="h-full w-full shrink-0">
-                  <img
+                  <ImageWithFallback
                     src={image}
                     alt={`NexoPod promotion ${index + 1}`}
                     className="h-full w-full object-cover"
@@ -309,7 +310,7 @@ export default function UserHomePage() {
                   >
                     <div className="h-48 overflow-hidden bg-[#E4F7F3]">
                       {storeImage ? (
-                        <img
+                        <ImageWithFallback
                           src={storeImage}
                           alt={store.name}
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

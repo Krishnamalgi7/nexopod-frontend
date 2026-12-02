@@ -146,17 +146,17 @@ export default function AllStoresPage() {
         </header>
 
         {/* Search */}
-<SearchBar
-  value={searchQuery}
-  onChange={handleSearch}
-  placeholder="Search stores..."
-  inputType="text"
-  iconSize={23}
-  iconPosition="inline"
-  className="mt-8 flex h-[58px] items-center gap-3 rounded-2xl border border-[#E7EDF1] bg-white px-5 shadow-sm"
-  inputClassName="h-full text-base text-[#142D46]"
-  onClear={() => handleSearch("")}
-/>
+        <SearchBar
+          value={searchQuery}
+          onChange={handleSearch}
+          placeholder="Search stores..."
+          inputType="text"
+          iconSize={23}
+          iconPosition="inline"
+          className="mt-8 flex h-[58px] items-center gap-3 rounded-2xl border border-[#E7EDF1] bg-white px-5 shadow-sm"
+          inputClassName="h-full text-base text-[#142D46]"
+          onClear={() => handleSearch("")}
+        />
 
         {/* Service Filters */}
         <section className="mt-8">

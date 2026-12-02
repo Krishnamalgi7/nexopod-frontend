@@ -20,6 +20,7 @@ import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import LoadingState from "@/components/common/LoadingState";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 interface DayTiming {
   isClosed: boolean;
@@ -631,7 +632,7 @@ export default function ShopOwnerProfilePage() {
       <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm">
         <div className="flex items-center gap-3">
           {store.image?.path ? (
-            <img
+            <ImageWithFallback
               src={getImageUrl(store.image) || ""}
               alt={store.name}
               className="h-20 w-20 shrink-0 rounded-xl object-cover"
@@ -843,13 +844,13 @@ export default function ShopOwnerProfilePage() {
                 className="rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600 disabled:opacity-50"
               >
                 {savingProfile ? (
-  <>
-    <LoadingState size={32} />
-    Submitting...
-  </>
-) : (
-  "Send Request"
-)}
+                  <>
+                    <LoadingState size={32} />
+                    Submitting...
+                  </>
+                ) : (
+                  "Send Request"
+                )}
               </button>
             </div>
           </div>
@@ -964,7 +965,7 @@ export default function ShopOwnerProfilePage() {
 
         <div className="flex flex-col items-center rounded-2xl border border-[#E7EDF1] bg-[#F8FBFC] p-5">
           {getQrImageUrl() ? (
-            <img
+            <ImageWithFallback
               src={getQrImageUrl()!}
               alt="Store QR Code"
               className="h-52 w-52 rounded-lg bg-white object-contain p-2"
@@ -1029,7 +1030,7 @@ export default function ShopOwnerProfilePage() {
                 key={`${image.path}-${index}`}
                 className="h-28 w-36 flex-shrink-0 overflow-hidden rounded-xl border border-[#E7EDF1] bg-[#F5F8FA]"
               >
-                <img
+                <ImageWithFallback
                   src={getImageUrl(image) ?? undefined}
                   alt={`Store image ${index + 1}`}
                   className="h-full w-full object-cover"
@@ -1078,7 +1079,7 @@ export default function ShopOwnerProfilePage() {
 
                 {selectedMainImage ? (
                   <div className="relative h-28 w-28">
-                    <img
+                    <ImageWithFallback
                       src={URL.createObjectURL(selectedMainImage)}
                       alt="Selected main store"
                       className="h-full w-full rounded-xl object-cover"
@@ -1093,7 +1094,7 @@ export default function ShopOwnerProfilePage() {
                   </div>
                 ) : keepExistingMainImage && store?.image?.path ? (
                   <div className="relative h-28 w-28">
-                    <img
+                    <ImageWithFallback
                       src={getImageUrl(store.image) ?? ""}
                       alt="Current main store"
                       className="h-full w-full rounded-xl object-cover"
@@ -1136,7 +1137,7 @@ export default function ShopOwnerProfilePage() {
                       key={`${image.path}-${index}`}
                       className="relative h-24 w-24"
                     >
-                      <img
+                      <ImageWithFallback
                         src={getImageUrl(image) ?? ""}
                         alt={`Gallery image ${index + 1}`}
                         className="h-full w-full rounded-xl object-cover"
@@ -1160,7 +1161,7 @@ export default function ShopOwnerProfilePage() {
                       key={`${image.name}-${index}`}
                       className="relative h-24 w-24"
                     >
-                      <img
+                      <ImageWithFallback
                         src={URL.createObjectURL(image)}
                         alt={`New gallery image ${index + 1}`}
                         className="h-full w-full rounded-xl object-cover"

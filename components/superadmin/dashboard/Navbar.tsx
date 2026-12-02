@@ -5,7 +5,7 @@ import useClickOutside from "@/hooks/common/useClickOutside";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/superadmin/authStore";
-
+import ConfirmationModal from "@/components/common/ConfirmationModal";
 import Link from "next/link";
 import {
   Store,
@@ -33,6 +33,7 @@ export default function Navbar() {
   const router = useRouter();
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notifications, setNotifications] = useState<
     StoreProfileNotification[]
@@ -141,9 +142,13 @@ export default function Navbar() {
   const clearSession = useAuthStore((state) => state.clearSession);
 
   const handleLogout = () => {
-    clearSession();
-    router.replace("/superadmin/login");
-  };
+  setLogoutConfirmOpen(true);
+};
+
+const confirmLogout = () => {
+  clearSession();
+  window.location.href = "/";
+};
 
   const isAddStoreActive = pathname === "/superadmin/dashboard/add-store";
   const isStoresActive = pathname === "/superadmin/dashboard/stores";
@@ -397,6 +402,17 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+       {logoutConfirmOpen && (
+        <ConfirmationModal
+          title="Confirm Logout"
+          description="Are you sure you want to log out of your Super Admin account?"
+          confirmLabel="Yes, Logout"
+          cancelLabel="Cancel"
+          confirmVariant="danger"
+          onConfirm={confirmLogout}
+          onCancel={() => setLogoutConfirmOpen(false)}
+        />
+      )}
     </header>
   );
 }

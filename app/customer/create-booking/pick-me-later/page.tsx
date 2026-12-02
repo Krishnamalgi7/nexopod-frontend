@@ -17,6 +17,11 @@ import {
   X,
   Camera,
   ImagePlus,
+  UserRound,
+  Plus,
+  Minus,
+  Trash2,
+  Package,
 } from "lucide-react";
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import LoadingState from "@/components/common/LoadingState";
@@ -675,8 +680,8 @@ function CreateBookingContent() {
               disabled={isStoreClosedToday}
               className="min-w-0 space-y-5 disabled:cursor-not-allowed"
             >
-              <div className="order-1 grid grid-cols-1 items-start gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:gap-x-5">
-                <div className="order-1 sm:col-start-1 sm:row-start-1">
+              <div className="order-1 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-5">
+                <div className="order-1 rounded-xl border border-[#E7EDF1] bg-white p-4 lg:col-start-1 lg:row-start-1">
                   <label className="mb-2 block text-sm font-semibold text-[#142D46]">
                     Storage time
                   </label>
@@ -689,9 +694,17 @@ function CreateBookingContent() {
                       Current time
                     </span>
                   </div>
+
+                  <div className="mt-6">
+                    <CustomTimePicker
+                      label="Collection time"
+                      value={collectionTime}
+                      onChange={setCollectionTime}
+                    />
+                  </div>
                 </div>
 
-                <div className="order-2 min-w-0 sm:col-start-2 sm:row-start-1 sm:row-span-3">
+                <div className="order-2 min-w-0 rounded-xl border border-[#E7EDF1] bg-white p-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">
                   <label className="mb-2 block text-sm font-semibold text-[#142D46]">
                     Collection date
                   </label>
@@ -880,34 +893,37 @@ function CreateBookingContent() {
                     Collection is only possible on days when the store is open.
                   </p>
                 </div>
-
-                <div className="order-3 min-w-0 sm:col-start-1 sm:row-start-2">
-                  <CustomTimePicker
-                    label="Collection time"
-                    value={collectionTime}
-                    onChange={setCollectionTime}
-                  />
-                </div>
               </div>
 
               {/* Customer details pickme */}
-              <div className="order-2 border-t border-[#E7EDF1] pt-4">
-                <h3 className="mb-3 text-sm font-bold text-[#142D46]">
-                  Your details
-                </h3>
+              <div className="order-2 rounded-xl border border-[#E7EDF1] bg-white p-4">
+                <div className="mb-4 flex items-center gap-3">
+                  <UserRound size={22} className="text-[#00A98F]" />
+                  <h3 className="text-base font-bold text-[#142D46]">
+                    Your Details
+                  </h3>
+                </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-2 block text-sm font-medium text-[#142D46]">
                       Customer Name <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      value={customerName}
-                      onChange={(event) => setCustomerName(event.target.value)}
-                      placeholder="Your full name"
-                      maxLength={100}
-                      className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                    />
+                    <div className="relative">
+                      <UserRound
+                        size={17}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8]"
+                      />
+                      <input
+                        value={customerName}
+                        onChange={(event) =>
+                          setCustomerName(event.target.value)
+                        }
+                        placeholder="Your full name"
+                        maxLength={100}
+                        className="w-full rounded-xl border border-[#E7EDF1] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#00BFA5]"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -915,8 +931,13 @@ function CreateBookingContent() {
                       Phone Number <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                      <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                    <div className="flex w-full items-center overflow-hidden rounded-xl border border-[#E7EDF1] bg-white transition focus-within:border-[#00BFA5]">
+                      <Phone
+                        size={17}
+                        className="ml-4 shrink-0 text-[#94A3B8]"
+                      />
+
+                      <span className="ml-3 border-r border-[#E7EDF1] py-3 pr-3 text-sm font-semibold text-[#142D46]">
                         +91
                       </span>
 
@@ -930,106 +951,154 @@ function CreateBookingContent() {
                         placeholder="10-digit mobile number"
                         inputMode="numeric"
                         maxLength={10}
-                        className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                        className="min-w-0 flex-1 px-3 py-3 text-sm outline-none"
                       />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Item details */}
-              <div className="order-3 border-t border-[#E7EDF1] pt-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#142D46]">
-                    Item details
-                  </h3>
-                  <span className="text-xs text-[#7B8798]">
-                    {items.length}/20 items
-                  </span>
-                </div>
+              {/* Item details and photos */}
+              <div className="order-3 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1.2fr_1fr]">
+                <div className="rounded-xl border border-[#E7EDF1] bg-white p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Package size={22} className="text-[#00A98F]" />
+                      <h3 className="text-base font-bold text-[#142D46]">
+  Item Details <span className="text-red-500">*</span>
+</h3>
+                    </div>
+                    <span className="text-xs text-[#7B8798]">
+                      {items.filter((item) => item.name.trim() !== "").length}/20 items
+                    </span>
+                  </div>
 
-                <div className="space-y-3">
-                  {items.map((item, index) => (
-                    <div
-                      key={index}
-                      className="grid grid-cols-[minmax(0,1fr)_100px_auto] items-center gap-2"
-                    >
-                      <input
-                        value={item.name}
-                        onChange={(event) =>
-                          setItems((current) =>
-                            current.map((entry, i) =>
-                              i === index
-                                ? { ...entry, name: event.target.value }
-                                : entry,
-                            ),
-                          )
-                        }
-                        placeholder="Item name"
-                        maxLength={100}
-                        className="min-w-0 rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                      />
-
-                      <input
-                        type="number"
-                        min="1"
-                        max="100"
-                        value={item.quantity}
-                        onChange={(event) =>
-                          setItems((current) =>
-                            current.map((entry, i) =>
-                              i === index
-                                ? { ...entry, quantity: event.target.value }
-                                : entry,
-                            ),
-                          )
-                        }
-                        placeholder="Qty"
-                        className="w-full rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                      />
-
-                      {items.length > 1 ? (
-                        <button
-                          type="button"
-                          onClick={() =>
+                  <div className="space-y-3">
+                    {items.map((item, index) => (
+                      <div
+                        key={index}
+                        className="grid grid-cols-[36px_minmax(0,1fr)_auto_auto] items-center gap-2"
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E4F7F3] text-sm font-semibold text-[#008F79]">
+                          {index + 1}
+                        </span>
+                        <input
+                          value={item.name}
+                          onChange={(event) =>
                             setItems((current) =>
-                              current.filter((_, i) => i !== index),
+                              current.map((entry, i) =>
+                                i === index
+                                  ? { ...entry, name: event.target.value }
+                                  : entry,
+                              ),
                             )
                           }
-                          className="px-2 text-sm font-semibold text-red-500 hover:text-red-700"
-                        >
-                          Remove
-                        </button>
-                      ) : (
-                        <span className="w-[54px]" />
-                      )}
-                    </div>
-                  ))}
+                          placeholder="Item name"
+                          maxLength={100}
+                          className="min-w-0 rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                        />
+
+                        <div className="flex h-[38px] items-center overflow-hidden rounded-xl border border-[#E7EDF1]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItems((current) =>
+                                current.map((entry, i) =>
+                                  i === index
+                                    ? {
+                                        ...entry,
+                                        quantity: String(
+                                          Math.max(
+                                            1,
+                                            Number(entry.quantity || 1) - 1,
+                                          ),
+                                        ),
+                                      }
+                                    : entry,
+                                ),
+                              )
+                            }
+                            className="flex h-full w-9 items-center justify-center text-[#008F79] transition hover:bg-[#E4F7F3]"
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus size={16} />
+                          </button>
+
+                          <span className="flex h-full min-w-9 items-center justify-center border-x border-[#E7EDF1] px-2 text-sm font-semibold text-[#142D46]">
+                            {item.quantity}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItems((current) =>
+                                current.map((entry, i) =>
+                                  i === index
+                                    ? {
+                                        ...entry,
+                                        quantity: String(
+                                          Math.min(
+                                            100,
+                                            Number(entry.quantity || 1) + 1,
+                                          ),
+                                        ),
+                                      }
+                                    : entry,
+                                ),
+                              )
+                            }
+                            className="flex h-full w-9 items-center justify-center text-[#008F79] transition hover:bg-[#E4F7F3]"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+
+                        {items.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItems((current) =>
+                                current.filter((_, i) => i !== index),
+                              )
+                            }
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50"
+                            aria-label={`Remove item ${index + 1}`}
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        ) : (
+                          <span className="h-9 w-9" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={items.length >= 20}
+                    onClick={() =>
+                      setItems((current) => [
+                        ...current,
+                        { name: "", quantity: "1" },
+                      ])
+                    }
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#00BFA5] bg-[#F5FBF9] px-4 py-3 text-sm font-semibold text-[#008F79] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span className="text-lg leading-none">+</span>
+                    Add another item
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={items.length >= 20}
-                  onClick={() =>
-                    setItems((current) => [
-                      ...current,
-                      { name: "", quantity: "1" },
-                    ])
-                  }
-                  className="mt-3 flex items-center gap-2 rounded-lg bg-[#E4F7F3] px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:bg-[#D3F2EB] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span className="text-lg leading-none">+</span>
-                  Add another item
-                </button>
-              </div>
-
-              <div className="order-4 border-t border-[#E7EDF1] pt-4">
-                <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                <div className="rounded-xl border border-[#E7EDF1] bg-white p-4">
                   {/* Item photos */}
                   <div>
-                    <h3 className="text-sm font-bold text-[#142D46]">
-                      Item photos <span className="text-red-500">*</span>
-                    </h3>
+                    <div className="flex items-center gap-2">
+                      <ImagePlus size={22} className="text-[#00A98F]" />
+                      <h3 className="text-base font-bold text-[#142D46]">
+                        Item Photos <span className="text-red-500">*</span>
+                      </h3>
+                    </div>
                     <p className="mt-1 mb-3 text-xs text-[#7B8798]">
                       Upload 1 to 3 photos of all your items. Maximum 5MB each.
                     </p>
@@ -1060,35 +1129,22 @@ function CreateBookingContent() {
                       ))}
 
                       {itemPhotos.length < 3 && (
-                        <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] p-3">
-                          <span className="text-2xl font-semibold text-[#00A98F]">
-                            +
+                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] p-3 transition hover:bg-[#E4F7F3]">
+                          <ImagePlus size={25} className="text-[#00A98F]" />
+                          <span className="text-sm font-semibold text-[#008F79]">
+                            Add Photo
                           </span>
-
-                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00BFA5] px-2 py-2 text-xs font-semibold text-white transition hover:bg-[#00A98F]">
-                            <Camera size={15} />
-                            Take Photo
-                            <input
-                              type="file"
-                              accept="image/*"
-                              capture="environment"
-                              className="hidden"
-                              onChange={handleItemPhotoChange}
-                            />
-                          </label>
-
-                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#BCEDE2] bg-white px-2 py-2 text-xs font-semibold text-[#008F79] transition hover:bg-[#E4F7F3]">
-                            <ImagePlus size={15} />
-                            Gallery
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              multiple
-                              className="hidden"
-                              onChange={handleItemPhotoChange}
-                            />
-                          </label>
-                        </div>
+                          <span className="text-center text-[10px] text-[#7B8798]">
+                            Camera or gallery
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="hidden"
+                            onChange={handleItemPhotoChange}
+                          />
+                        </label>
                       )}
                     </div>
 
@@ -1098,60 +1154,146 @@ function CreateBookingContent() {
                         " · At least one photo is required"}
                     </p>
                   </div>
+                </div>
 
-                  {/* Picker assignment */}
-                  <div className="border-t border-[#E7EDF1] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                    <label className="flex cursor-pointer items-start gap-3">
+                {/* Picker assignment */}
+                <div className="rounded-xl border border-[#E7EDF1] bg-white p-4">
+                  <h3 className="mb-4 text-sm font-bold text-[#142D46]">
+                    Picker Assignment
+                  </h3>
+
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={assignPicker}
+                      onChange={(event) => {
+                        setAssignPicker(event.target.checked);
+                        if (!event.target.checked) {
+                          setPickerName("");
+                          setPickerPhone("");
+                        }
+                      }}
+                      className="mt-0.5 h-4 w-4 accent-[#00BFA5]"
+                    />
+                    <span className="text-sm font-semibold text-[#142D46]">
+                      Assign someone else to collect this item
+                    </span>
+                  </label>
+
+                  {assignPicker && (
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <input
-                        type="checkbox"
-                        checked={assignPicker}
-                        onChange={(event) => {
-                          setAssignPicker(event.target.checked);
-                          if (!event.target.checked) {
-                            setPickerName("");
-                            setPickerPhone("");
-                          }
-                        }}
-                        className="mt-0.5 h-4 w-4 accent-[#00BFA5]"
+                        value={pickerName}
+                        onChange={(event) => setPickerName(event.target.value)}
+                        placeholder="Picker's full name"
+                        maxLength={100}
+                        className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
                       />
-                      <span className="text-sm font-semibold text-[#142D46]">
-                        Assign someone else to collect this item
-                      </span>
-                    </label>
 
-                    {assignPicker && (
-                      <div className="mt-4 space-y-3">
+                      <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
+                        <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                          +91
+                        </span>
                         <input
-                          value={pickerName}
+                          value={pickerPhone}
                           onChange={(event) =>
-                            setPickerName(event.target.value)
+                            setPickerPhone(
+                              event.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 10),
+                            )
                           }
-                          placeholder="Picker's full name"
-                          maxLength={100}
-                          className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                          placeholder="10-digit mobile number"
+                          inputMode="numeric"
+                          maxLength={10}
+                          className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
                         />
-
-                        <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                          <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
-                            +91
-                          </span>
-                          <input
-                            value={pickerPhone}
-                            onChange={(event) =>
-                              setPickerPhone(
-                                event.target.value
-                                  .replace(/\D/g, "")
-                                  .slice(0, 10),
-                              )
-                            }
-                            placeholder="10-digit mobile number"
-                            inputMode="numeric"
-                            maxLength={10}
-                            className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
-                          />
-                        </div>
                       </div>
-                    )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="order-6 rounded-xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+                <h3 className="mb-4 text-base font-bold text-[#142D46]">
+                  Booking Summary
+                </h3>
+
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-[#E4F7F3] p-4 lg:grid-cols-5 lg:gap-0">
+                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3 lg:first:pl-0">
+                    <Clock3 size={22} className="shrink-0 text-[#008F79]" />
+                    <div>
+                      <p className="text-xs text-[#526579]">Storage Started</p>
+                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                        {currentStorageTime}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3">
+                    <CalendarDays
+                      size={22}
+                      className="shrink-0 text-[#008F79]"
+                    />
+                    <div>
+                      <p className="text-xs text-[#526579]">Collection Date</p>
+                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                        {collectionDate
+                          ? new Date(
+                              `${collectionDate}T12:00:00`,
+                            ).toLocaleDateString("en-IN", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "Not selected"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3">
+                    <Clock3 size={22} className="shrink-0 text-[#008F79]" />
+                    <div>
+                      <p className="text-xs text-[#526579]">Collection Time</p>
+                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                        {collectionTime
+                          ? (() => {
+                              const [hour, minute] = collectionTime
+                                .split(":")
+                                .map(Number);
+                              return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`;
+                            })()
+                          : "Not selected"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3">
+                    <Package size={22} className="shrink-0 text-[#008F79]" />
+                    <div>
+                      <p className="text-xs text-[#526579]">Total Items</p>
+                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                        {items.filter((item) => item.name.trim() !== "").length}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 lg:px-3 lg:last:pr-0">
+                    <UserRound size={22} className="shrink-0 text-[#008F79]" />
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#526579]">Assigned Picker</p>
+                      <p className="mt-1 break-words text-sm font-bold text-[#142D46]">
+                        {assignPicker
+                          ? pickerName || "Name pending"
+                          : "Self Collection"}
+                      </p>
+                      {assignPicker && pickerPhone && (
+                        <p className="text-xs text-[#526579]">
+                          +91 {pickerPhone}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

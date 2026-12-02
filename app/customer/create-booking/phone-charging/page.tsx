@@ -466,21 +466,37 @@ function CreateBookingContent() {
             </section>
           ) : service === "Phone Charging" ? (
             <>
-              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
-                <h2 className="font-bold">Today's Date</h2>
-                <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E7EDF1] p-4">
-                  <CalendarDays className="shrink-0 text-[#00A98F]" />
-                  <span className="text-sm font-semibold sm:text-base">
-                    {formatDisplayDate(selectedDate)}
-                  </span>
-                </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <section className="rounded-2xl border border-[#E7EDF1] bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <CalendarDays size={25} className="text-[#00A98F]" />
+                    <h2 className="font-bold text-[#142D46]">Today's Date</h2>
+                  </div>
 
-                <h3 className="mt-5 font-bold">Store Timings</h3>
-                <p className="mt-2 text-sm text-[#7B8798]">{storeTiming}</p>
-                <p className="mt-2 text-xs text-[#7B8798]">
-                  Phone Charging is available for today only.
-                </p>
-              </section>
+                  <div className="mt-3 inline-flex rounded-xl bg-[#E4F7F3] px-4 py-2.5">
+                    <span className="text-sm font-bold text-[#142D46]">
+                      {formatDisplayDate(selectedDate)}
+                    </span>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-[#E7EDF1] bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <Clock3 size={25} className="text-[#00A98F]" />
+                    <h2 className="font-bold text-[#142D46]">Store Timings</h2>
+                  </div>
+
+                  <div className="mt-3 inline-flex rounded-xl bg-[#E4F7F3] px-4 py-2.5">
+                    <span className="text-sm font-bold text-[#142D46]">
+                      {storeTiming}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 text-sm text-[#64748B]">
+                    Phone Charging is available for today only.
+                  </p>
+                </section>
+              </div>
 
               <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3">
@@ -531,7 +547,7 @@ function CreateBookingContent() {
                     <LoadingState size={80} />
                   </div>
                 ) : (
-                  <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
                     {slots.map((slot) => {
                       const selected = selectedSlot === slot.slotNumber;
 
@@ -544,40 +560,59 @@ function CreateBookingContent() {
                             !slot.isAvailable
                           }
                           onClick={() => setSelectedSlot(slot.slotNumber)}
-                          className={`rounded-xl border p-4 text-center transition ${
+                          className={`flex min-h-[76px] items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition ${
                             isStoreClosed ||
                             isOutsideOperatingHours ||
                             !slot.isAvailable
                               ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8]"
                               : selected
-                                ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
-                                : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
+                                ? "border-2 border-[#00BFA5] bg-[#E4F7F3] text-[#142D46]"
+                                : "border-[#DCE3EA] bg-white text-[#142D46] hover:border-[#00BFA5]"
                           }`}
                         >
-                          <div className="text-sm font-bold">
-                            Slot {slot.slotNumber}
-                          </div>
-                          <div className="mt-1 text-xs">
-                            {isStoreClosed
-                              ? "Shop Closed"
-                              : isOutsideOperatingHours
-                                ? "Outside Hours"
-                                : selected
-                                  ? "Selected"
-                                  : slot.isOccupied
-                                    ? "Occupied"
-                                    : "Available"}
+                          <div className="flex min-w-0 items-center gap-2">
+  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E4F7F3] text-[#00A98F]">
+    <Zap size={19} fill="currentColor" />
+  </div>
+
+                            <div className="min-w-0">
+                              <p className="font-bold">
+                                Slot {slot.slotNumber}
+                              </p>
+
+                              <p
+                                className={`text-sm font-serif ${
+                                  selected
+                                    ? "text-[#008F79]"
+                                    : slot.isAvailable
+                                      ? "text-green-700"
+                                      : "text-[#94A3B8]"
+                                }`}
+                              >
+                                {isStoreClosed
+                                  ? "Shop Closed"
+                                  : isOutsideOperatingHours
+                                    ? "Outside Hours"
+                                    : selected
+                                      ? "Selected"
+                                      : slot.isOccupied
+                                        ? "Occupied"
+                                        : "Available"}
+                              </p>
+
+                              {slot.isOccupied && getSlotCountdown(slot) && (
+                                <p className="mt-1 text-xs font-medium text-[#D97706]">
+                                  Opens in {getSlotCountdown(slot)}
+                                </p>
+                              )}
+                            </div>
                           </div>
 
-                          {slot.isOccupied && getSlotCountdown(slot) && (
-                            <div className="mt-2 flex items-center justify-center gap-2">
-                              <span className="text-xs font-medium text-[#7B8798]">
-                                Slot opens in
-                              </span>
-                              <span className="text-sm font-bold tabular-nums text-[#D97706]">
-                                {getSlotCountdown(slot)}
-                              </span>
-                            </div>
+                          {selected && (
+                            <CheckCircle2
+                              size={23}
+                              className="shrink-0 fill-[#00A98F] text-white"
+                            />
                           )}
                         </button>
                       );
@@ -594,26 +629,39 @@ function CreateBookingContent() {
                 {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
               </section>
 
-              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
-                <h2 className="font-bold">Select Charging Duration</h2>
-                <div className="mt-4 grid grid-cols-4 gap-2">
+              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <Clock3 size={25} className="text-[#00A98F]" />
+                  <h2 className="font-bold text-[#142D46]">
+                    Select Charging Duration
+                  </h2>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[15, 30, 45, 60].map((minutes) => {
                     const allowed = isDurationAllowed(minutes);
+                    const selected = duration === minutes;
 
                     return (
                       <button
                         key={minutes}
                         disabled={!allowed}
                         onClick={() => setDuration(minutes)}
-                        className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
+                        className={`relative flex min-h-[50px] items-center justify-center rounded-xl border px-3 py-3 text-sm font-bold transition ${
                           !allowed
                             ? "cursor-not-allowed border-[#E7EDF1] bg-[#F1F5F9] text-[#94A3B8] opacity-60"
-                            : duration === minutes
-                              ? "border-[#00BFA5] bg-[#E4F7F3] text-[#008F79]"
-                              : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
+                            : selected
+                              ? "border-[#00A98F] bg-[#00A98F] text-white shadow-sm"
+                              : "border-[#DCE3EA] bg-white text-[#142D46] hover:border-[#00BFA5]"
                         }`}
                       >
                         {minutes} min
+                        {selected && (
+                          <CheckCircle2
+                            size={21}
+                            className="absolute right-3 fill-white text-[#00A98F]"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -625,48 +673,106 @@ function CreateBookingContent() {
                 </p>
               </section>
 
-              <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
-                <h2 className="font-bold">Your Details</h2>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+                  <h2 className="font-bold">Your Details</h2>
 
-                <div className="mt-4 space-y-3">
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
-                      Customer Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      value={customerName}
-                      onChange={(event) => setCustomerName(event.target.value)}
-                      placeholder="Enter your name"
-                      maxLength={100}
-                      className="w-full rounded-xl border border-[#E7EDF1] bg-white px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
-                      Phone Number <span className="text-red-500">*</span>
-                    </label>
-                    <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                      <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
-                        +91
-                      </span>
-
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                        Customer Name <span className="text-red-500">*</span>
+                      </label>
                       <input
-                        value={customerPhone}
+                        value={customerName}
                         onChange={(event) =>
-                          setCustomerPhone(
-                            event.target.value.replace(/\D/g, "").slice(0, 10),
-                          )
+                          setCustomerName(event.target.value)
                         }
-                        placeholder="10-digit mobile number"
-                        inputMode="numeric"
-                        maxLength={10}
-                        className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                        placeholder="Enter your name"
+                        maxLength={100}
+                        className="w-full rounded-xl border border-[#E7EDF1] bg-white px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
                       />
                     </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                        Phone Number <span className="text-red-500">*</span>
+                      </label>
+                      <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
+                        <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                          +91
+                        </span>
+
+                        <input
+                          value={customerPhone}
+                          onChange={(event) =>
+                            setCustomerPhone(
+                              event.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 10),
+                            )
+                          }
+                          placeholder="10-digit mobile number"
+                          inputMode="numeric"
+                          maxLength={10}
+                          className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                        />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
+
+                {/* Booking summary section */}
+                <section className="rounded-2xl border border-[#E7EDF1] bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <CalendarDays size={25} className="text-[#00A98F]" />
+                    <h2 className="font-bold text-[#142D46]">
+                      Booking Summary
+                    </h2>
+                  </div>
+
+                  <div className="mt-4 space-y-3 text-sm">
+                    <div className="flex items-center justify-between gap-3 border-b border-[#E7EDF1] pb-3">
+                      <span className="text-[#64748B]">Store</span>
+                      <span className="text-right font-semibold">
+                        {store.name}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 border-b border-[#E7EDF1] pb-3">
+                      <span className="text-[#64748B]">Service</span>
+                      <span className="font-semibold">Phone Charging</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 border-b border-[#E7EDF1] pb-3">
+                      <span className="text-[#64748B]">Charging Slot</span>
+                      <span className="font-semibold">
+                        {selectedSlot ? `Slot ${selectedSlot}` : "Not selected"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 border-b border-[#E7EDF1] pb-3">
+                      <span className="text-[#64748B]">Duration</span>
+                      <span className="font-semibold">{duration} min</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 rounded-xl bg-[#E4F7F3] px-4 py-3">
+                      <span className="font-bold text-[#087F6B]">
+                        Estimated End Time
+                      </span>
+                      <span className="font-bold text-[#087F6B]">
+                        {new Date(
+                          currentTime + duration * 60000,
+                        ).toLocaleTimeString("en-IN", {
+                          timeZone: "Asia/Kolkata",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </section>
+              </div>
 
               <button
                 type="button"
@@ -678,7 +784,7 @@ function CreateBookingContent() {
                   customerName.trim().length < 2 ||
                   customerPhone.length !== 10
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-5 py-4 font-bold text-white transition hover:bg-[#00A98F] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-6 py-4 font-bold text-white shadow-[0_8px_20px_rgba(0,191,165,0.18)] transition hover:bg-[#00A98F] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -686,7 +792,10 @@ function CreateBookingContent() {
                     Confirming...
                   </>
                 ) : (
-                  "Confirm Booking"
+                  <>
+                    <CheckCircle2 size={21} />
+                    Confirm Booking
+                  </>
                 )}
               </button>
 

@@ -131,13 +131,15 @@ export default function UserHomePage() {
 
       <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10 lg:py-10">
         {/* Welcome */}
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex items-center justify-between ml-17">
           <div>
-            <h1 className="text-2xl font-bold text-(--text-primary)">
-              Welcome to NexoPod
+            <h1 className="text-2xl font-bold">
+              <span className="text-(--text-primary)">Welcome to </span>
+              <span className="text-(--primary)">NexoPod</span>
             </h1>
-            <p className="mt-1 text-sm text-(--text-secondary)">
-              Discover stores and their services
+            <p className="flex items-center gap-2 text-sm text-(--text-secondary) mt-2 ml-3">
+              <MapPin size={17} className="text-(--primary)" />
+              Discover stores around you
             </p>
           </div>
         </div>
@@ -151,7 +153,7 @@ export default function UserHomePage() {
             inputType="text"
             iconSize={21}
             iconPosition="inline"
-           className="h-14 min-w-0 w-full flex-1 rounded-3xl border border-(--border) bg-(--surface) px-4 shadow-sm transition focus-within:border-(--primary) sm:max-w-[350px] lg:max-w-[950px]"
+            className="h-14 min-w-0 w-full flex-1 rounded-3xl border border-(--border) bg-(--surface) px-4 shadow-sm transition focus-within:border-(--primary) sm:max-w-[350px] lg:max-w-[950px]"
             inputClassName="ml-3 h-full w-full py-3 text-sm text-(--text-primary)"
             onClear={
               searchQuery || selectedService !== "All Services"
@@ -166,7 +168,7 @@ export default function UserHomePage() {
           <button
             type="button"
             onClick={() => setFilterVisible(true)}
-           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-(--primary) text-white shadow-sm transition hover:bg-(--primary-hover) sm:w-auto sm:gap-2 sm:rounded-3xl sm:px-7"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-(--primary) text-white shadow-sm transition hover:bg-(--primary-hover) sm:w-auto sm:gap-2 sm:rounded-3xl sm:px-7"
           >
             <SlidersHorizontal size={19} />
           </button>
@@ -187,15 +189,9 @@ export default function UserHomePage() {
           )}
         </section>
 
-        {/* Location text */}
-        <div className="mb-7 flex items-center gap-2 text-sm text-(--text-secondary)">
-          <MapPin size={17} className="text-(--primary)" />
-          Discover stores around you
-        </div>
-
         {/* Promotional carousel */}
         <section className="relative mb-12 overflow-hidden rounded-3xl">
-          <div className="relative h-[190px] overflow-hidden rounded-3xl bg-(--surface-secondary) sm:h-[230px] lg:mx-auto lg:aspect-[3/1] lg:h-auto lg:max-w-5xl">
+          <div className="relative aspect-[2/1] w-full overflow-hidden rounded-3xl bg-(--surface-secondary) lg:mx-auto lg:aspect-[3/1] lg:max-w-4xl xl:max-w-5xl">
             <div
               className="flex h-full transition-transform duration-700 ease-in-out"
               style={{
@@ -207,7 +203,7 @@ export default function UserHomePage() {
                   <ImageWithFallback
                     src={image}
                     alt={`NexoPod promotion ${index + 1}`}
-                    className="h-full w-full object-contain p-2"
+                    className="h-full w-full object-contain lg:object-cover"
                   />
                 </div>
               ))}

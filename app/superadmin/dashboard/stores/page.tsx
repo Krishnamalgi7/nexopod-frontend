@@ -534,7 +534,7 @@ export default function StoresPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
             {/* Search Bar */}
             <SearchBar
               value={searchInput}
@@ -545,13 +545,13 @@ export default function StoresPage() {
               className="w-full sm:w-64"
               inputClassName="rounded-xl border-(--border) py-2.5 pl-9 text-(--text-primary) focus:border-(--primary) focus:ring-1"
             />
-
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
             {/* Services Filter Dropdown */}
             <div className="relative" ref={servicesDropdownRef}>
               <button
                 type="button"
                 onClick={() => setIsServicesDropdownOpen((prev) => !prev)}
-                className="flex min-w-[140px] items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--surface) px-4 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary)"
+                className="flex w-full min-w-[140px] items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) sm:w-auto sm:gap-3 sm:px-4"
               >
                 <SlidersHorizontal
                   size={16}
@@ -609,7 +609,7 @@ export default function StoresPage() {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--surface) px-4 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) min-w-[140px]"
+                className="flex w-full min-w-[140px] items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) sm:w-auto sm:gap-3 sm:px-4"
               >
                 <SlidersHorizontal
                   size={16}
@@ -657,6 +657,7 @@ export default function StoresPage() {
             </div>
           </div>
         </div>
+      </div>
 
         {/* Data Table */}
         <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-sm">
@@ -796,7 +797,9 @@ export default function StoresPage() {
                               </span>
                             ))
                           ) : (
-                            <span className="text-sm text-(--text-secondary)">—</span>
+                            <span className="text-sm text-(--text-secondary)">
+                              —
+                            </span>
                           )}
                         </div>
                       </td>
@@ -988,7 +991,10 @@ export default function StoresPage() {
                     </label>
 
                     <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <Store size={18} className="shrink-0 text-(--text-secondary)" />
+                      <Store
+                        size={18}
+                        className="shrink-0 text-(--text-secondary)"
+                      />
 
                       <input
                         type="text"
@@ -1012,7 +1018,10 @@ export default function StoresPage() {
                     </label>
 
                     <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
+                      <MapPin
+                        size={18}
+                        className="shrink-0 text-(--text-secondary)"
+                      />
 
                       <input
                         type="text"
@@ -1035,7 +1044,10 @@ export default function StoresPage() {
                     </label>
 
                     <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <Phone size={18} className="shrink-0 text-(--text-secondary)" />
+                      <Phone
+                        size={18}
+                        className="shrink-0 text-(--text-secondary)"
+                      />
 
                       <span className="border-r border-(--border) px-3 py-3 text-sm text-(--text-secondary)">
                         +91
@@ -1069,7 +1081,10 @@ export default function StoresPage() {
                     </label>
 
                     <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
+                      <MapPin
+                        size={18}
+                        className="shrink-0 text-(--text-secondary)"
+                      />
 
                       <input
                         type="url"

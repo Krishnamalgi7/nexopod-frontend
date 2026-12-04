@@ -20,6 +20,8 @@ import {
   ClipboardList,
   Moon,
   Sun,
+  Menu,
+  X,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useSuperAdminTheme } from "@/components/superadmin/dashboard/SuperAdminThemeProvider";
@@ -35,6 +37,7 @@ export default function Navbar() {
   const router = useRouter();
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notifications, setNotifications] = useState<
@@ -164,19 +167,16 @@ export default function Navbar() {
         {/* Brand */}
         <Link
           href="/superadmin/dashboard"
-          className="flex shrink-0 items-center gap-2"
+          className="flex shrink-0 items-center"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-(--primary) text-white">
-            <Store size={20} />
-          </span>
-
-          <span className="text-xl font-bold tracking-tight text-(--text-primary)">
-            NexoPod
+          <span className="text-xl font-extrabold tracking-tight">
+            <span className="text-(--text-primary)">Nexo</span>
+            <span className="text-(--primary)">Pod</span>
           </span>
         </Link>
 
         {/* Navigation */}
-        <nav className="flex items-center gap-1 overflow-x-auto">
+        <nav className="hidden items-center gap-1 overflow-x-auto md:flex">
           <Link
             href="/superadmin/dashboard"
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
@@ -256,14 +256,18 @@ export default function Navbar() {
             <Sun
               size={16}
               className={`absolute left-2.5 transition-colors ${
-                theme === "light" ? "text-(--primary)" : "text-(--text-secondary)"
+                theme === "light"
+                  ? "text-(--primary)"
+                  : "text-(--text-secondary)"
               }`}
             />
 
             <Moon
               size={16}
               className={`absolute right-2.5 transition-colors ${
-                theme === "dark" ? "text-(--primary)" : "text-(--text-secondary)"
+                theme === "dark"
+                  ? "text-(--primary)"
+                  : "text-(--text-secondary)"
               }`}
             />
 
@@ -329,7 +333,10 @@ export default function Navbar() {
                     </p>
                   ) : notifications.length === 0 ? (
                     <div className="px-4 py-10 text-center">
-                      <Bell size={26} className="mx-auto mb-2 text-(--text-secondary)" />
+                      <Bell
+                        size={26}
+                        className="mx-auto mb-2 text-(--text-secondary)"
+                      />
                       <p className="text-sm font-medium text-(--text-primary)">
                         You're all caught up
                       </p>
@@ -401,6 +408,17 @@ export default function Navbar() {
             )}
           </div>
 
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={menuOpen}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-(--surface) text-(--primary) transition hover:bg-(--surface-secondary) md:hidden"
+          >
+            <Menu size={22} />
+          </button>
+
           {/* Profile */}
           <div ref={profileRef} className="relative shrink-0">
             <button
@@ -440,6 +458,88 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Side Menu */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-[60] md:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          />
+
+          <aside className="absolute right-0 top-0 flex h-full w-[280px] max-w-[85vw] flex-col border-l border-(--border) bg-(--surface) shadow-2xl">
+            <div className="flex items-center justify-between border-b border-(--border) p-5">
+              <h2 className="text-lg font-bold text-(--text-primary)">Menu</h2>
+
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-(--surface-secondary) text-(--text-primary)"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <nav className="flex flex-col gap-2 p-4">
+              <Link
+                href="/superadmin/dashboard"
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
+                  pathname === "/superadmin/dashboard"
+                    ? "bg-(--primary) text-white"
+                    : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                }`}
+              >
+                <LayoutDashboard size={19} />
+                Dashboard
+              </Link>
+
+              <Link
+                href="/superadmin/dashboard/add-store"
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
+                  isAddStoreActive
+                    ? "bg-(--primary) text-white"
+                    : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                }`}
+              >
+                <Plus size={19} />
+                Add Store
+              </Link>
+
+              <Link
+                href="/superadmin/dashboard/stores"
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
+                  isStoresActive
+                    ? "bg-(--primary) text-white"
+                    : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                }`}
+              >
+                <MapPinned size={19} />
+                Stores
+              </Link>
+
+              <Link
+                href="/superadmin/dashboard/store-requests"
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
+                  isStoreRequestsActive
+                    ? "bg-(--primary) text-white"
+                    : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                }`}
+              >
+                <ClipboardList size={19} />
+                Review Requests
+              </Link>
+            </nav>
+          </aside>
+        </div>
+      )}
+
       {logoutConfirmOpen && (
         <ConfirmationModal
           title="Confirm Logout"

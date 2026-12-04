@@ -131,14 +131,19 @@ export default function UserHomePage() {
 
       <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10 lg:py-10">
         {/* Welcome */}
-        <section className="mb-7">
-          <h2 className="text-3xl font-bold text-(--text-primary)">
-            Welcome to Nexopod !
-          </h2>
-        </section>
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-(--text-primary)">
+              Welcome to NexoPod
+            </h1>
+            <p className="mt-1 text-sm text-(--text-secondary)">
+              Discover stores and their services
+            </p>
+          </div>
+        </div>
 
         {/* Search and filter */}
-        <section className="mb-5 flex flex-col gap-3 sm:flex-row">
+        <section className="mb-5 flex w-full flex-row items-center justify-center gap-2 sm:gap-3">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
@@ -146,7 +151,7 @@ export default function UserHomePage() {
             inputType="text"
             iconSize={21}
             iconPosition="inline"
-            className="h-14 flex-1 rounded-2xl border border-(--border) bg-(--surface) px-4 shadow-sm transition focus-within:border-(--primary)"
+           className="h-14 min-w-0 w-full flex-1 rounded-3xl border border-(--border) bg-(--surface) px-4 shadow-sm transition focus-within:border-(--primary) sm:max-w-[350px] lg:max-w-[950px]"
             inputClassName="ml-3 h-full w-full py-3 text-sm text-(--text-primary)"
             onClear={
               searchQuery || selectedService !== "All Services"
@@ -161,10 +166,9 @@ export default function UserHomePage() {
           <button
             type="button"
             onClick={() => setFilterVisible(true)}
-            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-(--primary) px-7 font-semibold text-white shadow-sm transition hover:bg-(--primary-hover)"
+           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-(--primary) text-white shadow-sm transition hover:bg-(--primary-hover) sm:w-auto sm:gap-2 sm:rounded-3xl sm:px-7"
           >
             <SlidersHorizontal size={19} />
-            Filter Stores
           </button>
 
           {(searchQuery || selectedService !== "All Services") && (
@@ -203,7 +207,7 @@ export default function UserHomePage() {
                   <ImageWithFallback
                     src={image}
                     alt={`NexoPod promotion ${index + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain p-2"
                   />
                 </div>
               ))}
@@ -281,7 +285,7 @@ export default function UserHomePage() {
               No stores found.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
               {filteredStores.map((store) => {
                 const storeImage =
                   getImageUri(store.image) || getImageUri(store.images?.[0]);
@@ -293,12 +297,12 @@ export default function UserHomePage() {
                     onClick={() => goToStoreDetails(store._id)}
                     className="group overflow-hidden rounded-2xl border border-(--border) bg-(--surface) text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                   >
-                    <div className="h-48 overflow-hidden bg-(--surface-secondary)">
+                    <div className="h-32 overflow-hidden bg-(--surface-secondary) sm:h-48">
                       {storeImage ? (
                         <ImageWithFallback
                           src={storeImage}
                           alt={store.name}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          className="h-full w-full object-contain"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
@@ -307,7 +311,7 @@ export default function UserHomePage() {
                       )}
                     </div>
 
-                    <div className="p-5">
+                    <div className="p-3 sm:p-5">
                       <h3 className="truncate text-lg font-bold text-(--text-primary)">
                         {store.name}
                       </h3>
@@ -321,7 +325,7 @@ export default function UserHomePage() {
                           store.services.map((service) => (
                             <span
                               key={service}
-                              className="rounded-full bg-(--surface-secondary) px-3 py-1.5 text-xs font-medium text-(--text-primary)"
+                              className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[11px] font-medium text-(--text-primary) sm:px-3 sm:text-xs"
                             >
                               {service}
                             </span>
@@ -404,7 +408,9 @@ export default function UserHomePage() {
                   >
                     <span
                       className={`text-sm font-semibold ${
-                        active ? "text-(--primary-hover)" : "text-(--text-primary)"
+                        active
+                          ? "text-(--primary-hover)"
+                          : "text-(--text-primary)"
                       }`}
                     >
                       {service}

@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Camera,
   CameraOff,
+  Flashlight,
   RefreshCw,
   ScanQrCode,
 } from "lucide-react";
@@ -22,6 +23,8 @@ export default function CustomerQRScannerPage() {
   const [cameraReady, setCameraReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [torchOn, setTorchOn] = useState(false);
+  const [torchAvailable, setTorchAvailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,8 +105,32 @@ export default function CustomerQRScannerPage() {
         );
 
         if (!cancelled) {
-          setCameraReady(true);
-          setLoading(false);
+          try {
+            const capabilities = scanner.getRunningTrackCapabilities();
+
+            if (capabilities?.torch) {
+              setTorchAvailable(true);
+
+              await scanner.applyVideoConstraints({
+                advanced: [{ torch: true } as MediaTrackConstraintSet],
+              });
+
+              if (!cancelled) {
+                setTorchOn(true);
+              }
+            } else {
+              setTorchAvailable(false);
+              setTorchOn(false);
+            }
+          } catch {
+            setTorchAvailable(false);
+            setTorchOn(false);
+          }
+
+          if (!cancelled) {
+            setCameraReady(true);
+            setLoading(false);
+          }
         }
       } catch (err) {
         if (!cancelled) {
@@ -153,6 +180,24 @@ export default function CustomerQRScannerPage() {
     setScannerKey((current) => current + 1);
   }, []);
 
+  const handleTorchToggle = async () => {
+    const scanner = scannerRef.current;
+
+    if (!scanner || !torchAvailable || !cameraReady) return;
+
+    const nextTorchState = !torchOn;
+
+    try {
+      await scanner.applyVideoConstraints({
+        advanced: [{ torch: nextTorchState } as MediaTrackConstraintSet],
+      });
+
+      setTorchOn(nextTorchState);
+    } catch {
+      setTorchOn(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-(--background) px-4 pb-28 pt-5 text-(--text-primary)">
       <div className="mx-auto w-full max-w-xl">
@@ -176,16 +221,30 @@ export default function CustomerQRScannerPage() {
 
         <section className="mt-7 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
           <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E4F7F3]">
-              <ScanQrCode size={30} className="text-(--primary)" />
+            <div className="mx-auto flex items-center justify-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--surface-secondary)">
+                <ScanQrCode size={22} className="text-(--primary)" />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleTorchToggle}
+                disabled={!cameraReady || !torchAvailable}
+                aria-label={
+                  torchOn ? "Turn flashlight off" : "Turn flashlight on"
+                }
+                aria-pressed={torchOn}
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl transition ${
+                  torchOn
+                    ? "bg-(--primary) text-white"
+                    : "bg-(--surface-secondary) text-(--text-secondary)"
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                <Flashlight size={22} />
+              </button>
             </div>
 
             <h2 className="mt-4 text-lg font-bold">Scan to Visit Store</h2>
-
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-(--text-secondary)">
-              Position the shop's NexoPod QR code inside the scanning area.
-              We'll take you directly to its store details.
-            </p>
           </div>
 
           <div className="relative mt-6 overflow-hidden rounded-2xl bg-[#142D46] p-3">

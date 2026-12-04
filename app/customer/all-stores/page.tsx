@@ -124,7 +124,7 @@ export default function AllStoresPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F8FA] px-5 pb-10 pt-5 text-[#142D46] sm:px-8 lg:px-12">
+    <main className="min-h-screen bg-(--background) px-5 pb-10 pt-5 text-(--text-primary) sm:px-8 lg:px-12">
       <div className="mx-auto w-full max-w-6xl">
         {/* Header */}
         <header className="flex items-center gap-4 py-3">
@@ -132,14 +132,14 @@ export default function AllStoresPage() {
             type="button"
             onClick={() => router.back()}
             aria-label="Go back"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#E4F7F3]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-(--surface) text-(--text-primary) shadow-sm transition hover:bg-(--surface-secondary)"
           >
             <ArrowLeft size={25} />
           </button>
 
           <div>
             <h1 className="text-2xl font-bold sm:text-3xl">All Stores</h1>
-            <p className="mt-1 text-sm text-[#7B8798] sm:text-base">
+            <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
               Discover stores and services
             </p>
           </div>
@@ -153,8 +153,8 @@ export default function AllStoresPage() {
           inputType="text"
           iconSize={23}
           iconPosition="inline"
-          className="mt-8 flex h-[58px] items-center gap-3 rounded-2xl border border-[#E7EDF1] bg-white px-5 shadow-sm"
-          inputClassName="h-full text-base text-[#142D46]"
+          className="mt-8 flex h-[58px] items-center gap-3 rounded-2xl border border-(--border) bg-(--surface) px-5 shadow-sm"
+          inputClassName="h-full text-base text-(--text-primary)"
           onClear={() => handleSearch("")}
         />
 
@@ -176,8 +176,8 @@ export default function AllStoresPage() {
                   onClick={() => handleServiceFilter(service.value)}
                   className={`shrink-0 rounded-full border px-6 py-3 text-sm font-semibold transition ${
                     active
-                      ? "border-[#00BFA5] bg-[#00BFA5] text-white"
-                      : "border-[#E7EDF1] bg-white text-[#142D46] hover:border-[#00BFA5]"
+                      ? "border-(--primary) bg-(--primary) text-(--text-primary-inverse)"
+                      : "border-(--border) bg-(--surface) text-(--text-primary) hover:border-(--primary)"
                   }`}
                 >
                   {service.label}
@@ -192,7 +192,7 @@ export default function AllStoresPage() {
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-xl font-bold sm:text-2xl">Explore Stores</h2>
 
-            <span className="text-sm font-medium text-[#7B8798]">
+            <span className="text-sm font-medium text-(--text-secondary)">
               {pagination?.totalStores ?? 0} Stores
             </span>
           </div>
@@ -202,21 +202,21 @@ export default function AllStoresPage() {
               <LoadingState size={130} />
             </div>
           ) : error ? (
-            <div className="rounded-2xl border border-red-100 bg-white p-8 text-center">
+            <div className="rounded-2xl border border-red-100 bg-(--surface) p-8 text-center">
               <p className="text-sm text-red-500">{error}</p>
               <button
                 type="button"
                 onClick={() => setPage((current) => current)}
-                className="mt-3 font-semibold text-[#00BFA5]"
+                className="mt-3 font-semibold text-(--primary)"
               >
                 Try again
               </button>
             </div>
           ) : stores.length === 0 ? (
-            <div className="rounded-2xl border border-[#E7EDF1] bg-white px-5 py-14 text-center">
-              <MapPin size={38} className="mx-auto text-[#00BFA5]" />
+            <div className="rounded-2xl border border-(--border) bg-(--surface) px-5 py-14 text-center">
+              <MapPin size={38} className="mx-auto text-(--primary)" />
               <h3 className="mt-4 text-lg font-bold">No stores found</h3>
-              <p className="mt-2 text-sm text-[#7B8798]">
+              <p className="mt-2 text-sm text-(--text-secondary)">
                 Try another search or service filter.
               </p>
             </div>
@@ -229,7 +229,7 @@ export default function AllStoresPage() {
                   onClick={() =>
                     router.push(`/customer/store-details?storeId=${store._id}`)
                   }
-                  className="group overflow-hidden rounded-[22px] border border-[#E7EDF1] bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+                  className="group overflow-hidden rounded-[22px] border border-(--border) bg-(--surface) text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
                 >
                   <ImageWithFallback
                     src={getImageUrl(store.image)}
@@ -238,11 +238,11 @@ export default function AllStoresPage() {
                   />
 
                   <div className="p-5">
-                    <h3 className="truncate text-sm font-bold text-[#142D46] sm:text-lg">
+                    <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
                       {store.name}
                     </h3>
 
-                    <p className="mb-2 mt-3 text-xs font-medium text-[#7B8798] sm:mb-3 sm:mt-4">
+                    <p className="mb-2 mt-3 text-xs font-medium text-(--text-secondary) sm:mb-3 sm:mt-4">
                       Available Services
                     </p>
 
@@ -250,7 +250,7 @@ export default function AllStoresPage() {
                       {store.services?.map((service) => (
                         <span
                           key={service}
-                          className="rounded-full bg-[#E4F7F3] px-2.5 py-1.5 text-[10px] font-semibold text-[#164653] sm:px-4 sm:py-2 sm:text-xs"
+                          className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-4 sm:py-2 sm:text-xs"
                         >
                           {service}
                         </span>
@@ -269,7 +269,7 @@ export default function AllStoresPage() {
                 type="button"
                 disabled={!pagination.hasPrevPage}
                 onClick={() => setPage((current) => current - 1)}
-                className="flex items-center gap-2 rounded-xl border border-[#E7EDF1] bg-white px-4 py-3 text-sm font-semibold disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-sm font-semibold text-(--text-primary) transition hover:bg-(--surface-secondary) disabled:opacity-40"
               >
                 <ChevronLeft size={18} />
                 Previous
@@ -283,7 +283,7 @@ export default function AllStoresPage() {
                 type="button"
                 disabled={!pagination.hasNextPage}
                 onClick={() => setPage((current) => current + 1)}
-                className="flex items-center gap-2 rounded-xl border border-[#E7EDF1] bg-white px-4 py-3 text-sm font-semibold disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-sm font-semibold text-(--text-primary) transition hover:bg-(--surface-secondary) disabled:opacity-40"
               >
                 Next
                 <ChevronRight size={18} />

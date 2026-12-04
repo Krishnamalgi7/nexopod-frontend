@@ -210,7 +210,7 @@ export default function StoreProfileReviewPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f5f9f8] px-6 py-10">
+      <main className="min-h-screen bg-(--background) px-6 py-10">
         <div className="flex min-h-[60vh] items-center justify-center">
           <LoadingState size={120} />
         </div>
@@ -220,9 +220,9 @@ export default function StoreProfileReviewPage() {
 
   if (error || !request) {
     return (
-      <main className="min-h-screen bg-[#f5f9f8] px-6 py-10">
+      <main className="min-h-screen bg-(--background) px-6 py-10">
         <div className="mx-auto max-w-7xl">
-          <div className="rounded-2xl border border-red-100 bg-white p-6 text-sm text-red-600">
+          <div className="rounded-2xl border border-red-100 bg-(--surface) p-6 text-sm text-red-600">
             <AlertCircle className="mb-2" size={22} />
             {error || "Review request not found."}
           </div>
@@ -235,7 +235,7 @@ export default function StoreProfileReviewPage() {
   const proposed = request.proposedProfile;
 
   return (
-    <main className="min-h-screen bg-[#f5f9f8] px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-(--background) px-4 py-8 sm:px-6 lg:px-8">
       {actionLoading && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#F5F8FA]/70 backdrop-blur-sm">
           <LoadingState size={140} />
@@ -245,7 +245,7 @@ export default function StoreProfileReviewPage() {
         <button
           type="button"
           onClick={() => router.push("/superadmin/dashboard/stores")}
-          className="mb-6 flex items-center gap-2 text-sm font-semibold text-[#536b72] transition hover:text-[#079d98]"
+          className="mb-6 flex items-center gap-2 text-sm font-semibold text-(--text-secondary) transition hover:text-(--primary)"
         >
           <ArrowLeft size={17} />
           Back to Stores
@@ -253,18 +253,18 @@ export default function StoreProfileReviewPage() {
 
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-[#079d98]">
+            <div className="mb-2 flex items-center gap-2 text-(--primary)">
               <Store size={20} />
               <span className="text-sm font-semibold">
                 Store Profile Verification
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold text-[#123d4a] sm:text-3xl">
+            <h1 className="text-2xl font-bold text-(--text-primary) sm:text-3xl">
               Review Store Changes
             </h1>
 
-            <p className="mt-2 text-sm text-[#829397]">
+            <p className="mt-2 text-sm text-(--text-secondary)">
               Compare the current store profile with the requested changes.
             </p>
           </div>
@@ -275,12 +275,12 @@ export default function StoreProfileReviewPage() {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-[#e3edeb] bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-sm">
             <div className="mb-5">
-              <h2 className="text-lg font-bold text-[#123d4a]">
+              <h2 className="text-lg font-bold text-(--text-primary)">
                 Store Information
               </h2>
-              <p className="mt-1 text-xs text-[#829397]">
+              <p className="mt-1 text-xs text-(--text-secondary)">
                 Compare existing details with the requested information.
               </p>
             </div>
@@ -344,12 +344,12 @@ export default function StoreProfileReviewPage() {
         </div>
 
         {currentStore && (
-          <section className="rounded-2xl border border-[#e3edeb] bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-sm">
             <div className="mb-5">
-              <h2 className="text-lg font-bold text-[#123d4a]">
+              <h2 className="text-lg font-bold text-(--text-primary)">
                 Weekly Store Timings
               </h2>
-              <p className="mt-1 text-xs text-[#829397]">
+              <p className="mt-1 text-xs text-(--text-secondary)">
                 Compare the current schedule with the requested schedule.
               </p>
             </div>
@@ -398,17 +398,17 @@ export default function StoreProfileReviewPage() {
         )}
 
         {currentStore && (
-          <section className="rounded-2xl border border-[#e3edeb] bg-white p-6 shadow-sm">
-            <h2 className="mb-2 text-lg font-bold text-[#123d4a]">
+          <section className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-sm">
+            <h2 className="mb-2 text-lg font-bold text-(--text-primary)">
               Main Store Image
             </h2>
-            <p className="mb-5 text-xs text-[#829397]">
+            <p className="mb-5 text-xs text-(--text-secondary)">
               Compare the current store image with the requested image.
             </p>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-semibold text-[#829397]">
+                <p className="mb-2 text-xs font-semibold text-(--text-secondary)">
                   CURRENT IMAGE
                 </p>
 
@@ -416,10 +416,10 @@ export default function StoreProfileReviewPage() {
                   <ImageWithFallback
                     src={`${API_BASE_URL}${currentStore.image.path}`}
                     alt="Current store"
-                    className="h-56 w-full rounded-xl border border-[#edf2f1] object-cover"
+                    className="h-56 w-full rounded-xl border border-(--border) object-cover"
                   />
                 ) : (
-                  <div className="flex h-56 items-center justify-center rounded-xl bg-[#f5f9f8] text-sm text-[#829397]">
+                  <div className="flex h-56 items-center justify-center rounded-xl bg-(--background) text-sm text-(--text-secondary)">
                     No current image
                   </div>
                 )}
@@ -440,7 +440,7 @@ export default function StoreProfileReviewPage() {
                     className="h-56 w-full rounded-xl border border-[#b9e5df] object-cover"
                   />
                 ) : (
-                  <div className="flex h-56 items-center justify-center rounded-xl bg-[#f5f9f8] text-sm text-[#829397]">
+                  <div className="flex h-56 items-center justify-center rounded-xl bg-(--background) text-sm text-(--text-secondary)">
                     No image provided
                   </div>
                 )}
@@ -450,17 +450,17 @@ export default function StoreProfileReviewPage() {
         )}
 
         {currentStore && (
-          <section className="rounded-2xl border border-[#e3edeb] bg-white p-6 shadow-sm">
-            <h2 className="mb-2 text-lg font-bold text-[#123d4a]">
+          <section className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-sm">
+            <h2 className="mb-2 text-lg font-bold text-(--text-primary)">
               Gallery Images
             </h2>
-            <p className="mb-5 text-xs text-[#829397]">
+            <p className="mb-5 text-xs text-(--text-secondary)">
               Compare the existing gallery with the requested gallery.
             </p>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div>
-                <p className="mb-3 text-xs font-semibold text-[#829397]">
+                <p className="mb-3 text-xs font-semibold text-(--text-secondary)">
                   CURRENT GALLERY
                 </p>
 
@@ -471,12 +471,12 @@ export default function StoreProfileReviewPage() {
                         key={`${image.path}-${index}`}
                         src={`${API_BASE_URL}${image.path}`}
                         alt={`Current gallery ${index + 1}`}
-                        className="h-36 w-full rounded-xl border border-[#edf2f1] object-cover"
+                        className="h-36 w-full rounded-xl border border-(--border) object-cover"
                       />
                     ))}
                   </div>
                 ) : (
-                  <p className="rounded-xl bg-[#f5f9f8] p-6 text-center text-sm text-[#829397]">
+                  <p className="rounded-xl bg-(--background) p-6 text-center text-sm text-(--text-secondary)">
                     No current gallery images
                   </p>
                 )}
@@ -512,7 +512,7 @@ export default function StoreProfileReviewPage() {
                                 className="h-36 w-full rounded-xl border border-[#b9e5df] object-cover"
                               />
                             ) : (
-                              <div className="flex h-36 items-center justify-center rounded-xl bg-[#f5f9f8] text-xs text-[#829397]">
+                              <div className="flex h-36 items-center justify-center rounded-xl bg-(--background) text-xs text-(--text-secondary)">
                                 Image unavailable
                               </div>
                             )}
@@ -522,7 +522,7 @@ export default function StoreProfileReviewPage() {
                     })()}
                   </div>
                 ) : (
-                  <p className="rounded-xl bg-[#f5f9f8] p-6 text-center text-sm text-[#829397]">
+                  <p className="rounded-xl bg-(--background) p-6 text-center text-sm text-(--text-secondary)">
                     No requested gallery images
                   </p>
                 )}
@@ -558,14 +558,14 @@ export default function StoreProfileReviewPage() {
                   Request {request.status}
                 </h2>
 
-                <p className="mt-1 text-sm text-[#536b72]">
+                <p className="mt-1 text-sm text-(--text-secondary)">
                   {request.status === "approved"
                     ? "The requested store profile changes have been approved and applied."
                     : "The requested store profile changes were rejected. The existing approved profile remains unchanged."}
                 </p>
 
                 {request.reviewedAt && (
-                  <p className="mt-3 flex items-center gap-2 text-xs text-[#536b72]">
+                  <p className="mt-3 flex items-center gap-2 text-xs text-(--text-secondary)">
                     <CalendarDays size={15} />
                     Reviewed on:{" "}
                     {new Date(request.reviewedAt).toLocaleString("en-IN", {
@@ -579,11 +579,11 @@ export default function StoreProfileReviewPage() {
                 )}
 
                 {request.status === "rejected" && request.rejectionReason && (
-                  <div className="mt-4 rounded-xl border border-red-100 bg-white/80 p-4">
+                  <div className="mt-4 rounded-xl border border-red-100 bg-(--surface)/80 p-4">
                     <p className="mb-1 text-xs font-semibold text-red-700">
                       Rejection Reason
                     </p>
-                    <p className="whitespace-pre-wrap text-sm text-[#536b72]">
+                    <p className="whitespace-pre-wrap text-sm text-(--text-secondary)">
                       {request.rejectionReason}
                     </p>
                   </div>
@@ -595,12 +595,12 @@ export default function StoreProfileReviewPage() {
 
         {/* Review Actions */}
         {request.status === "pending" && (
-          <section className="rounded-2xl border border-[#e3edeb] bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-sm">
             <div className="mb-5">
-              <h2 className="text-lg font-bold text-[#123d4a]">
+              <h2 className="text-lg font-bold text-(--text-primary)">
                 Review Decision
               </h2>
-              <p className="mt-1 text-sm text-[#829397]">
+              <p className="mt-1 text-sm text-(--text-secondary)">
                 Verify the requested changes before making your decision.
               </p>
             </div>
@@ -614,7 +614,7 @@ export default function StoreProfileReviewPage() {
 
             {showRejectForm && (
               <div className="mb-5 rounded-xl border border-red-100 bg-red-50/50 p-4">
-                <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Reason for rejection
                 </label>
 
@@ -624,10 +624,10 @@ export default function StoreProfileReviewPage() {
                   maxLength={500}
                   rows={4}
                   placeholder="Explain why this request is being rejected..."
-                  className="w-full resize-none rounded-xl border border-[#dfe9e7] bg-white p-3 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                  className="w-full resize-none rounded-xl border border-(--border) bg-(--surface) p-3 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                 />
 
-                <p className="mt-1 text-right text-xs text-[#829397]">
+                <p className="mt-1 text-right text-xs text-(--text-secondary)">
                   {rejectReason.length}/500 characters
                 </p>
               </div>
@@ -667,7 +667,7 @@ export default function StoreProfileReviewPage() {
                   type="button"
                   disabled={actionLoading !== null}
                   onClick={handleApprove}
-                  className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#079d98] px-6 text-sm font-semibold text-white transition hover:bg-[#078b86] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-(--primary) px-6 text-sm font-semibold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {actionLoading === "approve" ? (
                     <LoaderCircle size={18} className="animate-spin" />
@@ -687,9 +687,9 @@ export default function StoreProfileReviewPage() {
 
 function Detail({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className="border-b border-[#edf2f1] pb-3 last:border-0">
-      <p className="mb-1 text-xs font-medium text-[#829397]">{label}</p>
-      <p className="break-words font-semibold text-[#123d4a]">
+    <div className="border-b border-(--border) pb-3 last:border-0">
+      <p className="mb-1 text-xs font-medium text-(--text-secondary)">{label}</p>
+      <p className="break-words font-semibold text-(--text-primary)">
         {value || "Not provided"}
       </p>
     </div>
@@ -712,11 +712,11 @@ function ComparisonDetail({
   return (
     <div
       className={`rounded-xl border p-3 ${
-        changed ? "border-[#b9e5df] bg-[#f0faf8]" : "border-[#edf2f1] bg-white"
+        changed ? "border-[#b9e5df] bg-[#f0faf8]" : "border-(--border) bg-(--surface)"
       }`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-[#829397]">{label}</p>
+        <p className="text-xs font-semibold text-(--text-secondary)">{label}</p>
 
         {changed && (
           <span className="rounded-full bg-[#d9f3ed] px-2 py-1 text-[10px] font-semibold text-[#087d7b]">
@@ -727,21 +727,21 @@ function ComparisonDetail({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-[#829397]">
+          <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-(--text-secondary)">
             Current
           </p>
-          <p className="break-words text-sm font-semibold text-[#123d4a]">
+          <p className="break-words text-sm font-semibold text-(--text-primary)">
             {current}
           </p>
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-[#829397]">
+          <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-(--text-secondary)">
             Requested
           </p>
           <p
             className={`break-words text-sm font-semibold ${
-              changed ? "text-[#087d7b]" : "text-[#123d4a]"
+              changed ? "text-[#087d7b]" : "text-(--text-primary)"
             }`}
           >
             {proposed}

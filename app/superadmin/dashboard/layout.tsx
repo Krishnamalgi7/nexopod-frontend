@@ -1,5 +1,5 @@
-
 import DashboardAuthGuard from "@/components/superadmin/dashboard/DashboardAuthGuard";
+import { SuperAdminThemeProvider } from "@/components/superadmin/dashboard/SuperAdminThemeProvider";
 
 export const instant = false;
 
@@ -9,8 +9,11 @@ export default function DashboardLayout({
     children: React.ReactNode;
 }) {
     return (
-        <DashboardAuthGuard>
-            {children}
-        </DashboardAuthGuard>
+        <SuperAdminThemeProvider>
+            <DashboardAuthGuard>
+                {children}
+            </DashboardAuthGuard>
+        </SuperAdminThemeProvider>
     );
 }
+

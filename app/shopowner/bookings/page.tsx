@@ -345,14 +345,16 @@ export default function ShopOwnerBookingsPage() {
             type="button"
             onClick={() => router.push("/shopowner/dashboard")}
             aria-label="Back to Dashboard"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#00B894] shadow-sm"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface) text-(--primary) shadow-sm"
           >
             <ArrowLeft size={21} strokeWidth={2.2} />
           </button>
 
           <div className="min-w-0">
-            <h1 className="text-xl font-extrabold text-[#123D4A]">Bookings</h1>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <h1 className="text-xl font-extrabold text-(--text-primary)">
+              Bookings
+            </h1>
+            <p className="mt-1 text-sm text-(--text-secondary)">
               Manage your store bookings
             </p>
           </div>
@@ -363,7 +365,7 @@ export default function ShopOwnerBookingsPage() {
           onClick={refreshLoadedBookings}
           disabled={refreshing || loading}
           aria-label="Refresh bookings"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#00B894] disabled:opacity-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--surface) text-(--primary) disabled:opacity-50"
         >
           <RefreshCw size={25} className={refreshing ? "animate-spin" : ""} />
         </button>
@@ -372,12 +374,11 @@ export default function ShopOwnerBookingsPage() {
       {/* Booking Search */}
       <SearchBar
         value={searchTerm}
-        
         onChange={setSearchTerm}
         placeholder="Search reference, customer, phone or service"
         iconSize={19}
         className="w-full"
-        inputClassName="h-12 rounded-2xl border-[#E7EDF1] py-3 pl-11 text-sm text-[#142D46] focus:border-[#00BFA5] focus:ring-[#00BFA5]/10"
+        inputClassName="h-12 rounded-2xl border-(--border) bg-(--surface) py-3 pl-11 text-sm text-(--text-primary) focus:border-(--primary) focus:ring-(--primary)/10"
       />
 
       {/* Store Inactive Notice */}
@@ -397,7 +398,7 @@ export default function ShopOwnerBookingsPage() {
       )}
 
       {/* Service Filters */}
-      <section className="rounded-full border border-[#E8EEF1] bg-[#E8EEF1] p-1">
+      <section className="rounded-full border border-(--border) bg-(--surface-secondary) p-1">
         <div className="grid grid-cols-3 gap-1">
           {(["all", "Phone Charging", "Pick Me Later"] as const).map(
             (service) => (
@@ -406,8 +407,8 @@ export default function ShopOwnerBookingsPage() {
                 onClick={() => setSelectedService(service)}
                 className={`flex min-h-10 items-center justify-center rounded-full px-1 text-xs font-bold transition sm:text-sm ${
                   selectedService === service
-                    ? "bg-[#164653] text-white shadow-sm"
-                    : "text-[#64748B]"
+                    ? "bg-(--primary) text-white shadow-sm"
+                    : "text-(--text-secondary)"
                 }`}
               >
                 {service === "all" ? "All" : service}
@@ -434,25 +435,25 @@ export default function ShopOwnerBookingsPage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-extrabold text-[#142D46]">
+            <h2 className="text-xl font-extrabold text-(--text-primary)">
               Customer Bookings
             </h2>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex min-h-64 items-center justify-center rounded-3xl border border-[#E7EDF1] bg-white">
+          <div className="flex min-h-64 items-center justify-center rounded-3xl border border-(--border) bg-(--surface)">
             <LoadingState size={110} />
           </div>
         ) : bookings.length === 0 ? (
-          <div className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-[#E7EDF1] bg-white px-5 text-center shadow-sm">
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#E4F7F3] text-[#00A98F]">
+          <div className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-(--border) bg-(--surface) px-5 text-center shadow-sm">
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-(--surface-secondary) text-(--primary)">
               <CalendarDays size={30} />
             </div>
-            <h3 className="mt-4 text-lg font-bold text-[#142D46]">
+            <h3 className="mt-4 text-lg font-bold text-(--text-primary)">
               No bookings yet
             </h3>
-            <p className="mt-2 max-w-sm text-sm text-[#7B8798]">
+            <p className="mt-2 max-w-sm text-sm text-(--text-secondary)">
               New customer bookings will appear here.
             </p>
           </div>
@@ -472,26 +473,26 @@ export default function ShopOwnerBookingsPage() {
               return (
                 <article
                   key={booking._id}
-                  className="rounded-2xl border border-[#E8EEF1] bg-white p-4 shadow-sm transition hover:shadow-md"
+                  className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-base font-bold text-[#123D4A]">
+                      <h3 className="text-base font-bold text-(--text-primary)">
                         {booking.service}
                       </h3>
 
-                      <p className="mt-1 text-sm text-[#64748B]">
+                      <p className="mt-1 text-sm text-(--text-secondary)">
                         {booking.customerName ||
                           booking.customerId?.name ||
                           "Customer"}
                       </p>
 
-                      <p className="mt-1 text-xs font-semibold text-[#00A98F]">
+                      <p className="mt-1 text-xs font-semibold text-(--primary)">
                         Ref: {booking.bookingReference || "Not available"}
                       </p>
 
                       {booking.customerPhone && (
-                        <p className="mt-1 text-sm font-medium text-[#64748B]">
+                        <p className="mt-1 text-sm font-medium text-(--text-secondary)">
                           {booking.customerPhone}
                         </p>
                       )}
@@ -504,28 +505,28 @@ export default function ShopOwnerBookingsPage() {
                     </span>
                   </div>
 
-                  <div className="my-4 h-px bg-[#F1F5F9]" />
+                  <div className="my-4 h-px bg-(--border)" />
 
                   <p className="text-xs font-medium text-[#94A3B8]">
                     BOOKING DATE & TIME
                   </p>
 
-                  <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                  <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                     {formatBookingDate(booking.startAt)}
                   </p>
 
                   {booking.service === "Phone Charging" && (
-                    <div className="mt-4 space-y-3 rounded-xl border border-[#B8EDE3] bg-[#F0FBF8] p-4">
-                      <h4 className="text-sm font-bold text-[#164653]">
+                    <div className="mt-4 space-y-3 rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
+                      <h4 className="text-sm font-bold text-(--text-primary)">
                         Phone Charging Details
                       </h4>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <p className="text-xs font-medium text-[#7B8798]">
+                          <p className="text-xs font-medium text-(--text-secondary)">
                             CHARGING SLOT
                           </p>
-                          <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                          <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                             {booking.slotNumber
                               ? `Slot ${booking.slotNumber}`
                               : "Not available"}
@@ -533,10 +534,10 @@ export default function ShopOwnerBookingsPage() {
                         </div>
 
                         <div>
-                          <p className="text-xs font-medium text-[#7B8798]">
+                          <p className="text-xs font-medium text-(--text-secondary)">
                             DURATION
                           </p>
-                          <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                          <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                             {booking.durationMinutes
                               ? `${booking.durationMinutes} minutes`
                               : "Not available"}
@@ -545,10 +546,10 @@ export default function ShopOwnerBookingsPage() {
                       </div>
 
                       <div>
-                        <p className="text-xs font-medium text-[#7B8798]">
+                        <p className="text-xs font-medium text-(--text-secondary)">
                           SERVICE END TIME
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                           {booking.serviceEndAt
                             ? formatBookingDate(booking.serviceEndAt)
                             : "Not available"}
@@ -558,16 +559,16 @@ export default function ShopOwnerBookingsPage() {
                   )}
 
                   {booking.service === "Pick Me Later" && (
-                    <div className="mt-4 space-y-3 rounded-xl border border-[#B8EDE3] bg-[#F0FBF8] p-4">
-                      <h4 className="text-sm font-bold text-[#164653]">
+                    <div className="mt-4 space-y-3 rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
+                      <h4 className="text-sm font-bold text-(--text-primary)">
                         Pick Me Later Details
                       </h4>
 
                       <div>
-                        <p className="text-xs font-medium text-[#7B8798]">
+                        <p className="text-xs font-medium text-(--text-secondary)">
                           COLLECTION DATE & TIME
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                           {booking.endAt
                             ? formatBookingDate(booking.endAt)
                             : "Not available"}
@@ -575,7 +576,7 @@ export default function ShopOwnerBookingsPage() {
                       </div>
 
                       <div>
-                        <p className="text-xs font-medium text-[#7B8798]">
+                        <p className="text-xs font-medium text-(--text-secondary)">
                           ITEMS
                         </p>
 
@@ -593,14 +594,14 @@ export default function ShopOwnerBookingsPage() {
                           ).map((item, index) => (
                             <p
                               key={`${item.name}-${index}`}
-                              className="text-sm font-semibold text-[#123D4A]"
+                              className="text-sm font-semibold text-(--text-primary)"
                             >
                               {item.name} × {item.quantity}
                             </p>
                           ))}
 
                           {!booking.items?.length && !booking.itemName && (
-                            <p className="text-sm font-semibold text-[#123D4A]">
+                            <p className="text-sm font-semibold text-(--text-primary)">
                               Not available
                             </p>
                           )}
@@ -608,10 +609,10 @@ export default function ShopOwnerBookingsPage() {
                       </div>
 
                       <div>
-                        <p className="text-xs font-medium text-[#7B8798]">
+                        <p className="text-xs font-medium text-(--text-secondary)">
                           COLLECTION METHOD
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                           {booking.assignPicker
                             ? "Assigned Picker"
                             : "Customer Collection"}
@@ -621,25 +622,25 @@ export default function ShopOwnerBookingsPage() {
                       {booking.assignPicker && (
                         <>
                           <div>
-                            <p className="text-xs font-medium text-[#7B8798]">
+                            <p className="text-xs font-medium text-(--text-secondary)">
                               PICKER
                             </p>
-                            <p className="mt-1 text-sm font-semibold text-[#123D4A]">
+                            <p className="mt-1 text-sm font-semibold text-(--text-primary)">
                               {booking.pickerName || "Not available"}
                             </p>
-                            <p className="text-sm text-[#64748B]">
+                            <p className="text-sm text-(--text-secondary)">
                               {booking.pickerPhone || ""}
                             </p>
                           </div>
 
-                          <div className="rounded-lg border border-dashed border-[#00BFA5] bg-white p-3">
-                            <p className="text-xs font-semibold text-[#7B8798]">
+                          <div className="rounded-lg border border-dashed border-(--primary) bg-(--surface) p-3">
+                            <p className="text-xs font-semibold text-(--text-secondary)">
                               PICKUP PIN
                             </p>
-                            <p className="mt-1 text-xl font-extrabold tracking-[0.2em] text-[#008F75]">
+                            <p className="mt-1 text-xl font-extrabold tracking-[0.2em] text-(--primary)">
                               {booking.pickupPin || "Unavailable"}
                             </p>
-                            <p className="mt-1 text-xs text-[#64748B]">
+                            <p className="mt-1 text-xs text-(--text-secondary)">
                               {booking.pickerVerifiedAt
                                 ? "Picker verified"
                                 : "Waiting for picker verification"}
@@ -658,13 +659,13 @@ export default function ShopOwnerBookingsPage() {
                       disabled={
                         isStoreActive !== true || Boolean(updatingBookingId)
                       }
-                      className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-[#00B894] text-sm font-bold text-white transition hover:bg-[#009F80] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-(--primary) text-sm font-bold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isUpdating ? <LoadingState size={32} /> : action.label}
                     </button>
                   ) : (
-                    <div className="mt-4 rounded-xl bg-[#F1F5F9] py-3 text-center">
-                      <span className="text-sm font-semibold text-[#64748B]">
+                    <div className="mt-4 rounded-xl bg-(--surface-secondary) py-3 text-center">
+                      <span className="text-sm font-semibold text-(--text-secondary)">
                         {booking.status === "cancelled"
                           ? "Booking cancelled"
                           : "Booking successfulll"}
@@ -682,7 +683,7 @@ export default function ShopOwnerBookingsPage() {
           <button
             onClick={handleLoadMore}
             disabled={loadingMore}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#B8EDE3] bg-white font-bold text-[#00A98F] transition hover:bg-[#E4F7F3] disabled:opacity-50"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#B8EDE3] bg-white font-bold text-(--primary) transition hover:bg-[#E4F7F3] disabled:opacity-50"
           >
             {loadingMore ? (
               <>

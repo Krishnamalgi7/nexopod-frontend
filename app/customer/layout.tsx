@@ -1,5 +1,6 @@
 
 import BottomNavigation from "@/components/customer/BottomNavigation";
+import CustomerThemeProvider from "@/components/customer/CustomerThemeProvider";
 
 export default function CustomerLayout({
   children,
@@ -7,12 +8,14 @@ export default function CustomerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen">
+  <CustomerThemeProvider>
+    <div className="min-h-screen bg-(--background) text-(--text-primary)">
       <main className="pb-28">
         {children}
       </main>
 
       <BottomNavigation />
     </div>
-  );
+  </CustomerThemeProvider>
+);
 }

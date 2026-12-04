@@ -392,7 +392,7 @@ export default function AddStorePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f9f8] px-4 py-8 sm:px-6">
+    <main className="min-h-screen bg-(--background) px-4 py-8 sm:px-6">
       {toast && (
         <Toast
           type={toast.type}
@@ -408,36 +408,36 @@ export default function AddStorePage() {
       )}
       <div className="mx-auto max-w-7xl">
         <div className="mb-8">
-          <div className="flex items-center gap-2 text-[#079d98]">
+          <div className="flex items-center gap-2 text-(--primary)">
             <Store size={19} />
             <span className="text-xs font-bold uppercase tracking-wider">
               Store management
             </span>
           </div>
 
-          <h1 className="mt-3 text-3xl font-bold text-[#123d4a]">
+          <h1 className="mt-3 text-3xl font-bold text-(--text-primary)">
             Add a new store
           </h1>
 
-          <p className="mt-2 text-sm text-[#70858a]">
+          <p className="mt-2 text-sm text-(--text-secondary)">
             Enter your store details and upload its images.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {/* Store Details */}
-          <section className="grid grid-cols-1 gap-6 rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-7 lg:grid-cols-[240px_1fr] lg:gap-10">
+          <section className="grid grid-cols-1 gap-6 rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-7 lg:grid-cols-[240px_1fr] lg:gap-10">
             {/* Section Information */}
-            <div className="flex items-center gap-4 border-b border-[#dce7e5] pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e8f8f5] text-[#079d98]">
+            <div className="flex items-center gap-4 border-b border-(--border) pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
                 <Store size={26} />
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-[#123d4a]">
+                <h2 className="text-xl font-bold text-(--text-primary)">
                   Store Details
                 </h2>
-                <p className="mt-1 text-sm text-[#70858a]">
+                <p className="mt-1 text-sm text-(--text-secondary)">
                   Basic information about the store.
                 </p>
               </div>
@@ -449,13 +449,13 @@ export default function AddStorePage() {
               <div>
                 <label
                   htmlFor="store-name"
-                  className="mb-2 block text-sm font-semibold text-[#123d4a]"
+                  className="mb-2 block text-sm font-semibold text-(--text-primary)"
                 >
                   Store name *
                 </label>
 
-                <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <Store size={18} className="shrink-0 text-[#829397]" />
+                <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                  <Store size={18} className="shrink-0 text-(--text-secondary)" />
 
                   <input
                     id="store-name"
@@ -466,7 +466,7 @@ export default function AddStorePage() {
                     minLength={2}
                     maxLength={100}
                     required
-                    className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                    className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                   />
                 </div>
               </div>
@@ -475,13 +475,13 @@ export default function AddStorePage() {
               <div className="md:col-span-2">
                 <label
                   htmlFor="store-physical-address"
-                  className="mb-2 block text-sm font-semibold text-[#123d4a]"
+                  className="mb-2 block text-sm font-semibold text-(--text-primary)"
                 >
                   Store address *
                 </label>
 
-                <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <MapPin size={18} className="shrink-0 text-[#829397]" />
+                <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                  <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
 
                   <input
                     id="store-physical-address"
@@ -490,7 +490,7 @@ export default function AddStorePage() {
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Enter complete store address"
                     required
-                    className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                    className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                   />
                 </div>
               </div>
@@ -499,15 +499,15 @@ export default function AddStorePage() {
               <div>
                 <label
                   htmlFor="store-phone"
-                  className="mb-2 block text-sm font-semibold text-[#123d4a]"
+                  className="mb-2 block text-sm font-semibold text-(--text-primary)"
                 >
                   Contact number *
                 </label>
 
-                <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <Phone size={18} className="shrink-0 text-[#829397]" />
+                <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                  <Phone size={18} className="shrink-0 text-(--text-secondary)" />
 
-                  <span className="border-r border-[#e5ebea] px-3 py-3 text-sm text-[#536b72]">
+                  <span className="border-r border-(--border) px-3 py-3 text-sm text-(--text-secondary)">
                     +91
                   </span>
 
@@ -524,7 +524,7 @@ export default function AddStorePage() {
                     required
                     maxLength={10}
                     inputMode="numeric"
-                    className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                    className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                   />
                 </div>
               </div>
@@ -533,13 +533,13 @@ export default function AddStorePage() {
               <div className="md:col-span-2">
                 <label
                   htmlFor="store-address"
-                  className="mb-2 block text-sm font-semibold text-[#123d4a]"
+                  className="mb-2 block text-sm font-semibold text-(--text-primary)"
                 >
                   Google Maps address link *
                 </label>
 
-                <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <MapPin size={18} className="shrink-0 text-[#829397]" />
+                <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                  <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
 
                   <input
                     id="store-address"
@@ -548,7 +548,7 @@ export default function AddStorePage() {
                     onChange={(e) => setAddressLink(e.target.value)}
                     placeholder="Paste Google Maps link"
                     required
-                    className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                    className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                   />
                 </div>
               </div>
@@ -562,17 +562,17 @@ export default function AddStorePage() {
           {/* Store Services and Weekly Schedule */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.85fr_1.5fr]">
             {/* Store Services */}
-            <section className="rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
               <div className="mb-7 flex items-start gap-3">
-                <div className="rounded-xl bg-[#e8f8f5] p-3 text-[#079d98]">
+                <div className="rounded-xl bg-(--surface-secondary) p-3 text-(--primary)">
                   <Layers size={24} />
                 </div>
 
                 <div>
-                  <h2 className="text-lg font-bold text-[#123d4a]">
+                  <h2 className="text-lg font-bold text-(--text-primary)">
                     Store Services
                   </h2>
-                  <p className="text-sm text-[#70858a]">
+                  <p className="text-sm text-(--text-secondary)">
                     Select one or more services offered at this store.
                   </p>
                 </div>
@@ -611,8 +611,8 @@ export default function AddStorePage() {
                       }
                       className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${
                         selected
-                          ? "border-[#079d98] bg-[#f0fbf9]"
-                          : "border-[#dce7e5] hover:border-[#079d98]"
+                          ? "border-(--primary) bg-(--surface-secondary)"
+                          : "border-(--border) hover:border-(--primary)"
                       }`}
                     >
                       <span
@@ -622,10 +622,10 @@ export default function AddStorePage() {
                       </span>
 
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-[#123d4a]">
+                        <span className="block text-sm font-bold text-(--text-primary)">
                           {service.name}
                         </span>
-                        <span className="mt-1 block text-xs text-[#70858a]">
+                        <span className="mt-1 block text-xs text-(--text-secondary)">
                           {service.description}
                         </span>
                       </span>
@@ -633,8 +633,8 @@ export default function AddStorePage() {
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                           selected
-                            ? "border-[#079d98] bg-[#079d98] text-white"
-                            : "border-[#9aabb0] bg-white"
+                            ? "border-(--primary) bg-[#079d98] text-white"
+                            : "border-[#9aabb0] border-(--surface)"
                         }`}
                       >
                         {selected && <CheckCircle2 size={15} />}
@@ -646,18 +646,18 @@ export default function AddStorePage() {
             </section>
 
             {/* Weekly Store Timings */}
-            <section className="min-w-0 rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-6">
+            <section className="min-w-0 rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-xl bg-[#e8f8f5] p-3 text-[#079d98]">
+                  <div className="rounded-xl bg-(--surface-secondary) p-3 text-(--primary)">
                     <CalendarDays size={24} />
                   </div>
 
                   <div>
-                    <h2 className="text-lg font-bold text-[#123d4a]">
+                    <h2 className="text-lg font-bold text-(--text-primary)">
                       Store Timings (Weekly Schedule)
                     </h2>
-                    <p className="text-sm text-[#70858a]">
+                    <p className="text-sm text-(--text-secondary)">
                       Set opening and closing time for each day.
                     </p>
                   </div>
@@ -666,7 +666,7 @@ export default function AddStorePage() {
                 <button
                   type="button"
                   onClick={applyToAllDays}
-                  className="flex items-center gap-2 rounded-lg border border-[#079d98] px-3 py-2 text-xs font-semibold text-[#087d7b] transition hover:bg-[#eaf8f6]"
+                  className="flex items-center gap-2 rounded-lg border border-(--primary) px-3 py-2 text-xs font-semibold text-(--primary) transition hover:border-(--surface-secondary)"
                 >
                   <Copy size={15} />
                   Apply to all days
@@ -675,7 +675,7 @@ export default function AddStorePage() {
 
               <div className="overflow-x-auto">
                 <div className="min-w-[650px]">
-                  <div className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 rounded-t-lg bg-[#f0f4f6] px-3 py-2 text-xs font-semibold text-[#536b72]">
+                  <div className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 rounded-t-lg border-(--surface-secondary) px-3 py-2 text-xs font-semibold text-(--text-secondary)">
                     <span>Day</span>
                     <span>Opening Time</span>
                     <span>Closing Time</span>
@@ -688,9 +688,9 @@ export default function AddStorePage() {
                     return (
                       <div
                         key={key}
-                        className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 border-b border-[#e8eeee] px-3 py-2"
+                        className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 border-b border-(--border) px-3 py-2"
                       >
-                        <span className="text-sm font-semibold text-[#123d4a]">
+                        <span className="text-sm font-semibold text-(--text-primary)">
                           {label}
                         </span>
 
@@ -701,7 +701,7 @@ export default function AddStorePage() {
                           onChange={(e) =>
                             updateDayTiming(key, "openTime", e.target.value)
                           }
-                          className="w-full rounded-lg border border-[#cbd9df] bg-white px-2 py-2 text-xs text-[#123d4a] outline-none focus:border-[#079d98] disabled:bg-gray-100 disabled:opacity-50"
+                          className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:border-(--surface-secondary) disabled:opacity-50"
                         />
 
                         <input
@@ -711,7 +711,7 @@ export default function AddStorePage() {
                           onChange={(e) =>
                             updateDayTiming(key, "closeTime", e.target.value)
                           }
-                          className="w-full rounded-lg border border-[#cbd9df] bg-white px-2 py-2 text-xs text-[#123d4a] outline-none focus:border-[#079d98] disabled:bg-gray-100 disabled:opacity-50"
+                          className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:bg-gray-100 disabled:opacity-50"
                         />
 
                         <button
@@ -726,11 +726,11 @@ export default function AddStorePage() {
                         >
                           <span
                             className={`relative h-5 w-10 shrink-0 rounded-full transition ${
-                              timing.isClosed ? "bg-gray-300" : "bg-[#079d98]"
+                              timing.isClosed ? "bg-(--border)" : "bg-[#079d98]"
                             }`}
                           >
                             <span
-                              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${
+                              className={`absolute top-0.5 h-4 w-4 rounded-full border-(--surface) shadow transition ${
                                 timing.isClosed ? "left-0.5" : "left-[22px]"
                               }`}
                             />
@@ -739,8 +739,8 @@ export default function AddStorePage() {
                           <span
                             className={`text-xs font-medium ${
                               timing.isClosed
-                                ? "text-gray-500"
-                                : "text-[#079d98]"
+                                ? "text-(--text-secondary)"
+                                : "text-(--primary)"
                             }`}
                           >
                             {timing.isClosed ? "Closed" : "Open"}
@@ -755,26 +755,26 @@ export default function AddStorePage() {
           </div>
 
           {/* Store Images */}
-          <section className="grid grid-cols-1 gap-6 rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-7 lg:grid-cols-[0.8fr_1.1fr_1.3fr]">
+          <section className="grid grid-cols-1 gap-6 rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-7 lg:grid-cols-[0.8fr_1.1fr_1.3fr]">
             {/* Section Information */}
-            <div className="flex items-center gap-4 border-b border-[#dce7e5] pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e8f8f5] text-[#079d98]">
+            <div className="flex items-center gap-4 border-b border-(--border) pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
                 <ImagePlus size={26} />
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-[#123d4a]">
+                <h2 className="text-xl font-bold text-(--text-primary)">
                   Store Images
                 </h2>
-                <p className="mt-1 text-sm text-[#70858a]">
+                <p className="mt-1 text-sm text-(--text-secondary)">
                   Upload main image and up to 4 additional images.
                 </p>
               </div>
             </div>
 
             {/* Main Store Image */}
-            <div className="lg:border-r lg:border-[#dce7e5] lg:pr-5">
-              <label className="mb-3 block text-sm font-semibold text-[#123d4a]">
+            <div className="lg:border-r lg:border-(--border) lg:pr-5">
+              <label className="mb-3 block text-sm font-semibold text-(--text-primary)">
                 Main store image *
               </label>
 
@@ -787,7 +787,7 @@ export default function AddStorePage() {
               />
 
               {mainPreview ? (
-                <div className="relative h-32 w-full overflow-hidden rounded-xl border border-[#dce7e5] sm:h-40">
+                <div className="relative h-32 w-full overflow-hidden rounded-xl border border-(--border) sm:h-40">
                   <ImageWithFallback
                     src={mainPreview}
                     alt="Main store preview"
@@ -798,7 +798,7 @@ export default function AddStorePage() {
                     type="button"
                     onClick={removeMainImage}
                     aria-label="Remove main image"
-                    className="absolute right-2 top-2 rounded-full bg-white p-2 text-red-600 shadow"
+                    className="absolute right-2 top-2 rounded-full border-(--surface) p-2 text-red-600 shadow"
                   >
                     <X size={16} />
                   </button>
@@ -806,7 +806,7 @@ export default function AddStorePage() {
                   <button
                     type="button"
                     onClick={() => mainImageRef.current?.click()}
-                    className="absolute bottom-2 right-2 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#087d7b] shadow"
+                    className="absolute bottom-2 right-2 rounded-lg border-(--surface)/95 px-3 py-1.5 text-xs font-semibold text-(--primary) shadow"
                   >
                     Change image
                   </button>
@@ -815,15 +815,15 @@ export default function AddStorePage() {
                 <button
                   type="button"
                   onClick={() => mainImageRef.current?.click()}
-                  className="flex h-32 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#8bded4] bg-[#f1fbf9] px-3 text-center transition hover:border-[#079d98] sm:h-40"
+                  className="flex h-32 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed text-(--primary) border-(--surface-secondary) px-3 text-center transition hover:border-(--primary) sm:h-40"
                 >
-                  <Upload size={27} className="text-[#079d98]" />
+                  <Upload size={27} className="text-(--primary)" />
 
-                  <span className="mt-2 text-sm font-bold text-[#123d4a]">
+                  <span className="mt-2 text-sm font-bold text-(--text-primary)">
                     Upload main image
                   </span>
 
-                  <span className="mt-1 text-xs text-[#70858a]">
+                  <span className="mt-1 text-xs text-(--text-secondary)">
                     JPG, PNG or WEBP · Max 5 MB
                   </span>
                 </button>
@@ -833,11 +833,11 @@ export default function AddStorePage() {
             {/* Additional Images */}
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <label className="text-sm font-semibold text-[#123d4a]">
+                <label className="text-sm font-semibold text-(--text-primary)">
                   Additional images
                 </label>
 
-                <span className="text-xs text-[#70858a]">
+                <span className="text-xs text-(--text-secondary)">
                   ({additionalImages.length}/4)
                 </span>
               </div>
@@ -861,7 +861,7 @@ export default function AddStorePage() {
                   return (
                     <div key={index} className="relative aspect-square min-w-0">
                       {preview ? (
-                        <div className="h-full w-full overflow-hidden rounded-xl border border-[#dce7e5]">
+                        <div className="h-full w-full overflow-hidden rounded-xl border border-(--border)">
                           <ImageWithFallback
                             src={preview}
                             alt={`Additional store image ${index + 1}`}
@@ -872,7 +872,7 @@ export default function AddStorePage() {
                             type="button"
                             onClick={() => removeAdditionalImage(index)}
                             aria-label={`Remove additional image ${index + 1}`}
-                            className="absolute right-1 top-1 rounded-full bg-white p-1.5 text-red-600 shadow"
+                            className="absolute right-1 top-1 rounded-full border-(--surface) p-1.5 text-red-600 shadow"
                           >
                             <X size={14} />
                           </button>
@@ -881,7 +881,7 @@ export default function AddStorePage() {
                         <button
                           type="button"
                           onClick={() => additionalImagesRef.current?.click()}
-                          className="flex h-full w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#cbd9df] bg-[#f8fbfc] text-[#8297aa] transition hover:border-[#079d98] hover:bg-[#f1fbf9] hover:text-[#079d98]"
+                          className="flex h-full w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-(--border) border-(--surface-secondary) text-(--text-secondary) transition hover:border-(--primary) hover:border-(--surface-secondary) hover:text-(--primary)"
                         >
                           <ImagePlus size={23} />
                           <span className="mt-1 text-[11px] font-medium">
@@ -921,7 +921,7 @@ export default function AddStorePage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#079d98] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#078b86] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#079d98] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               "Creating store..."

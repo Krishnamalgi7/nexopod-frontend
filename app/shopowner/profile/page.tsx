@@ -508,9 +508,9 @@ export default function ShopOwnerProfilePage() {
   // Missing profile state
   if (!store) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 rounded-3xl bg-white p-8 text-center">
-        <StoreIcon size={36} className="text-[#7B8798]" />
-        <p className="text-sm text-[#64748B]">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 rounded-3xl bg-(--surface) p-8 text-center">
+        <StoreIcon size={36} className="text-(--text-secondary)" />
+        <p className="text-sm text-(--text-secondary)">
           {error || "Store details are unavailable."}
         </p>
         <button
@@ -528,8 +528,10 @@ export default function ShopOwnerProfilePage() {
       {/* Profile Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#142D46]">My Profile</h1>
-          <p className="mt-1 text-sm text-[#7B8798]">
+          <h1 className="text-xl font-bold text-(--text-primary)">
+            My Profile
+          </h1>
+          <p className="mt-1 text-sm text-(--text-secondary)">
             Manage your store information
           </p>
         </div>
@@ -538,7 +540,7 @@ export default function ShopOwnerProfilePage() {
           onClick={handleRefresh}
           disabled={refreshing}
           aria-label="Refresh profile"
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#00BFA5] shadow-sm disabled:opacity-50"
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-(--surface) text-(--primary) shadow-sm disabled:opacity-50"
         >
           <RefreshCw size={20} className={refreshing ? "animate-spin" : ""} />
         </button>
@@ -584,7 +586,7 @@ export default function ShopOwnerProfilePage() {
                       : "Profile Changes Rejected"}
             </p>
 
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-(--text-secondary)">
               {profileRequest.proposedProfile?.isActive === false
                 ? profileRequest.status === "pending"
                   ? "Your store will remain active until the Super Admin approves deactivation."
@@ -619,7 +621,7 @@ export default function ShopOwnerProfilePage() {
                     "true",
                   );
                 }}
-                className="absolute right-3 top-3 text-sm text-[#64748B]"
+                className="absolute right-3 top-3 text-sm text-(--text-secondary)"
                 aria-label="Close notification"
               >
                 ✕
@@ -629,7 +631,7 @@ export default function ShopOwnerProfilePage() {
         )}
 
       {/* Main Store Profile Card */}
-      <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm">
+      <section className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
         <div className="flex items-center gap-3">
           {store.image?.path ? (
             <ImageWithFallback
@@ -638,13 +640,15 @@ export default function ShopOwnerProfilePage() {
               className="h-20 w-20 shrink-0 rounded-xl object-cover"
             />
           ) : (
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3]">
-              <StoreIcon size={30} className="text-[#164653]" />
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary)">
+              <StoreIcon size={30} className="text-(--text-primary)" />
             </div>
           )}
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-bold text-[#123D4A]">{store.name}</h2>
+            <h2 className="text-base font-bold text-(--text-primary)">
+              {store.name}
+            </h2>
             <span
               className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                 store.isActive
@@ -663,8 +667,8 @@ export default function ShopOwnerProfilePage() {
             title="Edit Store Profile"
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
               store.isActive
-                ? "bg-[#E4F7F3] text-[#008F75]"
-                : "bg-gray-100 text-gray-400"
+                ? "bg-(--surface-secondary) text-(--primary)"
+                : "bg-(--surface-secondary) text-gray-400"
             }`}
           >
             <Pencil size={18} />
@@ -718,7 +722,7 @@ export default function ShopOwnerProfilePage() {
                     setSavingProfile(false);
                   }
                 }}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-[#008F75] text-sm font-bold text-white disabled:opacity-50"
+                className="flex h-12 w-full items-center justify-center rounded-xl bg-(--primary) text-sm font-bold text-white disabled:opacity-50"
               >
                 {savingProfile ? (
                   <>
@@ -736,8 +740,8 @@ export default function ShopOwnerProfilePage() {
 
       {/* Store Deactivation Request */}
       {store.isActive && (
-        <div className="rounded-2xl border border-red-100 bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">
+        <div className="rounded-2xl border border-red-100 bg-(--surface) p-4 shadow-sm">
+          <p className="text-sm text-(--text-secondary)">
             Want to temporarily deactivate your store? Submit a request to the
             Super Admin.
           </p>
@@ -753,7 +757,7 @@ export default function ShopOwnerProfilePage() {
               type="button"
               disabled={savingProfile}
               onClick={() => setDeactivationConfirmOpen(true)}
-              className="mt-3 flex h-12 w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 text-sm font-bold text-red-600 disabled:opacity-50"
+              className="mt-3 flex h-12 w-full items-center justify-center rounded-xl border border-(--border) bg-(--surface-secondary) text-sm font-bold text-red-500 transition hover:bg-(--surface) disabled:opacity-50"
             >
               {savingProfile ? "Submitting..." : "Request Store Deactivation"}
             </button>
@@ -780,7 +784,7 @@ export default function ShopOwnerProfilePage() {
 
             <h2
               id="deactivation-modal-title"
-              className="text-xl font-bold text-[#123d4a]"
+              className="text-xl font-bold text-(--text-primary)"
             >
               Request Store Deactivation
             </h2>
@@ -858,19 +862,19 @@ export default function ShopOwnerProfilePage() {
       )}
 
       {/* Store Information */}
-      <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-lg font-bold text-[#123D4A]">
+      <section className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
+        <h2 className="mb-2 text-lg font-bold text-(--text-primary)">
           Store Information
         </h2>
 
         {/* Contact Number */}
         <div className="flex items-center gap-3 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3]">
-            <Phone size={19} className="text-[#00A985]" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary)">
+            <Phone size={19} className="text-(--primary)" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-500">Contact Number</p>
-            <p className="mt-1 font-semibold text-gray-800">
+            <p className="text-xs text-(--text-secondary)">Contact Number</p>
+            <p className="mt-1 font-semibold text-(--text-primary)">
               {store.contactNumber
                 ? `+91 | ${store.contactNumber}`
                 : "Not specified"}
@@ -878,92 +882,98 @@ export default function ShopOwnerProfilePage() {
           </div>
         </div>
 
-        <div className="h-px bg-gray-100" />
+        <div className="h-px bg-(--surface-secondary)" />
 
         {/* Store Location */}
         <div className="flex items-center gap-3 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3]">
-            <MapPin size={19} className="text-[#00A985]" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary)">
+            <MapPin size={19} className="text-(--primary)" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-500">Store Location</p>
+            <p className="text-xs text-(--text-secondary)">Store Location</p>
             {store.addressLink ? (
               <a
                 href={store.addressLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex rounded-2xl bg-[#E4F7F3] px-3 py-2 text-sm font-medium text-[#008F75]"
+                className="mt-2 inline-flex rounded-2xl bg-(--surface-secondary) px-3 py-2 text-sm font-medium text-(--primary)"
               >
                 View on Google Maps
               </a>
             ) : (
-              <p className="mt-2 text-sm text-gray-500">Not specified</p>
+              <p className="mt-2 text-sm text-(--text-secondary)">
+                Not specified
+              </p>
             )}
           </div>
         </div>
 
-        <div className="h-px bg-gray-100" />
+        <div className="h-px bg-(--surface-secondary)" />
 
         {/* Weekly Schedule */}
         <div className="flex items-center gap-3 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3]">
-            <Clock size={19} className="text-[#00A985]" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary)">
+            <Clock size={19} className="text-(--primary)" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-(--text-secondary)">
               Tap below to see Store Timings
             </p>
             <button
               type="button"
               onClick={() => setScheduleVisible(true)}
-              className="mt-2 rounded-2xl bg-[#E4F7F3] px-3 py-2 text-sm font-semibold text-[#008F75]"
+              className="mt-2 rounded-2xl bg-(--surface-secondary) px-3 py-2 text-sm font-semibold text-(--primary)"
             >
               See weekly schedule
             </button>
           </div>
         </div>
 
-        <div className="h-px bg-gray-100" />
+        <div className="h-px bg-(--surface-secondary)" />
 
         {/* Store Services */}
         <div className="flex items-start gap-3 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3]">
-            <StoreIcon size={19} className="text-[#00A985]" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary)">
+            <StoreIcon size={19} className="text-(--primary)" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-500">Store Services</p>
+            <p className="text-xs text-(--text-secondary)">Store Services</p>
 
             {store.services?.length > 0 ? (
               <div className="mt-2 flex flex-wrap gap-2">
                 {store.services.map((service) => (
                   <span
                     key={service}
-                    className="rounded-full border border-[#B9E5DF] bg-[#E4F7F3] px-3 py-2 text-xs font-semibold text-[#008F75]"
+                    className="rounded-full border border-(--border) bg-(--surface-secondary) px-3 py-2 text-xs font-semibold text-(--primary)"
                   >
                     {service}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-gray-500">No services enabled</p>
+              <p className="mt-2 text-sm text-(--text-secondary)">
+                No services enabled
+              </p>
             )}
           </div>
         </div>
       </section>
 
       {/* Store QR Code */}
-      <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm">
+      <section className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
         <div className="mb-4 flex items-center gap-2">
-          <QrCode size={21} className="text-[#00A985]" />
-          <h2 className="text-lg font-bold text-[#123D4A]">Store QR Code</h2>
+          <QrCode size={21} className="text-(--primary)" />
+          <h2 className="text-lg font-bold text-(--text-primary)">
+            Store QR Code
+          </h2>
         </div>
 
-        <p className="mb-4 text-sm text-gray-500">
+        <p className="mb-4 text-sm text-(--text-secondary)">
           Customers can scan this QR code to view your store and book services.
           Your QR code remains the same even if your store details change.
         </p>
 
-        <div className="flex flex-col items-center rounded-2xl border border-[#E7EDF1] bg-[#F8FBFC] p-5">
+        <div className="flex flex-col items-center rounded-2xl border border-(--border) bg-(--surface-secondary) p-5">
           {getQrImageUrl() ? (
             <ImageWithFallback
               src={getQrImageUrl()!}
@@ -971,16 +981,16 @@ export default function ShopOwnerProfilePage() {
               className="h-52 w-52 rounded-lg bg-white object-contain p-2"
             />
           ) : (
-            <p className="py-10 text-sm text-gray-500">
+            <p className="py-10 text-sm text-(--text-secondary)">
               QR code is not available.
             </p>
           )}
 
-          <p className="mt-3 text-xs font-medium text-gray-500">
+          <p className="mt-3 text-xs font-medium text-(--text-secondary)">
             Your permanent Store Code
           </p>
 
-          <p className="mt-1 break-all text-center text-sm font-bold tracking-wider text-[#142D46]">
+          <p className="mt-1 break-all text-center text-sm font-bold tracking-wider text-(--text-primary)">
             {store.storeCode}
           </p>
 
@@ -989,7 +999,7 @@ export default function ShopOwnerProfilePage() {
               type="button"
               onClick={handleDownloadQrPng}
               disabled={!store.qrImage}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#00A985] px-4 text-sm font-semibold text-white transition hover:bg-[#008F75] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-(--primary) px-4 text-sm font-semibold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Download size={18} />
               Download PNG
@@ -999,7 +1009,7 @@ export default function ShopOwnerProfilePage() {
               type="button"
               onClick={handleDownloadQrPdf}
               disabled={!store.qrImage}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#00A985] bg-white px-4 text-sm font-semibold text-[#008F75] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 text-sm font-semibold text-(--primary) transition hover:bg-(--surface) disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Download size={18} />
               Download PDF
@@ -1019,8 +1029,8 @@ export default function ShopOwnerProfilePage() {
 
       {/* Store Gallery */}
       {store.images?.length > 0 && (
-        <section className="rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm">
-          <h2 className="mb-4 text-lg font-bold text-[#123D4A]">
+        <section className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
+          <h2 className="mb-4 text-lg font-bold text-(--text-primary)">
             Store Gallery
           </h2>
 
@@ -1028,7 +1038,7 @@ export default function ShopOwnerProfilePage() {
             {store.images.map((image, index) => (
               <div
                 key={`${image.path}-${index}`}
-                className="h-28 w-36 flex-shrink-0 overflow-hidden rounded-xl border border-[#E7EDF1] bg-[#F5F8FA]"
+                className="h-28 w-36 flex-shrink-0 overflow-hidden rounded-xl border border-(--border) bg-(--surface-secondary)"
               >
                 <ImageWithFallback
                   src={getImageUrl(image) ?? undefined}
@@ -1048,15 +1058,15 @@ export default function ShopOwnerProfilePage() {
           onClick={() => setEditVisible(false)}
         >
           <div
-            className="w-full max-w-xl rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+            className="w-full max-w-xl rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-[#123D4A]">
+                <h2 className="text-lg font-bold text-(--text-primary)">
                   Edit Store Profile
                 </h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-(--text-secondary)">
                   Update your store information
                 </p>
               </div>
@@ -1064,7 +1074,7 @@ export default function ShopOwnerProfilePage() {
               <button
                 type="button"
                 onClick={() => setEditVisible(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-(--surface-secondary) text-(--text-secondary) hover:bg-gray-200"
               >
                 ✕
               </button>
@@ -1073,7 +1083,7 @@ export default function ShopOwnerProfilePage() {
             <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
               {/* Main Store Image */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Main Store Image
                 </label>
 
@@ -1108,7 +1118,7 @@ export default function ShopOwnerProfilePage() {
                     </button>
                   </div>
                 ) : (
-                  <label className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#00A985] bg-[#E4F7F3] text-[#008F75]">
+                  <label className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#00A985] bg-(--surface-secondary) text-(--primary)">
                     <ImageIcon size={25} />
                     <span className="mt-2 text-xs font-medium">
                       Upload Image
@@ -1127,7 +1137,7 @@ export default function ShopOwnerProfilePage() {
 
               {/* Store Gallery */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Store Gallery (Maximum 4)
                 </label>
 
@@ -1182,7 +1192,7 @@ export default function ShopOwnerProfilePage() {
 
                   {existingGalleryImages.length + selectedGalleryImages.length <
                     4 && (
-                    <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#00A985] bg-[#E4F7F3] text-[#008F75]">
+                    <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#00A985] bg-(--surface-secondary) text-(--primary)">
                       <Plus size={25} />
                       <span className="mt-1 text-xs font-medium">
                         Add Image
@@ -1212,35 +1222,35 @@ export default function ShopOwnerProfilePage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Store Name
                 </label>
                 <input
                   value={editName}
                   onChange={(event) => setEditName(event.target.value)}
                   placeholder="Enter store name"
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Physical Store Address
                 </label>
                 <input
                   value={editAddress}
                   onChange={(event) => setEditAddress(event.target.value)}
                   placeholder="Enter complete physical store address"
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Contact Number
                 </label>
-                <div className="flex overflow-hidden rounded-xl border border-gray-200 focus-within:border-[#00BFA5]">
-                  <span className="flex items-center border-r border-gray-200 bg-gray-50 px-4 text-sm text-gray-600">
+                <div className="flex overflow-hidden rounded-xl border border-(--border) bg-(--surface) focus-within:border-(--primary)">
+                  <span className="flex items-center border-r border-(--border) bg-(--surface-secondary) px-4 text-sm text-(--text-secondary)">
                     +91
                   </span>
                   <input
@@ -1252,30 +1262,30 @@ export default function ShopOwnerProfilePage() {
                     }
                     placeholder="10-digit mobile number"
                     inputMode="numeric"
-                    className="min-w-0 flex-1 px-4 py-3 text-sm text-gray-800 outline-none"
+                    className="min-w-0 flex-1 px-4 py-3 text-sm text-(--text-primary) outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                   Google Maps Link
                 </label>
                 <input
                   value={editAddressLink}
                   onChange={(event) => setEditAddressLink(event.target.value)}
                   placeholder="Paste your Google Maps link"
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/10"
                 />
               </div>
 
               {/* Store Services */}
               <div>
-                <h3 className="mb-2 mt-2 text-base font-bold text-[#123D4A]">
+                <h3 className="mb-2 mt-2 text-base font-bold text-(--text-primary)">
                   Store Services
                 </h3>
 
-                <p className="mb-3 text-xs text-gray-500">
+                <p className="mb-3 text-xs text-(--text-secondary)">
                   At least one service must remain enabled.
                 </p>
 
@@ -1304,15 +1314,15 @@ export default function ShopOwnerProfilePage() {
                         }}
                         className={`mb-3 flex w-full items-center justify-between rounded-xl border p-4 text-left ${
                           enabled
-                            ? "border-[#00A985] bg-[#E4F7F3]"
-                            : "border-gray-200 bg-white"
+                            ? "border-(--primary) bg-(--surface-secondary)"
+                            : "border-(--border) bg-(--surface)"
                         }`}
                       >
                         <span>
-                          <span className="block font-semibold text-[#123D4A]">
+                          <span className="block font-semibold text-(--text-primary)">
                             {service}
                           </span>
-                          <span className="mt-1 block text-xs text-gray-500">
+                          <span className="mt-1 block text-xs text-(--text-secondary)">
                             {enabled ? "Enabled" : "Disabled"}
                           </span>
                         </span>
@@ -1334,11 +1344,11 @@ export default function ShopOwnerProfilePage() {
 
               {/* Weekly Schedule */}
               <div>
-                <h3 className="mb-2 mt-4 text-base font-bold text-[#123D4A]">
+                <h3 className="mb-2 mt-4 text-base font-bold text-(--text-primary)">
                   Weekly Schedule
                 </h3>
 
-                <p className="mb-3 text-xs text-gray-500">
+                <p className="mb-3 text-xs text-(--text-secondary)">
                   Set your store opening hours for each day.
                 </p>
 
@@ -1351,10 +1361,10 @@ export default function ShopOwnerProfilePage() {
                   return (
                     <div
                       key={day}
-                      className="mb-3 rounded-xl border border-gray-200 p-4"
+                      className="mb-3 rounded-xl border border-(--border) bg-(--surface) p-4"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#123D4A]">
+                        <span className="font-semibold text-(--text-primary)">
                           {day}
                         </span>
 
@@ -1371,8 +1381,8 @@ export default function ShopOwnerProfilePage() {
                           }
                           className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
                             timing.isClosed
-                              ? "bg-gray-100 text-gray-600"
-                              : "bg-[#E4F7F3] text-[#008F78]"
+                              ? "bg-(--surface-secondary) text-gray-600"
+                              : "bg-(--surface-secondary) text-[#008F78]"
                           }`}
                         >
                           {timing.isClosed ? "Closed" : "Open"}
@@ -1382,7 +1392,7 @@ export default function ShopOwnerProfilePage() {
                       {!timing.isClosed && (
                         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div>
-                            <label className="mb-1 block text-xs text-gray-500">
+                            <label className="mb-1 block text-xs text-(--text-secondary)">
                               Opening Time
                             </label>
                             <div className="flex gap-1.5">
@@ -1403,7 +1413,7 @@ export default function ShopOwnerProfilePage() {
                                     },
                                   }))
                                 }
-                                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-2 text-sm"
+                                className="min-w-0 flex-1 rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-sm text-(--text-primary)"
                               >
                                 {Array.from(
                                   { length: 12 },
@@ -1429,7 +1439,7 @@ export default function ShopOwnerProfilePage() {
                                     },
                                   }))
                                 }
-                                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-2 text-sm"
+                                className="min-w-0 flex-1 rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-sm text-(--text-primary)"
                               >
                                 {Array.from({ length: 60 }, (_, i) =>
                                   String(i).padStart(2, "0"),
@@ -1455,7 +1465,7 @@ export default function ShopOwnerProfilePage() {
                                     },
                                   }))
                                 }
-                                className="rounded-lg border border-gray-200 px-2 py-2 text-sm"
+                                className="rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-sm text-(--text-primary)"
                               >
                                 <option value="AM">AM</option>
                                 <option value="PM">PM</option>
@@ -1464,7 +1474,7 @@ export default function ShopOwnerProfilePage() {
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-xs text-gray-500">
+                            <label className="mb-1 block text-xs text-(--text-secondary)">
                               Closing Time
                             </label>
                             <div className="flex gap-1.5">
@@ -1485,7 +1495,7 @@ export default function ShopOwnerProfilePage() {
                                     },
                                   }))
                                 }
-                                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-2 text-sm"
+                                className="min-w-0 flex-1 rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-sm text-(--text-primary)"
                               >
                                 {Array.from(
                                   { length: 12 },
@@ -1511,7 +1521,7 @@ export default function ShopOwnerProfilePage() {
                                     },
                                   }))
                                 }
-                                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-2 text-sm"
+                                className="min-w-0 flex-1 rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-sm text-(--text-primary)"
                               >
                                 {Array.from({ length: 60 }, (_, i) =>
                                   String(i).padStart(2, "0"),
@@ -1537,7 +1547,7 @@ export default function ShopOwnerProfilePage() {
                                     },
                                   }))
                                 }
-                                className="rounded-lg border border-gray-200 px-2 py-2 text-sm"
+                                className="rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-sm text-(--text-primary)"
                               >
                                 <option value="AM">AM</option>
                                 <option value="PM">PM</option>
@@ -1552,7 +1562,7 @@ export default function ShopOwnerProfilePage() {
               </div>
 
               {/* Modal Actions */}
-              <div className="mt-5 flex gap-3 border-t border-gray-100 pt-4">
+              <div className="mt-5 flex gap-3 border-t border-(--border) pt-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -1560,7 +1570,7 @@ export default function ShopOwnerProfilePage() {
                     setError("");
                   }}
                   disabled={savingProfile}
-                  className="flex-1 rounded-xl border border-gray-200 py-3 font-semibold text-gray-600 disabled:opacity-50"
+                  className="flex-1 rounded-xl border border-(--border) bg-(--surface) py-3 font-semibold text-(--text-secondary) disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1569,7 +1579,7 @@ export default function ShopOwnerProfilePage() {
                   type="button"
                   onClick={handleSaveProfile}
                   disabled={savingProfile}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#008F75] py-3 font-semibold text-white disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-(--primary) py-3 font-semibold text-white disabled:opacity-50"
                 >
                   {savingProfile ? (
                     <>

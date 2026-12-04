@@ -32,20 +32,20 @@
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --background: #101718;
-    --foreground: #e8f4f2;
+    --background: #090909;
+    --foreground: #F5F5F5;
 
-    --surface: #192324;
-    --surface-secondary: #203131;
+    --surface: #171717;
+    --surface-secondary: #222222;
 
-    --primary: #12b8ae;
-    --primary-hover: #0fa49c;
+    --primary: #19B8A9;
+    --primary-hover: #159E92;
 
-    --text-primary: #e8f4f2;
-    --text-secondary: #a0b6b4;
+    --text-primary: #F5F5F5;
+    --text-secondary: #A3A3A3;
 
-    --border: #304342;
-    --navbar: rgba(25, 35, 36, 0.95);
+    --border: #333333;
+    --navbar: rgba(18, 18, 18, 0.96);
 }
 
 /* ==============================

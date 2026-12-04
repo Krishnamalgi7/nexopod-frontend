@@ -84,15 +84,15 @@ function CustomTimePicker({ label, value, onChange }: TimePickerProps) {
   };
 
   const selectClass =
-    "h-10 rounded-xl border border-[#DCEFEA] bg-[#E4F7F3] px-3 text-lg font-bold text-[#00A98F] outline-none focus:border-[#00BFA5]";
+    "h-10 rounded-xl border border-(--border) bg-(--surface-secondary) px-3 text-lg font-bold text-(--primary) outline-none focus:border-(--primary)";
 
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-[#142D46]">
+      <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
         {label}
       </label>
 
-      <div className="flex min-h-[62px] items-center justify-center gap-2 rounded-xl border border-[#E7EDF1] bg-white px-3 py-2 transition focus-within:border-[#00BFA5] sm:gap-3">
+      <div className="flex min-h-[62px] items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2 transition focus-within:border-(--primary) sm:gap-3">
         <select
           value={hour12}
           onChange={(e) =>
@@ -108,7 +108,7 @@ function CustomTimePicker({ label, value, onChange }: TimePickerProps) {
           ))}
         </select>
 
-        <span className="text-xl font-bold text-[#142D46]">:</span>
+        <span className="text-xl font-bold text-(--text-primary)">:</span>
 
         <select
           value={minuteValue}
@@ -131,8 +131,8 @@ function CustomTimePicker({ label, value, onChange }: TimePickerProps) {
               onClick={() => updateTime(hour12, minuteValue, item)}
               className={`h-10 rounded-xl border px-3 text-sm font-semibold transition ${
                 period === item
-                  ? "border-[#00BFA5] bg-[#00BFA5] text-white"
-                  : "border-[#E7EDF1] bg-white text-[#64748B] hover:border-[#00BFA5]"
+                  ? "border-(--primary) bg-(--primary) text-white"
+                  : "border-(--border) bg-(--surface) text-(--text-secondary) hover:bg-(--surface-secondary)"
               }`}
             >
               {item}
@@ -533,7 +533,7 @@ function CreateBookingContent() {
 
   if (loading) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-[#F5F8FA]">
+      <main className="flex min-h-[60vh] items-center justify-center bg-(--background)">
         <LoadingState size={120} />
       </main>
     );
@@ -541,12 +541,12 @@ function CreateBookingContent() {
 
   if (error && !store) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center bg-[#F5F8FA] px-4">
+      <main className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center bg-(--background) px-4">
         <div className="text-center">
-          <p className="font-semibold text-[#142D46]">{error}</p>
+          <p className="font-semibold text-(--text-primary)">{error}</p>
           <button
             onClick={() => router.back()}
-            className="mt-4 text-sm font-semibold text-[#00A98F]"
+            className="mt-4 text-sm font-semibold text-(--primary)"
           >
             Go Back
           </button>
@@ -557,14 +557,14 @@ function CreateBookingContent() {
 
   if (!store || !service || !store.services?.includes(service)) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center bg-[#F5F8FA]">
+      <main className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center bg-(--background)">
         <div className="text-center">
-          <p className="font-semibold text-[#142D46]">
+          <p className="font-semibold text-(--text-primary)">
             Booking details unavailable
           </p>
           <button
             onClick={() => router.back()}
-            className="mt-4 text-sm font-semibold text-[#00A98F]"
+            className="mt-4 text-sm font-semibold text-(--primary)"
           >
             Go Back
           </button>
@@ -574,40 +574,40 @@ function CreateBookingContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F8FA] px-4 pb-28 pt-5 text-[#142D46] sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-(--background) px-4 pb-28 pt-5 text-(--text-primary) sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl">
-        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-[#E7EDF1] bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:gap-5">
+        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm lg:flex-row lg:items-center lg:gap-5">
           {/* Store details */}
           <div className="flex shrink-0 items-center gap-3">
             <button
               onClick={() => router.back()}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F8FA] text-[#142D46] transition hover:bg-[#E4F7F3]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--background) text-(--text-primary) transition hover:bg-(--surface-secondary)"
               aria-label="Go back"
             >
               <ArrowLeft size={21} />
             </button>
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3] text-[#00BFA5]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
               <Store size={25} />
             </div>
 
             <div className="min-w-0">
-              <h1 className="truncate text-base font-bold text-[#142D46] sm:text-lg">
+              <h1 className="truncate text-base font-bold text-(--text-primary) sm:text-lg">
                 {store.name}
               </h1>
-              <p className="text-xs text-[#7B8798]">{service}</p>
+              <p className="text-xs text-(--text-secondary)">{service}</p>
             </div>
           </div>
 
-          <div className="hidden h-10 w-px shrink-0 bg-[#E7EDF1] lg:block" />
+          <div className="hidden h-10 w-px shrink-0 bg-(--border) lg:block" />
 
           {/* Contact number and store timings */}
           <div className="flex shrink-0 flex-wrap items-center gap-3 sm:gap-5">
             <div className="flex items-center gap-2">
-              <Phone size={16} className="shrink-0 text-[#00A98F]" />
+              <Phone size={16} className="shrink-0 text-(--primary)" />
               <a
                 href={`tel:+91${store.contactNumber || ""}`}
-                className="whitespace-nowrap text-xs font-semibold text-[#142D46] hover:text-[#00A98F]"
+                className="whitespace-nowrap text-xs font-semibold text-(--text-primary) hover:text-(--primary)"
               >
                 {store.contactNumber
                   ? `+91 ${store.contactNumber}`
@@ -618,7 +618,7 @@ function CreateBookingContent() {
             <button
               type="button"
               onClick={() => setScheduleVisible(true)}
-              className="inline-flex shrink-0 items-center gap-2 rounded-3xl px-3 py-2 text-sm font-semibold text-[#008F79] transition hover:underline cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-3xl px-3 py-2 text-sm font-semibold text-(--primary) transition hover:underline cursor-pointer"
             >
               <Clock3 size={16} />
               Store Timings
@@ -626,9 +626,9 @@ function CreateBookingContent() {
           </div>
 
           {/* Address gets the remaining width */}
-          <div className="flex min-w-0 flex-1 items-start gap-2 border-t border-[#E7EDF1] pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-            <MapPin size={17} className="mt-0.5 shrink-0 text-[#00A98F]" />
-            <p className="text-xs leading-relaxed text-[#64748B]">
+          <div className="flex min-w-0 flex-1 items-start gap-2 border-t border-(--border) pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+            <MapPin size={17} className="mt-0.5 shrink-0 text-(--primary)" />
+            <p className="text-xs leading-relaxed text-(--text-secondary)">
               {store.address || "Address unavailable"}
             </p>
           </div>
@@ -637,28 +637,30 @@ function CreateBookingContent() {
         {/* Phone charging and pick me later booking content */}
         <div className="mx-auto w-full max-w-6xl space-y-5">
           {isStoreClosedToday ? (
-            <section className="flex min-h-[55vh] flex-col items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white px-6 py-12 text-center shadow-sm">
+            <section className="flex min-h-[55vh] flex-col items-center justify-center rounded-2xl border border-(--border) bg-(--surface) px-6 py-12 text-center shadow-sm">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF4E5] text-[#C58A36]">
                 <Store size={30} />
               </div>
 
-              <h2 className="mt-5 text-lg font-bold text-[#142D46]">
+              <h2 className="mt-5 text-lg font-bold text-(--text-primary)">
                 {service} is unavailable today.
               </h2>
 
-              <p className="mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">
+              <p className="mt-2 max-w-sm text-sm leading-6 text-(--text-secondary)">
                 This store is closed today. Please visit when the store is open.
               </p>
             </section>
           ) : null}
 
           {/* Pick Me Later booking section */}
-          <section className="flex flex-col gap-5 rounded-2xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
+          <section className="flex flex-col gap-5 rounded-2xl border border-(--border) bg-(--surface) p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <CalendarClock className="text-[#00BFA5]" size={25} />
+              <CalendarClock className="text-(--primary)" size={25} />
               <div>
-                <h2 className="font-bold text-[#142D46]">Pick Me Later</h2>
-                <p className="text-xs text-[#7B8798]">
+                <h2 className="font-bold text-(--text-primary)">
+                  Pick Me Later
+                </h2>
+                <p className="text-xs text-(--text-secondary)">
                   Store your item and collect it later.
                 </p>
               </div>
@@ -681,16 +683,16 @@ function CreateBookingContent() {
               className="min-w-0 space-y-5 disabled:cursor-not-allowed"
             >
               <div className="order-1 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-5">
-                <div className="order-1 rounded-xl border border-[#E7EDF1] bg-white p-4 lg:col-start-1 lg:row-start-1">
-                  <label className="mb-2 block text-sm font-semibold text-[#142D46]">
+                <div className="order-1 rounded-xl border border-(--border) bg-(--surface) p-4 lg:col-start-1 lg:row-start-1">
+                  <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                     Storage time
                   </label>
-                  <div className="flex min-h-[62px] items-center gap-3 rounded-xl border border-[#DCEFEA] bg-[#E4F7F3] px-4">
-                    <Clock3 size={20} className="text-[#00A98F]" />
-                    <span className="text-lg font-bold text-[#00A98F]">
+                  <div className="flex min-h-[62px] items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) px-4">
+                    <Clock3 size={20} className="text-(--primary)" />
+                    <span className="text-lg font-bold text-(--primary)">
                       {currentStorageTime}
                     </span>
-                    <span className="ml-auto text-xs text-[#7B8798]">
+                    <span className="ml-auto text-xs text-(--text-secondary)">
                       Current time
                     </span>
                   </div>
@@ -704,22 +706,22 @@ function CreateBookingContent() {
                   </div>
                 </div>
 
-                <div className="order-2 min-w-0 rounded-xl border border-[#E7EDF1] bg-white p-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-                  <label className="mb-2 block text-sm font-semibold text-[#142D46]">
+                <div className="order-2 min-w-0 rounded-xl border border-(--border) bg-(--surface) p-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+                  <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                     Collection date
                   </label>
 
-                  <div className="rounded-xl border border-[#E7EDF1] bg-white p-3 shadow-sm">
+                  <div className="rounded-xl border border-(--border) bg-(--surface) p-3 shadow-sm">
                     {/* Calendar header */}
                     <div className="mb-2 flex items-center justify-between">
                       <div>
-                        <p className="text-base font-bold text-[#142D46]">
+                        <p className="text-base font-bold text-(--text-primary)">
                           {calendarMonth.toLocaleDateString("en-IN", {
                             month: "long",
                             year: "numeric",
                           })}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#7B8798]">
+                        <p className="mt-0.5 text-xs text-(--text-secondary)">
                           Select your collection date
                         </p>
                       </div>
@@ -742,7 +744,7 @@ function CreateBookingContent() {
                               ),
                             )
                           }
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EDF1] text-[#142D46] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-(--border) text-(--text-primary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-30"
                           aria-label="Previous month"
                         >
                           <ChevronLeft size={18} />
@@ -759,7 +761,7 @@ function CreateBookingContent() {
                               ),
                             )
                           }
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EDF1] text-[#142D46] transition hover:bg-[#E4F7F3]"
+                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-(--border) text-(--text-primary) transition hover:bg-(--surface-secondary)"
                           aria-label="Next month"
                         >
                           <ChevronRight size={18} />
@@ -773,7 +775,7 @@ function CreateBookingContent() {
                         (day) => (
                           <div
                             key={day}
-                            className="py-1 text-center text-xs font-semibold text-[#7B8798]"
+                            className="py-1 text-center text-xs font-semibold text-(--text-secondary)"
                           >
                             {day}
                           </div>
@@ -801,10 +803,10 @@ function CreateBookingContent() {
                             className={`relative mx-auto flex h-7 w-7 items-center justify-center rounded-lg text-sm font-semibold transition
               ${
                 isSelected
-                  ? "bg-[#00BFA5] text-white shadow-md shadow-[#00BFA5]/25"
+                  ? "bg-(--primary) text-white shadow-md shadow-[#00BFA5]/25"
                   : isDisabled
-                    ? "cursor-not-allowed text-[#C5CDD4]"
-                    : "text-[#142D46] hover:bg-[#E4F7F3]"
+                    ? "cursor-not-allowed text-(--text-secondary)"
+                    : "text-(--text-primary) hover:bg-(--surface-secondary)"
               }`}
                             title={
                               date.isClosed
@@ -817,7 +819,7 @@ function CreateBookingContent() {
                             {date.day}
 
                             {isToday && !isSelected && (
-                              <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#00BFA5]" />
+                              <span className="absolute bottom-1 h-1 w-1 rounded-full bg-(--primary)" />
                             )}
 
                             {date.isClosed && !date.isPast && (
@@ -831,33 +833,33 @@ function CreateBookingContent() {
                     {/* Legend */}
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#00BFA5]" />
-                        <span className="text-[11px] text-[#7B8798]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-(--primary)" />
+                        <span className="text-[11px] text-(--text-secondary)">
                           Selected
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="h-2.5 w-2.5 rounded-full bg-[#E58A72]" />
-                        <span className="text-[11px] text-[#7B8798]">
+                        <span className="text-[11px] text-(--text-secondary)">
                           Store closed
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#C5CDD4]" />
-                        <span className="text-[11px] text-[#7B8798]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-(--border)" />
+                        <span className="text-[11px] text-(--text-secondary)">
                           Unavailable
                         </span>
                       </div>
                     </div>
 
                     {/* Selected date and store timings */}
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#E4F7F3] px-3 py-2.5">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-(--surface-secondary) px-3 py-2.5">
                       <div className="flex items-center gap-2">
                         <CalendarDays
                           size={17}
-                          className="shrink-0 text-[#00A98F]"
+                          className="shrink-0 text-(--primary)"
                         />
-                        <span className="text-sm font-semibold text-[#164653]">
+                        <span className="text-sm font-semibold text-(--text-primary)">
                           {new Date(
                             `${collectionDate}T12:00:00`,
                           ).toLocaleDateString("en-IN", {
@@ -870,17 +872,19 @@ function CreateBookingContent() {
                       </div>
 
                       <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-                        <span className="text-[#7B8798]">Store hours:</span>
+                        <span className="text-(--text-secondary)">
+                          Store hours:
+                        </span>
                         {selectedCollectionTiming &&
                         !selectedCollectionTiming.isClosed &&
                         selectedCollectionTiming.openTime &&
                         selectedCollectionTiming.closeTime ? (
-                          <span className="font-semibold text-[#087F70]">
+                          <span className="font-semibold text-(--primary)">
                             {selectedCollectionTiming.openTime} –{" "}
                             {selectedCollectionTiming.closeTime}
                           </span>
                         ) : (
-                          <span className="font-medium text-[#7B8798]">
+                          <span className="font-medium text-(--text-secondary)">
                             Store is closed today
                           </span>
                         )}
@@ -888,7 +892,7 @@ function CreateBookingContent() {
                     </div>
                   </div>
 
-                  <p className="mt-2 text-xs text-[#7B8798]">
+                  <p className="mt-2 text-xs text-(--text-secondary)">
                     Check the store timings before selecting a collection date.
                     Collection is only possible on days when the store is open.
                   </p>
@@ -896,23 +900,23 @@ function CreateBookingContent() {
               </div>
 
               {/* Customer details pickme */}
-              <div className="order-2 rounded-xl border border-[#E7EDF1] bg-white p-4">
+              <div className="order-2 rounded-xl border border-(--border) bg-(--surface) p-4">
                 <div className="mb-4 flex items-center gap-3">
-                  <UserRound size={22} className="text-[#00A98F]" />
-                  <h3 className="text-base font-bold text-[#142D46]">
+                  <UserRound size={22} className="text-(--primary)" />
+                  <h3 className="text-base font-bold text-(--text-primary)">
                     Your Details
                   </h3>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                    <label className="mb-2 block text-sm font-medium text-(--text-primary)">
                       Customer Name <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <UserRound
                         size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8]"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                       />
                       <input
                         value={customerName}
@@ -921,23 +925,23 @@ function CreateBookingContent() {
                         }
                         placeholder="Your full name"
                         maxLength={100}
-                        className="w-full rounded-xl border border-[#E7EDF1] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#00BFA5]"
+                        className="w-full rounded-xl border border-(--border) py-3 pl-11 pr-4 text-sm outline-none transition focus:border-(--primary)"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-[#142D46]">
+                    <label className="mb-2 block text-sm font-medium text-(--text-primary)">
                       Phone Number <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex w-full items-center overflow-hidden rounded-xl border border-[#E7EDF1] bg-white transition focus-within:border-[#00BFA5]">
+                    <div className="flex w-full items-center overflow-hidden rounded-xl border border-(--border) bg-(--surface) transition focus-within:border-(--primary)">
                       <Phone
                         size={17}
-                        className="ml-4 shrink-0 text-[#94A3B8]"
+                        className="ml-4 shrink-0 text-(--text-secondary)"
                       />
 
-                      <span className="ml-3 border-r border-[#E7EDF1] py-3 pr-3 text-sm font-semibold text-[#142D46]">
+                      <span className="ml-3 border-r border-(--border) py-3 pr-3 text-sm font-semibold text-(--text-primary)">
                         +91
                       </span>
 
@@ -960,16 +964,17 @@ function CreateBookingContent() {
 
               {/* Item details and photos */}
               <div className="order-3 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1.2fr_1fr]">
-                <div className="rounded-xl border border-[#E7EDF1] bg-white p-4">
+                <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Package size={22} className="text-[#00A98F]" />
-                      <h3 className="text-base font-bold text-[#142D46]">
-  Item Details <span className="text-red-500">*</span>
-</h3>
+                      <Package size={22} className="text-(--primary)" />
+                      <h3 className="text-base font-bold text-(--text-primary)">
+                        Item Details <span className="text-red-500">*</span>
+                      </h3>
                     </div>
-                    <span className="text-xs text-[#7B8798]">
-                      {items.filter((item) => item.name.trim() !== "").length}/20 items
+                    <span className="text-xs text-(--text-secondary)">
+                      {items.filter((item) => item.name.trim() !== "").length}
+                      /20 items
                     </span>
                   </div>
 
@@ -979,7 +984,7 @@ function CreateBookingContent() {
                         key={index}
                         className="grid grid-cols-[36px_minmax(0,1fr)_auto_auto] items-center gap-2"
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E4F7F3] text-sm font-semibold text-[#008F79]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-(--surface-secondary) text-sm font-semibold text-(--primary)">
                           {index + 1}
                         </span>
                         <input
@@ -995,10 +1000,10 @@ function CreateBookingContent() {
                           }
                           placeholder="Item name"
                           maxLength={100}
-                          className="min-w-0 rounded-xl border border-[#E7EDF1] px-3 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                          className="min-w-0 rounded-xl border border-(--border) px-3 py-3 text-sm outline-none focus:border-(--primary)"
                         />
 
-                        <div className="flex h-[38px] items-center overflow-hidden rounded-xl border border-[#E7EDF1]">
+                        <div className="flex h-[38px] items-center overflow-hidden rounded-xl border border-(--border)">
                           <button
                             type="button"
                             onClick={() =>
@@ -1018,13 +1023,13 @@ function CreateBookingContent() {
                                 ),
                               )
                             }
-                            className="flex h-full w-9 items-center justify-center text-[#008F79] transition hover:bg-[#E4F7F3]"
+                            className="flex h-full w-9 items-center justify-center text-(--primary) transition hover:bg-(--surface-secondary)"
                             aria-label="Decrease quantity"
                           >
                             <Minus size={16} />
                           </button>
 
-                          <span className="flex h-full min-w-9 items-center justify-center border-x border-[#E7EDF1] px-2 text-sm font-semibold text-[#142D46]">
+                          <span className="flex h-full min-w-9 items-center justify-center border-x border-(--border) px-2 text-sm font-semibold text-(--text-primary)">
                             {item.quantity}
                           </span>
 
@@ -1047,7 +1052,7 @@ function CreateBookingContent() {
                                 ),
                               )
                             }
-                            className="flex h-full w-9 items-center justify-center text-[#008F79] transition hover:bg-[#E4F7F3]"
+                            className="flex h-full w-9 items-center justify-center text-(--primary) transition hover:bg-(--surface-secondary)"
                             aria-label="Increase quantity"
                           >
                             <Plus size={16} />
@@ -1083,23 +1088,23 @@ function CreateBookingContent() {
                         { name: "", quantity: "1" },
                       ])
                     }
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#00BFA5] bg-[#F5FBF9] px-4 py-3 text-sm font-semibold text-[#008F79] transition hover:bg-[#E4F7F3] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-(--primary) bg-(--surface-secondary) px-4 py-3 text-sm font-semibold text-(--primary) transition hover:bg-(--background) disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="text-lg leading-none">+</span>
                     Add another item
                   </button>
                 </div>
 
-                <div className="rounded-xl border border-[#E7EDF1] bg-white p-4">
+                <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
                   {/* Item photos */}
                   <div>
                     <div className="flex items-center gap-2">
-                      <ImagePlus size={22} className="text-[#00A98F]" />
-                      <h3 className="text-base font-bold text-[#142D46]">
+                      <ImagePlus size={22} className="text-(--primary)" />
+                      <h3 className="text-base font-bold text-(--text-primary)">
                         Item Photos <span className="text-red-500">*</span>
                       </h3>
                     </div>
-                    <p className="mt-1 mb-3 text-xs text-[#7B8798]">
+                    <p className="mt-1 mb-3 text-xs text-(--text-secondary)">
                       Upload 1 to 3 photos of all your items. Maximum 5MB each.
                     </p>
 
@@ -1107,7 +1112,7 @@ function CreateBookingContent() {
                       {itemPhotoPreviews.map((preview, index) => (
                         <div
                           key={preview}
-                          className="relative aspect-square overflow-hidden rounded-xl border border-[#E7EDF1]"
+                          className="relative aspect-square overflow-hidden rounded-xl border border-(--border)"
                         >
                           <ImageWithFallback
                             src={preview}
@@ -1129,12 +1134,12 @@ function CreateBookingContent() {
                       ))}
 
                       {itemPhotos.length < 3 && (
-                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#BCEDE2] bg-[#F5FBF9] p-3 transition hover:bg-[#E4F7F3]">
-                          <ImagePlus size={25} className="text-[#00A98F]" />
-                          <span className="text-sm font-semibold text-[#008F79]">
+                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-(--border) bg-(--surface-secondary) p-3 transition hover:bg-(--surface-secondary)">
+                          <ImagePlus size={25} className="text-(--primary)" />
+                          <span className="text-sm font-semibold text-(--primary)">
                             Add Photo
                           </span>
-                          <span className="text-center text-[10px] text-[#7B8798]">
+                          <span className="text-center text-[10px] text-(--text-secondary)">
                             Camera or gallery
                           </span>
                           <input
@@ -1148,7 +1153,7 @@ function CreateBookingContent() {
                       )}
                     </div>
 
-                    <p className="mt-2 text-xs text-[#7B8798]">
+                    <p className="mt-2 text-xs text-(--text-secondary)">
                       {itemPhotos.length}/3 photos selected
                       {itemPhotos.length === 0 &&
                         " · At least one photo is required"}
@@ -1157,8 +1162,8 @@ function CreateBookingContent() {
                 </div>
 
                 {/* Picker assignment */}
-                <div className="rounded-xl border border-[#E7EDF1] bg-white p-4">
-                  <h3 className="mb-4 text-sm font-bold text-[#142D46]">
+                <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
+                  <h3 className="mb-4 text-sm font-bold text-(--text-primary)">
                     Picker Assignment
                   </h3>
 
@@ -1173,9 +1178,9 @@ function CreateBookingContent() {
                           setPickerPhone("");
                         }
                       }}
-                      className="mt-0.5 h-4 w-4 accent-[#00BFA5]"
+                      className="mt-0.5 h-4 w-4 border-(--primary)"
                     />
-                    <span className="text-sm font-semibold text-[#142D46]">
+                    <span className="text-sm font-semibold text-(--text-primary)">
                       Assign someone else to collect this item
                     </span>
                   </label>
@@ -1187,11 +1192,11 @@ function CreateBookingContent() {
                         onChange={(event) => setPickerName(event.target.value)}
                         placeholder="Picker's full name"
                         maxLength={100}
-                        className="w-full rounded-xl border border-[#E7EDF1] px-4 py-3 text-sm outline-none focus:border-[#00BFA5]"
+                        className="w-full rounded-xl border border-(--border) px-4 py-3 text-sm outline-none focus:border-(--primary)"
                       />
 
-                      <div className="flex w-full overflow-hidden rounded-xl border border-[#E7EDF1] bg-white focus-within:border-[#00BFA5]">
-                        <span className="flex items-center border-r border-[#E7EDF1] bg-[#F5F8FA] px-4 text-sm font-semibold text-[#142D46]">
+                      <div className="flex w-full overflow-hidden rounded-xl border border-(--border) bg-(--surface) focus-within:border-(--primary)">
+                        <span className="flex items-center border-r border-(--border) bg-(--background) px-4 text-sm font-semibold text-(--text-primary)">
                           +91
                         </span>
                         <input
@@ -1214,30 +1219,34 @@ function CreateBookingContent() {
                 </div>
               </div>
 
-              <div className="order-6 rounded-xl border border-[#E7EDF1] bg-white p-4 sm:p-5">
-                <h3 className="mb-4 text-base font-bold text-[#142D46]">
+              <div className="order-6 rounded-xl border border-(--border) bg-(--surface) p-4 sm:p-5">
+                <h3 className="mb-4 text-base font-bold text-(--text-primary)">
                   Booking Summary
                 </h3>
 
-                <div className="grid grid-cols-2 gap-4 rounded-xl bg-[#E4F7F3] p-4 lg:grid-cols-5 lg:gap-0">
-                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3 lg:first:pl-0">
-                    <Clock3 size={22} className="shrink-0 text-[#008F79]" />
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-(--surface-secondary) p-4 lg:grid-cols-5 lg:gap-0">
+                  <div className="flex items-center gap-3 lg:border-r lg:border-(--border) lg:px-3 lg:first:pl-0">
+                    <Clock3 size={22} className="shrink-0 text-(--primary)" />
                     <div>
-                      <p className="text-xs text-[#526579]">Storage Started</p>
-                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                      <p className="text-xs text-(--text-secondary)">
+                        Storage Started
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-(--text-primary)">
                         {currentStorageTime}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3">
+                  <div className="flex items-center gap-3 lg:border-r lg:border-(--border) lg:px-3">
                     <CalendarDays
                       size={22}
-                      className="shrink-0 text-[#008F79]"
+                      className="shrink-0 text-(--primary)"
                     />
                     <div>
-                      <p className="text-xs text-[#526579]">Collection Date</p>
-                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                      <p className="text-xs text-(--text-secondary)">
+                        Collection Date
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-(--text-primary)">
                         {collectionDate
                           ? new Date(
                               `${collectionDate}T12:00:00`,
@@ -1252,11 +1261,13 @@ function CreateBookingContent() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3">
-                    <Clock3 size={22} className="shrink-0 text-[#008F79]" />
+                  <div className="flex items-center gap-3 lg:border-r lg:border-(--border) lg:px-3">
+                    <Clock3 size={22} className="shrink-0 text-(--primary)" />
                     <div>
-                      <p className="text-xs text-[#526579]">Collection Time</p>
-                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                      <p className="text-xs text-(--text-secondary)">
+                        Collection Time
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-(--text-primary)">
                         {collectionTime
                           ? (() => {
                               const [hour, minute] = collectionTime
@@ -1269,27 +1280,34 @@ function CreateBookingContent() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 lg:border-r lg:border-[#BCEDE2] lg:px-3">
-                    <Package size={22} className="shrink-0 text-[#008F79]" />
+                  <div className="flex items-center gap-3 lg:border-r lg:border-(--border) lg:px-3">
+                    <Package size={22} className="shrink-0 text-(--primary)" />
                     <div>
-                      <p className="text-xs text-[#526579]">Total Items</p>
-                      <p className="mt-1 text-sm font-bold text-[#142D46]">
+                      <p className="text-xs text-(--text-secondary)">
+                        Total Items
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-(--text-primary)">
                         {items.filter((item) => item.name.trim() !== "").length}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 lg:px-3 lg:last:pr-0">
-                    <UserRound size={22} className="shrink-0 text-[#008F79]" />
+                    <UserRound
+                      size={22}
+                      className="shrink-0 text-(--primary)"
+                    />
                     <div className="min-w-0">
-                      <p className="text-xs text-[#526579]">Assigned Picker</p>
-                      <p className="mt-1 break-words text-sm font-bold text-[#142D46]">
+                      <p className="text-xs text-(--text-secondary)">
+                        Assigned Picker
+                      </p>
+                      <p className="mt-1 break-words text-sm font-bold text-(--text-primary)">
                         {assignPicker
                           ? pickerName || "Name pending"
                           : "Self Collection"}
                       </p>
                       {assignPicker && pickerPhone && (
-                        <p className="text-xs text-[#526579]">
+                        <p className="text-xs text-(--text-secondary)">
                           +91 {pickerPhone}
                         </p>
                       )}
@@ -1326,7 +1344,7 @@ function CreateBookingContent() {
                     (pickerName.trim().length < 2 ||
                       !/^\d{10}$/.test(pickerPhone)))
                 }
-                className="order-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00BFA5] px-6 py-3.5 font-semibold text-white transition hover:bg-[#00A890] disabled:cursor-not-allowed disabled:opacity-60"
+                className="order-6 flex w-full items-center justify-center gap-2 rounded-xl bg-(--primary) px-6 py-3.5 font-semibold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -1341,8 +1359,8 @@ function CreateBookingContent() {
           </section>
 
           {confirmedBooking && (
-            <section className="mt-5 rounded-2xl border border-[#BCEDE2] bg-[#E4F7F3] p-5">
-              <h2 className="font-bold text-[#087F6B]">Booking Confirmed</h2>
+            <section className="mt-5 rounded-2xl border border-(--border) bg-(--surface-secondary) p-5">
+              <h2 className="font-bold text-(--primary)">Booking Confirmed</h2>
               <p>
                 Please keep this booking reference safe. You will need it to
                 collect your item.
@@ -1354,16 +1372,16 @@ function CreateBookingContent() {
                 </span>
               </p>
 
-              <p className="mt-2 text-sm text-[#142D46]">
+              <p className="mt-2 text-sm text-(--text-primary)">
                 Customer: {confirmedBooking.customerName || customerName}
               </p>
 
-              <p className="mt-1 text-sm text-[#142D46]">
+              <p className="mt-1 text-sm text-(--text-primary)">
                 Phone: {confirmedBooking.customerPhone || customerPhone}
               </p>
 
               {service === "Pick Me Later" && (
-                <div className="mt-3 space-y-2 border-t border-[#BCEDE2] pt-3 text-sm text-[#142D46]">
+                <div className="mt-3 space-y-2 border-t border-(--border) pt-3 text-sm text-(--text-primary)">
                   <p>
                     <span className="font-semibold">Storage Time: </span>
                     {new Date(confirmedBooking.startAt).toLocaleString(
@@ -1458,52 +1476,56 @@ function CreateBookingContent() {
           <div
             role="dialog"
             aria-modal="true"
-            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-(--surface) p-5 shadow-xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setShowBookingConfirmation(false)}
               aria-label="Close booking confirmation"
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#7B8798] transition hover:bg-[#F1F5F9] hover:text-[#142D46]"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--text-primary)"
             >
               <X size={20} />
             </button>
 
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E4F7F3]">
-              <CheckCircle2 size={30} className="text-[#00BFA5]" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-(--surface-secondary)">
+              <CheckCircle2 size={30} className="text-(--primary)" />
             </div>
 
-            <h2 className="mt-4 text-center text-xl font-bold text-[#142D46]">
+            <h2 className="mt-4 text-center text-xl font-bold text-(--text-primary)">
               Booking Confirmed!
             </h2>
             <>
-              <p className="mt-2 text-center text-sm text-[#7B8798]">
+              <p className="mt-2 text-center text-sm text-(--text-secondary)">
                 Your Pick Me Later storage booking has been confirmed
                 successfully.
               </p>
 
-              <div className="mt-5 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl bg-[#F5F8FA] p-4">
+              <div className="mt-5 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl bg-(--background) p-4">
                 <div>
-                  <p className="text-xs text-[#7B8798]">Booking Reference</p>
-                  <p className="font-bold text-[#142D46]">
+                  <p className="text-xs text-(--text-secondary)">
+                    Booking Reference
+                  </p>
+                  <p className="font-bold text-(--text-primary)">
                     {confirmedBooking.bookingReference || "Not available"}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7B8798]">Customer</p>
-                  <p className="font-semibold text-[#142D46]">
+                  <p className="text-xs text-(--text-secondary)">Customer</p>
+                  <p className="font-semibold text-(--text-primary)">
                     {confirmedBooking.customerName}
                   </p>
-                  <p className="text-sm text-[#526579]">
+                  <p className="text-sm text-(--text-secondary)">
                     +91 {confirmedBooking.customerPhone}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7B8798]">Storage Time</p>
-                  <p className="font-semibold text-[#142D46]">
+                  <p className="text-xs text-(--text-secondary)">
+                    Storage Time
+                  </p>
+                  <p className="font-semibold text-(--text-primary)">
                     {new Date(confirmedBooking.startAt).toLocaleString(
                       "en-IN",
                       {
@@ -1520,8 +1542,10 @@ function CreateBookingContent() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7B8798]">Collection Time</p>
-                  <p className="font-semibold text-[#142D46]">
+                  <p className="text-xs text-(--text-secondary)">
+                    Collection Time
+                  </p>
+                  <p className="font-semibold text-(--text-primary)">
                     {new Date(confirmedBooking.endAt).toLocaleString("en-IN", {
                       timeZone: "Asia/Kolkata",
                       day: "2-digit",
@@ -1535,7 +1559,9 @@ function CreateBookingContent() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7B8798]">Items Stored</p>
+                  <p className="text-xs text-(--text-secondary)">
+                    Items Stored
+                  </p>
                   {confirmedBooking.items?.map(
                     (
                       item: { name: string; quantity: number },
@@ -1543,7 +1569,7 @@ function CreateBookingContent() {
                     ) => (
                       <p
                         key={index}
-                        className="text-sm font-medium text-[#142D46]"
+                        className="text-sm font-medium text-(--text-primary)"
                       >
                         {item.name} × {item.quantity}
                       </p>
@@ -1552,8 +1578,10 @@ function CreateBookingContent() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7B8798]">Collection Method</p>
-                  <p className="font-semibold text-[#142D46]">
+                  <p className="text-xs text-(--text-secondary)">
+                    Collection Method
+                  </p>
+                  <p className="font-semibold text-(--text-primary)">
                     {confirmedBooking.assignPicker
                       ? "Assigned Picker"
                       : "Self Collection"}
@@ -1562,11 +1590,13 @@ function CreateBookingContent() {
 
                 {confirmedBooking.assignPicker && (
                   <div>
-                    <p className="text-xs text-[#7B8798]">Picker Details</p>
-                    <p className="font-semibold text-[#142D46]">
+                    <p className="text-xs text-(--text-secondary)">
+                      Picker Details
+                    </p>
+                    <p className="font-semibold text-(--text-primary)">
                       {confirmedBooking.pickerName}
                     </p>
-                    <p className="text-sm text-[#526579]">
+                    <p className="text-sm text-(--text-secondary)">
                       +91 {confirmedBooking.pickerPhone}
                     </p>
                   </div>
@@ -1576,7 +1606,7 @@ function CreateBookingContent() {
               <button
                 type="button"
                 onClick={() => setShowBookingConfirmation(false)}
-                className="mt-5 w-full rounded-xl bg-[#00BFA5] px-5 py-3 font-semibold text-white transition hover:bg-[#00A890]"
+                className="mt-5 w-full rounded-xl bg-(--primary) px-5 py-3 font-semibold text-white transition hover:bg-(--primary-hover)"
               >
                 Got it
               </button>
@@ -1601,7 +1631,7 @@ export default function CreateBookingPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F5F8FA]">
+        <div className="flex min-h-screen items-center justify-center bg-(--background)">
           Loading booking details...
         </div>
       }

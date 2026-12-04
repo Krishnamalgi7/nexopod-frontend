@@ -142,7 +142,7 @@ export default function ShopOwnerDashboardPage() {
 
   if (!authReady || loading) {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-[#F5F8FA]">
+    <div className="flex min-h-[70vh] items-center justify-center bg-(--background)">
       <LoadingState size={120} />
     </div>
   );
@@ -154,7 +154,7 @@ export default function ShopOwnerDashboardPage() {
         <p className="text-sm font-medium text-red-600">{error}</p>
         <button
           onClick={fetchDashboard}
-          className="mt-4 flex items-center gap-2 rounded-xl bg-[#00BFA5] px-5 py-3 text-sm font-semibold text-white hover:bg-[#00A98F]"
+          className="mt-4 flex items-center gap-2 rounded-xl bg-(--primary) px-5 py-3 text-sm font-semibold text-white hover:bg-(--primary-hover)"
         >
           <RefreshCw size={16} />
           Try Again
@@ -227,25 +227,25 @@ export default function ShopOwnerDashboardPage() {
       {/* Manage bookings */}
       <button
         onClick={() => router.push("/shopowner/bookings")}
-        className="flex w-full items-center gap-4 rounded-3xl border border-[#E7EDF1] bg-white p-4 text-left shadow-sm transition hover:border-[#00BFA5] hover:bg-[#FAFFFE]"
+        className="flex w-full items-center gap-4 rounded-3xl border border-(--border) bg-(--surface) p-4 text-left shadow-sm transition hover:border-(--primary) hover:bg-(--surface-secondary)"
       >
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F3] text-[#00A98F]">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
           <CalendarDays size={23} />
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold text-[#142D46]">Manage Bookings</h3>
-          <p className="mt-1 text-xs text-[#7B8798]">
+          <h3 className="font-bold text-(--text-primary)">Manage Bookings</h3>
+          <p className="mt-1 text-xs text-(--text-secondary)">
             View and manage customer bookings
           </p>
         </div>
 
-        <ChevronRight size={20} className="text-[#7B8798]" />
+        <ChevronRight size={20} className="text-(--text-secondary)" />
       </button>
 
       {/* Today's overview */}
       <section>
-        <h2 className="mb-4 text-lg font-bold text-[#142D46]">
+        <h2 className="mb-4 text-lg font-bold text-(--text-primary)">
           Today's Overview
         </h2>
 
@@ -274,35 +274,35 @@ export default function ShopOwnerDashboardPage() {
       {/* Recent bookings */}
       <section>
         <div className="mb-4 flex items-center justify-between rounded-4xl">
-          <h2 className="text-lg font-bold text-[#142D46]">
+          <h2 className="text-lg font-bold text-(--text-primary)">
             Recent Bookings
           </h2>
 
           <button
             onClick={() => router.push("/shopowner/bookings")}
-            className="text-sm font-semibold text-[#00A98F] hover:text-[#008F7C]"
+            className="text-sm font-semibold text-(--primary) hover:text-(--primary-hover)"
           >
             View All
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#E7EDF1] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
           {dashboard.recentBookings.length > 0 ? (
             dashboard.recentBookings.map((booking, index) => (
               <div
                 key={booking.id}
                 className={`p-4 ${
                   index !== dashboard.recentBookings.length - 1
-                    ? "border-b border-[#E7EDF1]"
+                    ? "border-b border-(--border)"
                     : ""
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-[#142D46]">
+                    <h3 className="truncate text-sm font-bold text-(--text-primary)">
                       {booking.customerName}
                     </h3>
-                    <p className="mt-1 text-sm text-[#7B8798]">
+                    <p className="mt-1 text-sm text-(--text-secondary)">
                       {booking.service}
                     </p>
                   </div>
@@ -316,7 +316,7 @@ export default function ShopOwnerDashboardPage() {
                   </span>
                 </div>
 
-                <p className="mt-3 text-xs text-[#7B8798]">
+                <p className="mt-3 text-xs text-(--text-secondary)">
                   {formatDate(booking.startAt)}
                 </p>
               </div>
@@ -325,12 +325,12 @@ export default function ShopOwnerDashboardPage() {
             <div className="px-4 py-8 text-center">
               <CalendarDays
                 size={30}
-                className="mx-auto text-[#AAB5C0]"
+                className="mx-auto text-(--text-secondary)"
               />
-              <p className="mt-3 text-sm font-semibold text-[#142D46]">
+              <p className="mt-3 text-sm font-semibold text-(--text-primary)">
                 No recent bookings
               </p>
-              <p className="mt-1 text-xs text-[#7B8798]">
+              <p className="mt-1 text-xs text-(--text-secondary)">
                 New customer bookings will appear here.
               </p>
             </div>
@@ -353,24 +353,24 @@ function StatCard({
   color: "teal" | "green" | "amber";
 }) {
   const styles = {
-    teal: "bg-[#E4F7F3] text-[#00A98F]",
+    teal: "bg-(--surface-secondary) text-(--primary)",
     green: "bg-green-50 text-green-600",
     amber: "bg-amber-50 text-amber-600",
   };
 
   return (
-    <div className="flex min-w-0 flex-col items-center rounded-2xl border border-[#E7EDF1] bg-white p-3 text-center shadow-sm sm:p-4">
+    <div className="flex min-w-0 flex-col items-center rounded-2xl border border-(--border) bg-(--surface) p-3 text-center shadow-sm sm:p-4">
       <div
         className={`flex h-10 w-10 items-center justify-center rounded-xl sm:h-12 sm:w-12 ${styles[color]}`}
       >
         {icon}
       </div>
 
-      <p className="mt-3 text-xl font-bold text-[#142D46] sm:text-2xl">
+      <p className="mt-3 text-xl font-bold text-(--text-primary) sm:text-2xl">
         {value}
       </p>
 
-      <p className="mt-1 text-[10px] font-semibold text-[#7B8798] sm:text-xs">
+      <p className="mt-1 text-[10px] font-semibold text-(--text-secondary) sm:text-xs">
         {label}
       </p>
     </div>

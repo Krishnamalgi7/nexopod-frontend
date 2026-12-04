@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, LogOut, Moon, Sun } from "lucide-react";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import BottomNavigation from "@/components/shopowner/BottomNavigation";
 import { useState } from "react";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
+import {
+  ShopOwnerThemeProvider,
+  useShopOwnerTheme,
+} from "@/components/shopowner/ShopOwnerThemeProvider";
 
-export default function ShopOwnerLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function ShopOwnerLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { theme, toggleTheme } = useShopOwnerTheme();
   const isBookingsPage = pathname === "/shopowner/bookings";
   const router = useRouter();
   const logout = useShopOwnerAuthStore((state) => state.logout);
@@ -33,16 +34,16 @@ export default function ShopOwnerLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F8FA]">
+    <div className="min-h-screen bg-(--background)">
       {/* Top Web Header */}
       {!isBookingsPage && (
-        <header className="sticky top-4 z-40 mx-auto mt-4 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-[#E7EDF1] bg-white/95 shadow-sm backdrop-blur-md">
+        <header className="sticky top-4 z-40 mx-auto mt-4 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-(--border) bg-(--navbar) shadow-sm backdrop-blur-md">
           <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
             <Link href="/shopowner/dashboard" className="flex flex-col">
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#142D46]">
+              <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary)">
                 Nexo<span className="text-[#00BFA5]">Pod</span>
               </h1>
-              <p className="-mt-1 text-xs font-medium text-[#7B8798]">
+              <p className="-mt-1 text-xs font-medium text-(--text-secondary)">
                 Shop Owner Portal
               </p>
             </Link>
@@ -51,9 +52,42 @@ export default function ShopOwnerLayout({
               <button
                 onClick={() => router.push("/shopowner/notifications")}
                 aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-2xl text-[#142D46] transition hover:bg-[#E4F7F3] hover:text-[#00BFA5]"
+                className="relative flex h-10 w-10 items-center justify-center rounded-2xl text-(--text-primary) transition hover:bg-[#E4F7F3] hover:text-[#00BFA5]"
               >
                 <Bell size={21} strokeWidth={2} />
+              </button>
+
+              {/* Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+                aria-pressed={theme === "dark"}
+                className="relative flex h-9 w-[68px] shrink-0 items-center rounded-full bg-(--surface-secondary) p-1 transition-colors duration-300"
+              >
+                <Sun
+                  size={16}
+                  className={`absolute left-2.5 transition-colors ${
+                    theme === "light"
+                      ? "text-(--primary)"
+                      : "text-(--text-secondary)"
+                  }`}
+                />
+
+                <Moon
+                  size={16}
+                  className={`absolute right-2.5 transition-colors ${
+                    theme === "dark"
+                      ? "text-(--primary)"
+                      : "text-(--text-secondary)"
+                  }`}
+                />
+
+                <span
+                  className={`absolute left-1 top-1 h-7 w-7 rounded-full bg-(--surface) shadow-md transition-transform duration-300 ${
+                    theme === "dark" ? "translate-x-7" : "translate-x-0"
+                  }`}
+                />
               </button>
 
               <button
@@ -91,5 +125,18 @@ export default function ShopOwnerLayout({
         />
       )}
     </div>
+  );
+}
+
+
+export default function ShopOwnerLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ShopOwnerThemeProvider>
+      <ShopOwnerLayoutContent>{children}</ShopOwnerLayoutContent>
+    </ShopOwnerThemeProvider>
   );
 }

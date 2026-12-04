@@ -501,7 +501,7 @@ export default function StoresPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f9f8] px-4 py-8 sm:px-6 relative">
+    <main className="min-h-screen bg-(--background) px-4 py-8 sm:px-6 relative">
       {toast && (
         <Toast
           type={toast.type}
@@ -520,16 +520,16 @@ export default function StoresPage() {
         {/* Header layout matching reference image */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2 text-[#079d98]">
+            <div className="flex items-center gap-2 text-(--primary)">
               <Store size={19} />
               <span className="text-xs font-bold uppercase tracking-wider">
                 Store management
               </span>
             </div>
-            <h1 className="mt-3 text-3xl font-bold text-[#123d4a]">
+            <h1 className="mt-3 text-3xl font-bold text-(--text-primary)">
               Locations Directory
             </h1>
-            <p className="mt-1 text-sm text-[#70858a]">
+            <p className="mt-1 text-sm text-(--text-secondary)">
               View and manage locations.
             </p>
           </div>
@@ -543,7 +543,7 @@ export default function StoresPage() {
               inputType="text"
               iconSize={16}
               className="w-full sm:w-64"
-              inputClassName="rounded-xl border-[#dce9e6] py-2.5 pl-9 text-[#123d4a] focus:border-[#079d98] focus:ring-1"
+              inputClassName="rounded-xl border-(--border) py-2.5 pl-9 text-(--text-primary) focus:border-(--primary) focus:ring-1"
             />
 
             {/* Services Filter Dropdown */}
@@ -551,11 +551,11 @@ export default function StoresPage() {
               <button
                 type="button"
                 onClick={() => setIsServicesDropdownOpen((prev) => !prev)}
-                className="flex min-w-[140px] items-center justify-between gap-3 rounded-xl border border-[#dce9e6] bg-white px-4 py-2.5 text-sm font-medium text-[#123d4a] transition hover:bg-[#eaf8f6]"
+                className="flex min-w-[140px] items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--surface) px-4 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary)"
               >
                 <SlidersHorizontal
                   size={16}
-                  className="shrink-0 text-[#079d98]"
+                  className="shrink-0 text-(--primary)"
                 />
 
                 <span>
@@ -568,14 +568,14 @@ export default function StoresPage() {
 
                 <ChevronDown
                   size={16}
-                  className={`shrink-0 text-[#829397] transition-transform duration-300 ${
+                  className={`shrink-0 text-(--text-secondary) transition-transform duration-300 ${
                     isServicesDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
               {isServicesDropdownOpen && (
-                <div className="absolute right-0 top-full z-20 mt-2 w-full rounded-xl border border-[#dce9e6] bg-white p-1.5 shadow-lg">
+                <div className="absolute right-0 top-full z-20 mt-2 w-full rounded-xl border border-(--border) bg-(--surface) p-1.5 shadow-lg">
                   {[
                     { label: "All Services", value: "all" },
                     { label: "Phone Charging", value: "Phone Charging" },
@@ -592,10 +592,10 @@ export default function StoresPage() {
                         setCurrentPage(1);
                         setIsServicesDropdownOpen(false);
                       }}
-                      className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-[#eaf8f6] hover:text-[#079d98] ${
+                      className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-(--surface-secondary) hover:text-(--primary) ${
                         selectedService === option.value
-                          ? "bg-[#eaf8f6] text-[#079d98]"
-                          : "text-[#536b72]"
+                          ? "bg-(--surface-secondary) text-(--primary)"
+                          : "text-(--text-secondary)"
                       }`}
                     >
                       {option.label}
@@ -609,11 +609,11 @@ export default function StoresPage() {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#dce9e6] bg-white px-4 py-2.5 text-sm font-medium text-[#123d4a] transition hover:bg-[#eaf8f6] min-w-[140px]"
+                className="flex items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--surface) px-4 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) min-w-[140px]"
               >
                 <SlidersHorizontal
                   size={16}
-                  className="shrink-0 text-[#079d98]"
+                  className="shrink-0 text-(--primary)"
                 />
 
                 <span>
@@ -626,29 +626,29 @@ export default function StoresPage() {
 
                 <ChevronDown
                   size={16}
-                  className={`text-[#829397] transition-transform duration-300 ${
+                  className={`text-(--text-secondary) transition-transform duration-300 ${
                     isDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
               {isDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-full rounded-xl border border-[#dce9e6] bg-white p-1.5 shadow-lg z-20">
+                <div className="absolute right-0 top-full mt-2 w-full rounded-xl border border-(--border) bg-(--surface) p-1.5 shadow-lg z-20">
                   <button
                     onClick={() => selectStatusFilter("all")}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-[#536b72] hover:bg-[#eaf8f6] hover:text-[#079d98]"
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
                   >
                     All Statuses
                   </button>
                   <button
                     onClick={() => selectStatusFilter("active")}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-[#536b72] hover:bg-[#eaf8f6] hover:text-[#079d98]"
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
                   >
                     Active
                   </button>
                   <button
                     onClick={() => selectStatusFilter("inactive")}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-[#536b72] hover:bg-[#eaf8f6] hover:text-[#079d98]"
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
                   >
                     Inactive
                   </button>
@@ -659,7 +659,7 @@ export default function StoresPage() {
         </div>
 
         {/* Data Table */}
-        <div className="overflow-hidden rounded-2xl border border-[#e3edeb] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1100px] table-fixed text-left text-sm">
               {/* Store Details 20%, Contact 14%, Schedule 15%, Location 12%, Services 18%, Status 9%, Actions 12% */}
@@ -673,7 +673,7 @@ export default function StoresPage() {
                 <col className="w-[12%]" />
               </colgroup>
 
-              <thead className="border-b border-[#e3edeb] bg-[#f8fcfb] text-xs font-semibold uppercase tracking-wider text-[#536b72]">
+              <thead className="border-b border-(--border) bg-(--surface-secondary) text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                 <tr>
                   <th className="px-6 py-4">Store Details</th>
                   <th className="px-6 py-4">Contact</th>
@@ -707,7 +707,7 @@ export default function StoresPage() {
                   <tr>
                     <td
                       colSpan={5}
-                      className="py-16 text-center text-[#70858a]"
+                      className="py-16 text-center text-(--text-secondary)"
                     >
                       <p>No stores found matching your criteria.</p>
                     </td>
@@ -716,11 +716,11 @@ export default function StoresPage() {
                   stores.map((store) => (
                     <tr
                       key={store._id}
-                      className="transition-colors hover:bg-[#fcfefe]"
+                      className="transition-colors hover:bg-(--surface-secondary)"
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#e3edeb] bg-[#eaf3f1]">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-(--border) bg-(--surface-secondary)">
                             <ImageWithFallback
                               src={
                                 store.image?.path
@@ -732,10 +732,10 @@ export default function StoresPage() {
                             />
                           </div>
                           <div>
-                            <p className="font-bold text-[#123d4a]">
+                            <p className="font-bold text-(--text-primary)">
                               {store.name}
                             </p>
-                            <p className="text-xs text-[#829397]">
+                            <p className="text-xs text-(--text-secondary)">
                               Added{" "}
                               {new Date(store.createdAt).toLocaleDateString()}
                             </p>
@@ -743,7 +743,7 @@ export default function StoresPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <p className="font-medium text-[#123d4a]">
+                        <p className="font-medium text-(--text-primary)">
                           {store.contactNumber}
                         </p>
                       </td>
@@ -752,7 +752,7 @@ export default function StoresPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedScheduleStore(store)}
-                          className="inline-flex items-center gap-2 rounded-3xl border border-[#bde9df] bg-[#eafaf5] px-1 py-2 text-xs font-semibold text-[#087d7b] transition hover:bg-[#d9f5ed]"
+                          className="inline-flex items-center gap-2 rounded-3xl border border-(--border) bg-(--surface-secondary) px-1 py-2 text-xs font-semibold text-(--primary) transition hover:bg-(--surface)"
                         >
                           <CalendarDays size={15} />
                           View Schedule
@@ -764,7 +764,7 @@ export default function StoresPage() {
                           href={store.addressLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#079d98] hover:underline"
+                          className="inline-flex items-center gap-1.5 text-(--primary) hover:underline"
                         >
                           <MapPin size={15} />
                           View Map
@@ -796,7 +796,7 @@ export default function StoresPage() {
                               </span>
                             ))
                           ) : (
-                            <span className="text-sm text-[#829397]">—</span>
+                            <span className="text-sm text-(--text-secondary)">—</span>
                           )}
                         </div>
                       </td>
@@ -806,7 +806,7 @@ export default function StoresPage() {
                           className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                             store.isActive
                               ? "bg-green-50 text-green-700"
-                              : "bg-gray-100 text-gray-600"
+                              : "bg-(--surface-secondary) text-(--text-secondary)"
                           }`}
                         >
                           {store.isActive ? "Active" : "Inactive"}
@@ -816,7 +816,7 @@ export default function StoresPage() {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => openEditModal(store)}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dce9e6] bg-white text-[#536b72] transition hover:bg-[#eaf8f6] hover:text-[#079d98]"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--primary)"
                             title="Edit Store Details"
                           >
                             <Pencil size={14} />
@@ -825,8 +825,8 @@ export default function StoresPage() {
                             onClick={() => setStoreToToggle(store)}
                             className={`inline-flex min-w-[90px] shrink-0 items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                               store.isActive
-                                ? "bg-white text-red-600 border border-red-200 hover:bg-red-50"
-                                : "bg-white text-[#079d98] border border-[#dce9e6] hover:bg-[#eaf8f6]"
+                                ? "bg-(--surface) text-red-600 border border-red-200 hover:bg-red-50"
+                                : "bg-(--surface) text-(--primary) border border-(--border) hover:bg-(--surface-secondary)"
                             }`}
                           >
                             {store.isActive ? "Deactivate" : "Activate"}
@@ -842,14 +842,14 @@ export default function StoresPage() {
 
           {/* Pagination Controls */}
           {pagination && pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[#e3edeb] bg-[#f8fcfb] px-6 py-4">
-              <span className="text-sm text-[#70858a]">
+            <div className="flex items-center justify-between border-t border-(--border) bg-(--surface-secondary) px-6 py-4">
+              <span className="text-sm text-(--text-secondary)">
                 Showing page{" "}
-                <span className="font-semibold text-[#123d4a]">
+                <span className="font-semibold text-(--text-primary)">
                   {pagination.currentPage}
                 </span>{" "}
                 of{" "}
-                <span className="font-semibold text-[#123d4a]">
+                <span className="font-semibold text-(--text-primary)">
                   {pagination.totalPages}
                 </span>
               </span>
@@ -857,7 +857,7 @@ export default function StoresPage() {
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={!pagination.hasPrevPage}
-                  className="flex items-center gap-1 rounded-lg border border-[#dce9e6] bg-white px-3 py-1.5 text-sm font-medium text-[#536b72] transition hover:bg-[#eaf8f6] disabled:opacity-50"
+                  className="flex items-center gap-1 rounded-lg border border-(--border) bg-(--surface) px-3 py-1.5 text-sm font-medium text-(--text-secondary) transition hover:bg-(--surface-secondary) disabled:opacity-50"
                 >
                   <ChevronLeft size={16} /> Previous
                 </button>
@@ -868,7 +868,7 @@ export default function StoresPage() {
                     )
                   }
                   disabled={!pagination.hasNextPage}
-                  className="flex items-center gap-1 rounded-lg border border-[#dce9e6] bg-white px-3 py-1.5 text-sm font-medium text-[#536b72] transition hover:bg-[#eaf8f6] disabled:opacity-50"
+                  className="flex items-center gap-1 rounded-lg border border-(--border) bg-(--surface) px-3 py-1.5 text-sm font-medium text-(--text-secondary) transition hover:bg-(--surface-secondary) disabled:opacity-50"
                 >
                   Next <ChevronRight size={16} />
                 </button>
@@ -890,14 +890,14 @@ export default function StoresPage() {
       {/* THEMED CONFIRMATION MODAL */}
       {storeToToggle && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#123d4a]/40 backdrop-blur-sm p-3 sm:p-5">
-          <div className="w-full max-w-md rounded-2xl border border-[#e3edeb] bg-white p-6 shadow-xl">
-            <h3 className="text-xl font-bold text-[#123d4a]">
+          <div className="w-full max-w-md rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-xl">
+            <h3 className="text-xl font-bold text-(--text-primary)">
               Confirm {storeToToggle.isActive ? "Deactivation" : "Activation"}
             </h3>
-            <p className="mt-2 text-sm leading-6 text-[#70858a]">
+            <p className="mt-2 text-sm leading-6 text-(--text-secondary)">
               Are you sure you want to{" "}
               {storeToToggle.isActive ? "deactivate" : "activate"}{" "}
-              <span className="font-semibold text-[#123d4a]">
+              <span className="font-semibold text-(--text-primary)">
                 "{storeToToggle.name}"
               </span>
               ?
@@ -907,7 +907,7 @@ export default function StoresPage() {
                 type="button"
                 onClick={() => setStoreToToggle(null)}
                 disabled={updatingId === storeToToggle._id}
-                className="rounded-xl border border-[#dce9e6] bg-white px-5 py-2.5 text-sm font-semibold text-[#536b72] transition hover:bg-[#eaf8f6] disabled:opacity-50"
+                className="rounded-xl border border-(--border) bg-(--surface) px-5 py-2.5 text-sm font-semibold text-(--text-secondary) transition hover:bg-(--surface-secondary) disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -918,7 +918,7 @@ export default function StoresPage() {
                 className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition shadow-sm disabled:opacity-60 ${
                   storeToToggle.isActive
                     ? "bg-red-600 hover:bg-red-700"
-                    : "bg-[#079d98] hover:bg-[#078b86]"
+                    : "bg-[#079d98] hover:bg-(--primary-hover)"
                 }`}
               >
                 {updatingId === storeToToggle._id && (
@@ -937,15 +937,15 @@ export default function StoresPage() {
           <form
             ref={editModalRef}
             onSubmit={handleEditSubmit}
-            className="w-full max-w-6xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#dce9e6] bg-[#f4f9f8] p-4 shadow-2xl sm:p-6 lg:p-8"
+            className="w-full max-w-6xl max-h-[92vh] overflow-y-auto rounded-2xl border border-(--border) bg-(--background) p-4 shadow-2xl sm:p-6 lg:p-8"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-xl font-bold text-[#123d4a]">
+                <h3 className="text-xl font-bold text-(--text-primary)">
                   Edit Store Details
                 </h3>
 
-                <p className="mt-1 text-sm text-[#70858a]">
+                <p className="mt-1 text-sm text-(--text-secondary)">
                   Update the contact and location information below.
                 </p>
               </div>
@@ -954,7 +954,7 @@ export default function StoresPage() {
                 type="button"
                 onClick={closeEditModal}
                 aria-label="Close edit store modal"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-3xl cursor-pointer text-[#70858a] transition hover:bg-[#e8f3f1] hover:text-[#123d4a]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-3xl cursor-pointer text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--text-primary)"
               >
                 <X size={18} />
               </button>
@@ -962,18 +962,18 @@ export default function StoresPage() {
 
             <div className="mt-6 space-y-4">
               {/* Store Details */}
-              <section className="mt-6 grid grid-cols-1 gap-6 rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-7 lg:grid-cols-[240px_1fr] lg:gap-10">
+              <section className="mt-6 grid grid-cols-1 gap-6 rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-7 lg:grid-cols-[240px_1fr] lg:gap-10">
                 {/* Section Information */}
-                <div className="flex items-center gap-4 border-b border-[#dce7e5] pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e8f8f5] text-[#079d98]">
+                <div className="flex items-center gap-4 border-b border-(--border) pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
                     <Store size={26} />
                   </div>
 
                   <div>
-                    <h2 className="text-xl font-bold text-[#123d4a]">
+                    <h2 className="text-xl font-bold text-(--text-primary)">
                       Store Details
                     </h2>
-                    <p className="mt-1 text-sm text-[#70858a]">
+                    <p className="mt-1 text-sm text-(--text-secondary)">
                       Basic information about the store.
                     </p>
                   </div>
@@ -983,12 +983,12 @@ export default function StoresPage() {
                 <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
                   {/* Store Name */}
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
+                    <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                       Store name *
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <Store size={18} className="shrink-0 text-[#829397]" />
+                    <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                      <Store size={18} className="shrink-0 text-(--text-secondary)" />
 
                       <input
                         type="text"
@@ -1000,19 +1000,19 @@ export default function StoresPage() {
                         minLength={2}
                         maxLength={100}
                         placeholder="Enter store name"
-                        className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                        className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Physical Store Address */}
                   <div className="md:col-span-2">
-                    <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
+                    <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                       Physical store address *
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <MapPin size={18} className="shrink-0 text-[#829397]" />
+                    <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                      <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
 
                       <input
                         type="text"
@@ -1023,21 +1023,21 @@ export default function StoresPage() {
                         required
                         minLength={5}
                         placeholder="Enter complete physical store address"
-                        className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                        className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Contact Number */}
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
+                    <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                       Contact number *
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <Phone size={18} className="shrink-0 text-[#829397]" />
+                    <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                      <Phone size={18} className="shrink-0 text-(--text-secondary)" />
 
-                      <span className="border-r border-[#e5ebea] px-3 py-3 text-sm text-[#536b72]">
+                      <span className="border-r border-(--border) px-3 py-3 text-sm text-(--text-secondary)">
                         +91
                       </span>
 
@@ -1057,19 +1057,19 @@ export default function StoresPage() {
                         maxLength={10}
                         inputMode="numeric"
                         placeholder="10-digit phone number"
-                        className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                        className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Google Maps Link */}
                   <div className="md:col-span-2">
-                    <label className="mb-2 block text-sm font-semibold text-[#123d4a]">
+                    <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
                       Google Maps address link *
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#cbd9df] px-4 transition focus-within:border-[#079d98] focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                      <MapPin size={18} className="shrink-0 text-[#829397]" />
+                    <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
+                      <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
 
                       <input
                         type="url"
@@ -1082,7 +1082,7 @@ export default function StoresPage() {
                         }
                         required
                         placeholder="Paste Google Maps link"
-                        className="w-full bg-transparent px-3 py-3 text-sm text-[#123d4a] outline-none"
+                        className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                       />
                     </div>
                   </div>
@@ -1092,17 +1092,17 @@ export default function StoresPage() {
               {/* Store Services + Weekly Schedule */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.85fr_1.5fr]">
                 {/* Store Services */}
-                <section className="rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
                   <div className="mb-7 flex items-start gap-3">
-                    <div className="rounded-xl bg-[#e8f8f5] p-3 text-[#079d98]">
+                    <div className="rounded-xl bg-(--surface-secondary) p-3 text-(--primary)">
                       <Layers size={24} />
                     </div>
 
                     <div>
-                      <h2 className="text-lg font-bold text-[#123d4a]">
+                      <h2 className="text-lg font-bold text-(--text-primary)">
                         Store Services
                       </h2>
-                      <p className="text-sm text-[#70858a]">
+                      <p className="text-sm text-(--text-secondary)">
                         Select one or more services offered at this store.
                       </p>
                     </div>
@@ -1144,8 +1144,8 @@ export default function StoresPage() {
                           }
                           className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${
                             selected
-                              ? "border-[#079d98] bg-[#f0fbf9]"
-                              : "border-[#dce7e5] hover:border-[#079d98]"
+                              ? "border-(--primary) bg-(--surface-secondary)"
+                              : "border-(--border) hover:border-(--primary)"
                           }`}
                         >
                           <span
@@ -1155,10 +1155,10 @@ export default function StoresPage() {
                           </span>
 
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-bold text-[#123d4a]">
+                            <span className="block text-sm font-bold text-(--text-primary)">
                               {service.name}
                             </span>
-                            <span className="mt-1 block text-xs text-[#70858a]">
+                            <span className="mt-1 block text-xs text-(--text-secondary)">
                               {service.description}
                             </span>
                           </span>
@@ -1166,8 +1166,8 @@ export default function StoresPage() {
                           <span
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                               selected
-                                ? "border-[#079d98] bg-[#079d98] text-white"
-                                : "border-[#9aabb0] bg-white"
+                                ? "border-(--primary) bg-(--primary) text-white"
+                                : "border-[#9aabb0] bg-(--surface)"
                             }`}
                           >
                             {selected && <CheckCircle2 size={15} />}
@@ -1179,18 +1179,18 @@ export default function StoresPage() {
                 </section>
 
                 {/* Weekly Store Timings */}
-                <section className="min-w-0 rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-sm sm:p-6">
+                <section className="min-w-0 rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-[#e8f8f5] p-3 text-[#079d98]">
+                      <div className="rounded-xl bg-(--surface-secondary) p-3 text-(--primary)">
                         <CalendarDays size={24} />
                       </div>
 
                       <div>
-                        <h2 className="text-lg font-bold text-[#123d4a]">
+                        <h2 className="text-lg font-bold text-(--text-primary)">
                           Store Timings (Weekly Schedule)
                         </h2>
-                        <p className="text-sm text-[#70858a]">
+                        <p className="text-sm text-(--text-secondary)">
                           Set opening and closing time for each day.
                         </p>
                       </div>
@@ -1199,7 +1199,7 @@ export default function StoresPage() {
                     <button
                       type="button"
                       onClick={applyEditTimingToAllDays}
-                      className="flex items-center gap-2 rounded-lg border border-[#079d98] px-3 py-2 text-xs font-semibold text-[#087d7b] transition hover:bg-[#eaf8f6]"
+                      className="flex items-center gap-2 rounded-lg border border-(--primary) px-3 py-2 text-xs font-semibold text-(--primary) transition hover:bg-(--surface-secondary)"
                     >
                       <Copy size={15} />
                       Apply to all days
@@ -1208,7 +1208,7 @@ export default function StoresPage() {
 
                   <div className="overflow-x-auto">
                     <div className="min-w-[650px]">
-                      <div className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 rounded-t-lg bg-[#f0f4f6] px-3 py-2 text-xs font-semibold text-[#536b72]">
+                      <div className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 rounded-t-lg bg-(--surface-secondary) px-3 py-2 text-xs font-semibold text-(--text-secondary)">
                         <span>Day</span>
                         <span>Opening Time</span>
                         <span>Closing Time</span>
@@ -1221,9 +1221,9 @@ export default function StoresPage() {
                         return (
                           <div
                             key={key}
-                            className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 border-b border-[#e8eeee] px-3 py-2"
+                            className="grid grid-cols-[1fr_1.15fr_1.15fr_0.7fr] items-center gap-3 border-b border-(--border) px-3 py-2"
                           >
-                            <span className="text-sm font-semibold text-[#123d4a]">
+                            <span className="text-sm font-semibold text-(--text-primary)">
                               {label}
                             </span>
 
@@ -1238,7 +1238,7 @@ export default function StoresPage() {
                                   e.target.value,
                                 )
                               }
-                              className="w-full rounded-lg border border-[#cbd9df] bg-white px-2 py-2 text-xs text-[#123d4a] outline-none focus:border-[#079d98] disabled:bg-gray-100 disabled:opacity-50"
+                              className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:bg-gray-100 disabled:opacity-50"
                             />
 
                             <input
@@ -1252,7 +1252,7 @@ export default function StoresPage() {
                                   e.target.value,
                                 )
                               }
-                              className="w-full rounded-lg border border-[#cbd9df] bg-white px-2 py-2 text-xs text-[#123d4a] outline-none focus:border-[#079d98] disabled:bg-gray-100 disabled:opacity-50"
+                              className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:bg-gray-100 disabled:opacity-50"
                             />
 
                             <button
@@ -1277,7 +1277,7 @@ export default function StoresPage() {
                                 }`}
                               >
                                 <span
-                                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${
+                                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-(--surface) shadow transition ${
                                     timing.isClosed ? "left-0.5" : "left-[22px]"
                                   }`}
                                 />
@@ -1287,7 +1287,7 @@ export default function StoresPage() {
                                 className={`text-xs font-medium ${
                                   timing.isClosed
                                     ? "text-gray-500"
-                                    : "text-[#079d98]"
+                                    : "text-(--primary)"
                                 }`}
                               >
                                 {timing.isClosed ? "Closed" : "Open"}
@@ -1304,11 +1304,11 @@ export default function StoresPage() {
 
             {/* Main Store Image Preview */}
             <div className="mt-5">
-              <label className="mb-2 block text-sm font-medium text-[#123d4a]">
+              <label className="mb-2 block text-sm font-medium text-(--text-primary)">
                 Store Main Image
               </label>
 
-              <div className="h-44 w-full overflow-hidden rounded-xl border border-[#dce9e6] bg-[#f4f9f8]">
+              <div className="h-44 w-full overflow-hidden rounded-xl border border-(--border) bg-(--background)">
                 <ImageWithFallback
                   src={
                     mainImagePreview ||
@@ -1332,7 +1332,7 @@ export default function StoresPage() {
               <button
                 type="button"
                 onClick={() => mainImageInputRef.current?.click()}
-                className="mt-3 rounded-lg border border-[#079d98] px-4 py-2 text-sm font-semibold text-[#079d98] transition hover:bg-[#eaf8f6]"
+                className="mt-3 rounded-lg border border-(--primary) px-4 py-2 text-sm font-semibold text-(--primary) transition hover:bg-(--surface-secondary)"
               >
                 Change Main Image
               </button>
@@ -1341,11 +1341,11 @@ export default function StoresPage() {
             {/* Additional Store Images Management */}
             <div className="mt-5">
               <div className="mb-2 flex items-center justify-between">
-                <label className="block text-sm font-medium text-[#123d4a]">
+                <label className="block text-sm font-medium text-(--text-primary)">
                   Additional Store Images
                 </label>
 
-                <span className="text-xs text-[#70858a]">
+                <span className="text-xs text-(--text-secondary)">
                   {retainedAdditionalImages.length +
                     newAdditionalImageFiles.length}
                   /4 images
@@ -1366,7 +1366,7 @@ export default function StoresPage() {
                 {retainedAdditionalImages.map((imagePath, index) => (
                   <div
                     key={imagePath}
-                    className="relative h-24 overflow-hidden rounded-xl border border-[#dce9e6] bg-[#f4f9f8]"
+                    className="relative h-24 overflow-hidden rounded-xl border border-(--border) bg-(--background)"
                   >
                     <ImageWithFallback
                       src={`${API_BASE_URL}${imagePath}`}
@@ -1392,7 +1392,7 @@ export default function StoresPage() {
                 {newAdditionalImagePreviews.map((preview, index) => (
                   <div
                     key={preview}
-                    className="relative h-24 overflow-hidden rounded-xl border border-[#dce9e6] bg-[#f4f9f8]"
+                    className="relative h-24 overflow-hidden rounded-xl border border-(--border) bg-(--background)"
                   >
                     <ImageWithFallback
                       src={preview}
@@ -1425,7 +1425,7 @@ export default function StoresPage() {
                 <button
                   type="button"
                   onClick={() => additionalImagesInputRef.current?.click()}
-                  className="mt-3 rounded-lg border border-dashed border-[#079d98] px-4 py-2 text-sm font-semibold text-[#079d98] transition hover:bg-[#eaf8f6]"
+                  className="mt-3 rounded-lg border border-dashed border-(--primary) px-4 py-2 text-sm font-semibold text-(--primary) transition hover:bg-(--surface-secondary)"
                 >
                   + Add Images
                 </button>
@@ -1434,7 +1434,7 @@ export default function StoresPage() {
               {retainedAdditionalImages.length +
                 newAdditionalImageFiles.length ===
                 0 && (
-                <p className="mt-2 text-xs text-[#829397]">
+                <p className="mt-2 text-xs text-(--text-secondary)">
                   No additional images selected.
                 </p>
               )}
@@ -1445,14 +1445,14 @@ export default function StoresPage() {
                 type="button"
                 onClick={() => setStoreToEdit(null)}
                 disabled={updatingId === storeToEdit._id}
-                className="rounded-xl border border-[#dce9e6] bg-white px-5 py-2.5 text-sm font-semibold text-[#536b72] transition hover:bg-[#eaf8f6]"
+                className="rounded-xl border border-(--border) bg-(--surface) px-5 py-2.5 text-sm font-semibold text-(--text-secondary) transition hover:bg-(--surface-secondary)"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={updatingId === storeToEdit._id}
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#079d98] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#078b86] disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-xl bg-[#079d98] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-(--primary-hover) disabled:opacity-60"
               >
                 {updatingId === storeToEdit._id && (
                   <LoaderCircle size={16} className="animate-spin" />

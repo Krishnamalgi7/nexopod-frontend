@@ -16,6 +16,7 @@ import API_BASE_URL from "@/services/common/api";
 import LoadingState from "@/components/common/LoadingState";
 import SearchBar from "@/components/common/SearchBar";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
+import Navbar from "@/components/customer/Navbar";
 
 interface StoreItem {
   _id: string;
@@ -124,30 +125,14 @@ export default function UserHomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F8FA]">
+    <main className="min-h-screen bg-(--background)">
       {/* Floating Top Navbar */}
-      <header className="relative mx-auto mt-4 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-[#E7EDF1] bg-white/95 shadow-sm">
-        <div className="flex h-[70px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#142D46]">
-              Nexo<span className="text-[#00BFA5]">Pod</span>
-            </h1>
-          </div>
-
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-2xl text-[#142D46] transition hover:bg-[#E4F7F3] hover:text-[#00BFA5]"
-          >
-            <Bell size={21} strokeWidth={2} />
-          </button>
-        </div>
-      </header>
+      <Navbar />
 
       <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10 lg:py-10">
         {/* Welcome */}
         <section className="mb-7">
-          <h2 className="text-3xl font-bold text-[#142D46]">
+          <h2 className="text-3xl font-bold text-(--text-primary)">
             Welcome to Nexopod !
           </h2>
         </section>
@@ -161,8 +146,8 @@ export default function UserHomePage() {
             inputType="text"
             iconSize={21}
             iconPosition="inline"
-            className="h-14 flex-1 rounded-2xl border border-[#E7EDF1] bg-white px-4 shadow-sm transition focus-within:border-[#00BFA5]"
-            inputClassName="ml-3 h-full w-full py-3 text-sm text-[#142D46]"
+            className="h-14 flex-1 rounded-2xl border border-(--border) bg-(--surface) px-4 shadow-sm transition focus-within:border-(--primary)"
+            inputClassName="ml-3 h-full w-full py-3 text-sm text-(--text-primary)"
             onClear={
               searchQuery || selectedService !== "All Services"
                 ? () => {
@@ -176,7 +161,7 @@ export default function UserHomePage() {
           <button
             type="button"
             onClick={() => setFilterVisible(true)}
-            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#00BFA5] px-7 font-semibold text-white shadow-sm transition hover:bg-[#00A995]"
+            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-(--primary) px-7 font-semibold text-white shadow-sm transition hover:bg-(--primary-hover)"
           >
             <SlidersHorizontal size={19} />
             Filter Stores
@@ -191,7 +176,7 @@ export default function UserHomePage() {
               }}
               aria-label="Reset search and filters"
               title="Reset search and filters"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white text-[#64748B] shadow-sm transition hover:border-[#00BFA5] hover:bg-[#E4F7F3] hover:text-[#00A995]"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-(--text-secondary) shadow-sm transition hover:border-[#00BFA5] hover:bg-(--surface-secondary) hover:text-(--primary)"
             >
               <RotateCcw size={20} />
             </button>
@@ -199,14 +184,14 @@ export default function UserHomePage() {
         </section>
 
         {/* Location text */}
-        <div className="mb-7 flex items-center gap-2 text-sm text-[#7B8798]">
-          <MapPin size={17} className="text-[#00BFA5]" />
+        <div className="mb-7 flex items-center gap-2 text-sm text-(--text-secondary)">
+          <MapPin size={17} className="text-(--primary)" />
           Discover stores around you
         </div>
 
         {/* Promotional carousel */}
         <section className="relative mb-12 overflow-hidden rounded-3xl">
-          <div className="relative h-[190px] overflow-hidden rounded-3xl bg-[#E4F7F3] sm:h-[230px] lg:mx-auto lg:aspect-[3/1] lg:h-auto lg:max-w-5xl">
+          <div className="relative h-[190px] overflow-hidden rounded-3xl bg-(--surface-secondary) sm:h-[230px] lg:mx-auto lg:aspect-[3/1] lg:h-auto lg:max-w-5xl">
             <div
               className="flex h-full transition-transform duration-700 ease-in-out"
               style={{
@@ -228,7 +213,7 @@ export default function UserHomePage() {
               type="button"
               aria-label="Previous slide"
               onClick={() => changeSlide(-1)}
-              className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#164653] shadow-md transition hover:bg-white"
+              className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-(--surface)/90 text-(--text-primary) shadow-md transition hover:bg-(--surface)"
             >
               <ChevronLeft size={22} />
             </button>
@@ -237,7 +222,7 @@ export default function UserHomePage() {
               type="button"
               aria-label="Next slide"
               onClick={() => changeSlide(1)}
-              className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#164653] shadow-md transition hover:bg-white"
+              className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-(--surface)/90 text-(--text-primary) shadow-md transition hover:bg-(--surface)"
             >
               <ChevronRight size={22} />
             </button>
@@ -252,8 +237,8 @@ export default function UserHomePage() {
                 onClick={() => setActiveSlide(index)}
                 className={`h-2 rounded-full transition-all ${
                   activeSlide === index
-                    ? "w-7 bg-[#00BFA5]"
-                    : "w-2 bg-[#C9D6D8]"
+                    ? "w-7 bg-(--primary)"
+                    : "w-2 bg-(--border)"
                 }`}
               />
             ))}
@@ -264,22 +249,22 @@ export default function UserHomePage() {
         <section className="pb-12">
           <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <h2 className="text-2xl font-bold text-[#142D46]">
+              <h2 className="text-2xl font-bold text-(--text-primary)">
                 Nearby Stores
               </h2>
-              <p className="mt-1 text-sm text-[#7B8798]">
+              <p className="mt-1 text-sm text-(--text-secondary)">
                 Explore stores and their available services
               </p>
             </div>
 
             <div className="flex items-center gap-4">
-              <span className="text-sm font-semibold text-[#00A995]">
+              <span className="text-sm font-semibold text-(--primary)">
                 {filteredStores.length} stores
               </span>
               <button
                 type="button"
                 onClick={goToAllStores}
-                className="flex items-center gap-1 text-sm font-bold text-[#00A995] transition hover:text-[#008F75]"
+                className="flex items-center gap-1 text-sm font-bold text-(--primary) transition hover:text-(--primary-hover)"
               >
                 View More
                 <ChevronRight size={18} />
@@ -288,11 +273,11 @@ export default function UserHomePage() {
           </div>
 
           {storesLoading ? (
-            <div className="flex min-h-40 items-center justify-center rounded-2xl border border-[#E7EDF1] bg-white">
+            <div className="flex min-h-40 items-center justify-center rounded-2xl border border-(--border) bg-(--surface)">
               <LoadingState size={100} />
             </div>
           ) : filteredStores.length === 0 ? (
-            <div className="rounded-2xl border border-[#E7EDF1] bg-white py-12 text-center text-sm text-[#7B8798]">
+            <div className="rounded-2xl border border-(--border) bg-(--surface) py-12 text-center text-sm text-(--text-secondary)">
               No stores found.
             </div>
           ) : (
@@ -306,9 +291,9 @@ export default function UserHomePage() {
                     key={store._id}
                     type="button"
                     onClick={() => goToStoreDetails(store._id)}
-                    className="group overflow-hidden rounded-2xl border border-[#E7EDF1] bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="group overflow-hidden rounded-2xl border border-(--border) bg-(--surface) text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                   >
-                    <div className="h-48 overflow-hidden bg-[#E4F7F3]">
+                    <div className="h-48 overflow-hidden bg-(--surface-secondary)">
                       {storeImage ? (
                         <ImageWithFallback
                           src={storeImage}
@@ -317,17 +302,17 @@ export default function UserHomePage() {
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
-                          <MapPin size={36} className="text-[#00BFA5]" />
+                          <MapPin size={36} className="text-(--primary)" />
                         </div>
                       )}
                     </div>
 
                     <div className="p-5">
-                      <h3 className="truncate text-lg font-bold text-[#142D46]">
+                      <h3 className="truncate text-lg font-bold text-(--text-primary)">
                         {store.name}
                       </h3>
 
-                      <p className="mt-3 text-xs font-semibold text-[#7B8798]">
+                      <p className="mt-3 text-xs font-semibold text-(--text-secondary)">
                         Available Services
                       </p>
 
@@ -336,19 +321,19 @@ export default function UserHomePage() {
                           store.services.map((service) => (
                             <span
                               key={service}
-                              className="rounded-full bg-[#E4F7F3] px-3 py-1.5 text-xs font-medium text-[#164653]"
+                              className="rounded-full bg-(--surface-secondary) px-3 py-1.5 text-xs font-medium text-(--text-primary)"
                             >
                               {service}
                             </span>
                           ))
                         ) : (
-                          <span className="text-xs text-[#9AA5B1]">
+                          <span className="text-xs text-(--text-secondary)">
                             No services listed
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-5 flex items-center justify-end border-t border-[#E7EDF1] pt-3 text-sm font-semibold text-[#00A995]">
+                      <div className="mt-5 flex items-center justify-end border-t border-(--border) pt-3 text-sm font-semibold text-(--primary)">
                         View Store
                         <ChevronRight size={17} className="ml-1" />
                       </div>
@@ -363,7 +348,7 @@ export default function UserHomePage() {
             <button
               type="button"
               onClick={goToAllStores}
-              className="flex items-center gap-2 rounded-xl  px-7 py-3 text-sm font-bold text-[#00A995] transition hover:bg-[#E4F7F3]"
+              className="flex items-center gap-2 rounded-xl  px-7 py-3 text-sm font-bold text-(--primary) transition hover:bg-(--surface-secondary)"
             >
               View More Stores
               <ChevronRight size={18} />
@@ -375,16 +360,16 @@ export default function UserHomePage() {
       {/* Service filter modal */}
       {filterVisible && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#142D46]/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-(--text-primary)/40 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setFilterVisible(false);
             }
           }}
         >
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-3xl bg-(--surface) p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-extrabold text-[#142D46]">
+              <h2 className="text-xl font-extrabold text-(--text-primary)">
                 Filter Stores
               </h2>
 
@@ -392,13 +377,13 @@ export default function UserHomePage() {
                 type="button"
                 aria-label="Close filter"
                 onClick={() => setFilterVisible(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F8FA] text-[#7B8798] hover:bg-[#E4F7F3]"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-(--background) text-(--text-secondary) hover:bg-(--surface-secondary)"
               >
                 <X size={19} />
               </button>
             </div>
 
-            <p className="mb-5 text-sm text-[#7B8798]">
+            <p className="mb-5 text-sm text-(--text-secondary)">
               Choose a service to discover matching stores.
             </p>
 
@@ -413,13 +398,13 @@ export default function UserHomePage() {
                     onClick={() => setSelectedService(service)}
                     className={`flex w-full items-center justify-between rounded-xl border px-4 py-4 text-left transition ${
                       active
-                        ? "border-[#00BFA5] bg-[#E4F7F3]"
-                        : "border-[#E7EDF1] bg-white hover:bg-[#F8FBFC]"
+                        ? "border-[#00BFA5] bg-(--surface-secondary)"
+                        : "border-(--border) bg-(--surface) hover:bg-(--surface-secondary)"
                     }`}
                   >
                     <span
                       className={`text-sm font-semibold ${
-                        active ? "text-[#008F75]" : "text-[#142D46]"
+                        active ? "text-(--primary-hover)" : "text-(--text-primary)"
                       }`}
                     >
                       {service}
@@ -429,11 +414,11 @@ export default function UserHomePage() {
                       className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                         active
                           ? "border-[#00A995] bg-[#00A995]"
-                          : "border-[#CBD5E1]"
+                          : "border-(--border)"
                       }`}
                     >
                       {active && (
-                        <span className="h-2 w-2 rounded-full bg-white" />
+                        <span className="h-2 w-2 rounded-full bg-(--surface)" />
                       )}
                     </span>
                   </button>
@@ -448,7 +433,7 @@ export default function UserHomePage() {
                   setSearchQuery("");
                   setSelectedService("All Services");
                 }}
-                className="h-12 flex-1 rounded-xl border border-[#E7EDF1] font-bold text-[#64748B] transition hover:bg-[#F5F8FA]"
+                className="h-12 flex-1 rounded-xl border border-(--border) font-bold text-(--text-secondary) transition hover:bg-(--background)"
               >
                 Reset
               </button>

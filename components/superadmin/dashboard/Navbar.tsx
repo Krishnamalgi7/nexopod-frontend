@@ -18,9 +18,11 @@ import {
   LogOut,
   Bell,
   ClipboardList,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
-
+import { useSuperAdminTheme } from "@/components/superadmin/dashboard/SuperAdminThemeProvider";
 import {
   getStoreProfileNotifications,
   markStoreProfileNotificationRead,
@@ -29,7 +31,7 @@ import {
 
 export default function Navbar() {
   const pathname = usePathname();
-
+  const { theme, toggleTheme } = useSuperAdminTheme();
   const router = useRouter();
 
   const [profileOpen, setProfileOpen] = useState(false);
@@ -75,10 +77,10 @@ export default function Navbar() {
   };
 
   const notificationRef = useClickOutside<HTMLDivElement>(() => {
-  if (notificationOpen) {
-    closeNotifications();
-  }
-});
+    if (notificationOpen) {
+      closeNotifications();
+    }
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -142,28 +144,33 @@ export default function Navbar() {
   const clearSession = useAuthStore((state) => state.clearSession);
 
   const handleLogout = () => {
-  setLogoutConfirmOpen(true);
-};
+    setLogoutConfirmOpen(true);
+  };
 
-const confirmLogout = () => {
-  clearSession();
-  window.location.href = "/";
-};
+  const confirmLogout = () => {
+    clearSession();
+    window.location.href = "/";
+  };
 
   const isAddStoreActive = pathname === "/superadmin/dashboard/add-store";
   const isStoresActive = pathname === "/superadmin/dashboard/stores";
-    const isStoreRequestsActive = pathname.startsWith("/superadmin/dashboard/store-requests");
+  const isStoreRequestsActive = pathname.startsWith(
+    "/superadmin/dashboard/store-requests",
+  );
 
   return (
     <header className="relative z-10 w-full px-4 pt-4">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full border border-[#e3eeee] bg-white/95 px-4 py-2 shadow-[0_5px_25px_rgba(18,61,74,0.08)] backdrop-blur-md sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full border border-(--border) bg-(--navbar) px-4 py-2 shadow-[0_5px_25px_rgba(18,61,74,0.08)] backdrop-blur-md sm:px-6">
         {/* Brand */}
-        <Link href="/superadmin/dashboard" className="flex shrink-0 items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#079d98] text-white">
+        <Link
+          href="/superadmin/dashboard"
+          className="flex shrink-0 items-center gap-2"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-(--primary) text-white">
             <Store size={20} />
           </span>
 
-          <span className="text-xl font-bold tracking-tight text-[#123d4a]">
+          <span className="text-xl font-bold tracking-tight text-(--text-primary)">
             NexoPod
           </span>
         </Link>
@@ -174,8 +181,8 @@ const confirmLogout = () => {
             href="/superadmin/dashboard"
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
               pathname === "/superadmin/dashboard"
-                ? "bg-[#079d98] text-white"
-                : "text-[#536b72] hover:bg-[#eaf7f5] hover:text-[#087d7b]"
+                ? "bg-(--primary) text-white"
+                : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
             }`}
           >
             <LayoutDashboard size={17} />
@@ -186,8 +193,8 @@ const confirmLogout = () => {
             href="/superadmin/dashboard/add-store"
             className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
               isAddStoreActive
-                ? "bg-[#079d98] text-white"
-                : "text-[#536b72] hover:bg-[#eaf7f5] hover:text-[#087d7b]"
+                ? "bg-(--primary) text-white"
+                : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
             }`}
           >
             <Plus size={17} />
@@ -198,20 +205,20 @@ const confirmLogout = () => {
             href="/superadmin/dashboard/stores"
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
               isStoresActive
-                ? "bg-[#079d98] text-white"
-                : "text-[#536b72] hover:bg-[#eaf7f5] hover:text-[#087d7b]"
+                ? "bg-(--primary) text-white"
+                : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
             }`}
           >
             <MapPinned size={17} />
             <span>Stores</span>
           </Link>
 
-                    <Link
+          <Link
             href="/superadmin/dashboard/store-requests"
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
               isStoreRequestsActive
-                ? "bg-[#079d98] text-white"
-                : "text-[#536b72] hover:bg-[#eaf7f5] hover:text-[#087d7b]"
+                ? "bg-(--primary) text-white"
+                : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
             }`}
           >
             <ClipboardList size={17} />
@@ -220,7 +227,7 @@ const confirmLogout = () => {
 
           <button
             type="button"
-            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-[#536b72] transition hover:bg-[#eaf7f5] hover:text-[#087d7b]"
+            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
           >
             <Zap size={17} />
             <span className="hidden md:inline">Phone Charging</span>
@@ -228,7 +235,7 @@ const confirmLogout = () => {
 
           <button
             type="button"
-            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-[#536b72] transition hover:bg-[#eaf7f5] hover:text-[#087d7b]"
+            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
           >
             <Clock3 size={17} />
             <span className="hidden md:inline">Pick Me Later</span>
@@ -236,6 +243,37 @@ const confirmLogout = () => {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            aria-pressed={theme === "dark"}
+            className={`relative flex h-9 w-[68px] shrink-0 items-center rounded-full p-1 transition-colors duration-300 ${
+              theme === "dark" ? "bg-(--border)" : "bg-(--surface-secondary)"
+            }`}
+          >
+            <Sun
+              size={16}
+              className={`absolute left-2.5 transition-colors ${
+                theme === "light" ? "text-(--primary)" : "text-(--text-secondary)"
+              }`}
+            />
+
+            <Moon
+              size={16}
+              className={`absolute right-2.5 transition-colors ${
+                theme === "dark" ? "text-(--primary)" : "text-(--text-secondary)"
+              }`}
+            />
+
+            <span
+              className={`absolute left-1 top-1 h-7 w-7 rounded-full bg-(--surface) shadow-md transition-transform duration-300 ${
+                theme === "dark" ? "translate-x-7" : "translate-x-0"
+              }`}
+            />
+          </button>
+
           {/* Store Profile Notifications */}
           <div className="relative" ref={notificationRef}>
             <button
@@ -248,33 +286,33 @@ const confirmLogout = () => {
 
                 setNotificationOpen(true);
               }}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#079d98] transition hover:bg-[#eaf8f6]"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-(--surface) text-(--primary) transition hover:bg-(--surface-secondary)"
               aria-label="Notifications"
               aria-expanded={notificationOpen}
             >
               <Bell size={21} strokeWidth={1.9} />
 
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#a3d900] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-(--surface) bg-[#a3d900] px-1 text-[10px] font-bold text-white">
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}
             </button>
 
             {notificationOpen && (
-              <div className="absolute right-0 top-full z-50 mt-3 w-[350px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#e3eeee] bg-white shadow-[0_12px_40px_rgba(18,61,74,0.16)]">
-                <div className="flex items-center justify-between border-b border-[#edf2f1] px-4 py-3">
+              <div className="absolute right-0 top-full z-50 mt-3 w-[350px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-[0_12px_40px_rgba(18,61,74,0.16)]">
+                <div className="flex items-center justify-between border-b border-(--border) px-4 py-3">
                   <div>
-                    <h3 className="text-sm font-bold text-[#123d4a]">
+                    <h3 className="text-sm font-bold text-(--text-primary)">
                       Notifications
                     </h3>
-                    <p className="text-xs text-[#829397]">
+                    <p className="text-xs text-(--text-secondary)">
                       Store profile update requests
                     </p>
                   </div>
 
                   {unreadCount > 0 && (
-                    <span className="rounded-full bg-[#e7f8f5] px-2.5 py-1 text-xs font-semibold text-[#079d98]">
+                    <span className="rounded-full bg-(--surface-secondary) px-2.5 py-1 text-xs font-semibold text-(--primary)">
                       {unreadCount} new
                     </span>
                   )}
@@ -282,7 +320,7 @@ const confirmLogout = () => {
 
                 <div className="max-h-[380px] overflow-y-auto">
                   {notificationLoading ? (
-                    <p className="px-4 py-8 text-center text-sm text-[#829397]">
+                    <p className="px-4 py-8 text-center text-sm text-(--text-secondary)">
                       Loading notifications...
                     </p>
                   ) : notificationError ? (
@@ -291,11 +329,11 @@ const confirmLogout = () => {
                     </p>
                   ) : notifications.length === 0 ? (
                     <div className="px-4 py-10 text-center">
-                      <Bell size={26} className="mx-auto mb-2 text-[#b5c6c5]" />
-                      <p className="text-sm font-medium text-[#123d4a]">
+                      <Bell size={26} className="mx-auto mb-2 text-(--text-secondary)" />
+                      <p className="text-sm font-medium text-(--text-primary)">
                         You're all caught up
                       </p>
-                      <p className="mt-1 text-xs text-[#829397]">
+                      <p className="mt-1 text-xs text-(--text-secondary)">
                         New store requests will appear here.
                       </p>
                     </div>
@@ -303,25 +341,25 @@ const confirmLogout = () => {
                     notifications.map((notification) => (
                       <div
                         key={notification._id}
-                        className={`border-b border-[#edf2f1] px-4 py-3 transition hover:bg-[#f7fbfa] ${
-                          !notification.isRead ? "bg-[#f4fbfa]" : ""
+                        className={`border-b border-(--border) px-4 py-3 transition hover:bg-(--surface-secondary) ${
+                          !notification.isRead ? "bg-(--surface-secondary)" : ""
                         }`}
                       >
                         <div className="flex items-start gap-2">
                           {!notification.isRead && (
-                            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#079d98]" />
+                            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-(--primary)" />
                           )}
 
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-[#123d4a]">
+                            <p className="text-sm font-semibold text-(--text-primary)">
                               {notification.title}
                             </p>
 
-                            <p className="mt-1 text-xs leading-5 text-[#70858a]">
+                            <p className="mt-1 text-xs leading-5 text-(--text-secondary)">
                               {notification.message}
                             </p>
 
-                            <p className="mt-1 text-[11px] text-[#9aabad]">
+                            <p className="mt-1 text-[11px] text-(--text-secondary)">
                               {new Date(
                                 notification.createdAt,
                               ).toLocaleString()}
@@ -336,7 +374,7 @@ const confirmLogout = () => {
                                   `/superadmin/dashboard/stores/review/${notification.requestId}`,
                                 );
                               }}
-                              className="mt-2 text-xs font-semibold text-[#079d98] hover:text-[#067f7b]"
+                              className="mt-2 text-xs font-semibold text-(--primary) hover:text-(--primary-hover)"
                             >
                               View Store →
                             </button>
@@ -347,14 +385,14 @@ const confirmLogout = () => {
                   )}
                 </div>
 
-                <div className="border-t border-[#edf2f1] px-4 py-3">
+                <div className="border-t border-(--border) px-4 py-3">
                   <button
                     type="button"
                     onClick={() => {
                       closeNotifications();
                       router.push("/superadmin/dashboard/store-requests");
                     }}
-                    className="w-1/2 rounded-3xl bg-[#eaf7f5] px-4 py-2.5 text-sm font-semibold text-[#079d98] transition hover:bg-[#d9f1ed]"
+                    className="w-1/2 rounded-3xl bg-(--surface-secondary) px-4 py-2.5 text-sm font-semibold text-(--primary) transition hover:bg-(--surface-secondary)"
                   >
                     All Requests
                   </button>
@@ -370,24 +408,24 @@ const confirmLogout = () => {
               aria-label="Profile"
               aria-expanded={profileOpen}
               onClick={() => setProfileOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e3eceb] text-[#087d7b] transition hover:bg-[#eaf7f5]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-(--border) text-(--primary) transition hover:bg-(--surface-secondary)"
             >
               <UserRound size={19} />
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-14 z-50 w-40 rounded-2xl border border-[#e3edeb] bg-white p-4 shadow-xl">
+              <div className="absolute right-0 top-14 z-50 w-40 rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-xl">
                 <div className="mb-3">
-                  <p className="font-semibold text-[#123d4a]">
+                  <p className="font-semibold text-(--text-primary)">
                     {user?.name || "Store Creator"}
                   </p>
 
-                  <p className="mt-1 text-sm text-[#70858a]">
+                  <p className="mt-1 text-sm text-(--text-secondary)">
                     {user?.phone || "Phone number unavailable"}
                   </p>
                 </div>
 
-                <div className="border-t border-[#e3edeb] pt-3">
+                <div className="border-t border-(--border) pt-3">
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -402,7 +440,7 @@ const confirmLogout = () => {
           </div>
         </div>
       </div>
-       {logoutConfirmOpen && (
+      {logoutConfirmOpen && (
         <ConfirmationModal
           title="Confirm Logout"
           description="Are you sure you want to log out of your Super Admin account?"

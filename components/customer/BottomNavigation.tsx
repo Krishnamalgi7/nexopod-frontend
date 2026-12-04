@@ -26,7 +26,7 @@ export default function BottomNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 rounded-full border border-white/80 bg-white/95 p-2 shadow-[0_8px_30px_rgba(20,45,70,0.16)] backdrop-blur-xl">
+    <nav className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 rounded-full border border-(--border) bg-(--navbar) p-2 shadow-[0_8px_30px_rgba(20,45,70,0.16)] backdrop-blur-xl">
       <div className="flex h-[64px] w-full items-center justify-around">
         {navigation.map((item) => {
           const active = pathname === item.href;
@@ -34,9 +34,10 @@ export default function BottomNavigation() {
 
           const className = [
             "flex h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 transition-all duration-200",
+
             active
-              ? "bg-[#E4F7F3] text-[#00BFA5]"
-              : "text-[#7B8798] hover:bg-[#F5F8FA] hover:text-[#142D46]",
+              ? "bg-(--surface-secondary) text-(--primary)"
+              : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary)",
           ].join(" ");
 
           if (!item.href) {

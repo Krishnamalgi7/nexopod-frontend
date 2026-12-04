@@ -129,12 +129,12 @@ export default function StoreRequestsPage() {
   const statusCounts = data?.statusCounts;
 
   return (
-    <main className="min-h-screen bg-[#f5f9f8] px-4 py-8 text-[#123d4a] sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-(--background) px-4 py-8 text-(--text-primary) sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <button
           type="button"
           onClick={() => router.push("/superadmin/dashboard")}
-          className="mb-7 flex items-center gap-2 text-sm font-medium text-[#536b72] hover:text-[#079d98]"
+          className="mb-7 flex items-center gap-2 text-sm font-medium text-(--text-secondary) hover:text-(--primary)"
         >
           <ArrowLeft size={18} />
           Back to dashboard
@@ -142,14 +142,14 @@ export default function StoreRequestsPage() {
 
         {/* Heading */}
         <div className="mb-7">
-          <div className="mb-2 flex items-center gap-2 text-[#079d98]">
+          <div className="mb-2 flex items-center gap-2 text-(--primary)">
             <ClipboardList size={20} />
             <span className="text-sm font-semibold">Store Management</span>
           </div>
 
           <h1 className="text-2xl font-bold sm:text-3xl">Review Requests</h1>
 
-          <p className="mt-2 text-sm text-[#829397]">
+          <p className="mt-2 text-sm text-(--text-secondary)">
             Manage store update requests submitted by shop owners.
           </p>
         </div>
@@ -169,8 +169,8 @@ export default function StoreRequestsPage() {
                   onClick={() => handleStatusChange(tab.value)}
                   className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
                     isActive
-                      ? "border-[#079d98] bg-[#079d98] text-white shadow-sm"
-                      : "border-[#e1ebea] bg-white text-[#536b72] hover:border-[#a9dcd5] hover:bg-[#f0faf8]"
+                      ? "border-(--primary) bg-(--primary) text-white shadow-sm"
+                      : "border-(--border) bg-(--surface) text-(--text-secondary) hover:border-(--primary) hover:bg-(--surface-secondary)"
                   }`}
                 >
                   <Icon size={15} />
@@ -179,8 +179,8 @@ export default function StoreRequestsPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs ${
                         isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-[#edf4f3] text-[#536b72]"
+                          ? "bg-(--surface)/20 text-white"
+                          : "bg-(--surface-secondary) text-(--text-secondary)"
                       }`}
                     >
                       {count}
@@ -196,16 +196,16 @@ export default function StoreRequestsPage() {
             onChange={setSearch}
             placeholder="Search by store name or ID..."
             className="w-full xl:max-w-xs"
-            inputClassName="rounded-full border-[#dfe9e7] py-3 pl-10 text-sm placeholder:text-[#9aa9aa] focus:border-[#079d98] focus:ring-[#079d98]/10"
+            inputClassName="rounded-full border-(--border) py-3 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:border-(--primary) focus:ring-(--primary)/10"
           />
         </div>
 
         {/* Request Table */}
-        <section className="overflow-hidden rounded-2xl border border-[#e3edeb] bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left">
-              <thead className="bg-[#f0f6f5]">
-                <tr className="text-xs font-bold text-[#536b72]">
+              <thead className="bg-(--surface-secondary)">
+                <tr className="text-xs font-bold text-(--text-secondary)">
                   <th className="px-6 py-4">Store</th>
                   <th className="px-6 py-4">Requested Changes</th>
                   <th className="px-6 py-4">Requested On</th>
@@ -229,7 +229,7 @@ export default function StoreRequestsPage() {
                       <button
                         type="button"
                         onClick={loadRequests}
-                        className="mt-4 rounded-lg bg-[#079d98] px-4 py-2 text-sm font-semibold text-white hover:bg-[#078b86]"
+                        className="mt-4 rounded-lg bg-(--primary) px-4 py-2 text-sm font-semibold text-white hover:bg-(--primary-hover)"
                       >
                         Try Again
                       </button>
@@ -242,19 +242,19 @@ export default function StoreRequestsPage() {
                     return (
                       <tr
                         key={request._id}
-                        className="transition hover:bg-[#f9fcfb]"
+                        className="transition hover:bg-(--surface-secondary)"
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf7f5] text-[#079d98]">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
                               <Store size={20} />
                             </div>
 
                             <div>
-                              <p className="font-semibold text-[#123d4a]">
+                              <p className="font-semibold text-(--text-primary)">
                                 {storeName}
                               </p>
-                              <p className="mt-1 text-xs text-[#829397]">
+                              <p className="mt-1 text-xs text-(--text-secondary)">
                                 ID: {request.storeId?._id || "Unavailable"}
                               </p>
                             </div>
@@ -262,16 +262,16 @@ export default function StoreRequestsPage() {
                         </td>
 
                         <td className="max-w-[260px] px-6 py-4">
-                          <p className="text-sm text-[#536b72]">
+                          <p className="text-sm text-(--text-primary)">
                             {getRequestedChanges(request)}
                           </p>
                         </td>
 
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-2 text-sm text-[#536b72]">
+                          <div className="flex items-center gap-2 text-sm text-(--text-primary)">
                             <CalendarDays
                               size={16}
-                              className="shrink-0 text-[#829397]"
+                              className="shrink-0 text-(--text-secondary)"
                             />
                             {formatDate(request.createdAt)}
                           </div>
@@ -291,8 +291,8 @@ export default function StoreRequestsPage() {
                             }
                             className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition ${
                               request.status === "pending"
-                                ? "bg-[#079d98] text-white hover:bg-[#078b86]"
-                                : "border border-[#dce8e6] bg-white text-[#123d4a] hover:border-[#079d98] hover:text-[#079d98]"
+                                ? "bg-(--primary) text-white hover:bg-(--primary-hover)"
+                                : "border border-(--border) bg-(--surface) text-(--text-primary) hover:border-(--primary) hover:text-(--primary)"
                             }`}
                           >
                             <Eye size={15} />
@@ -309,7 +309,7 @@ export default function StoreRequestsPage() {
                         size={32}
                         className="mx-auto text-[#b4c6c3]"
                       />
-                      <p className="mt-3 font-semibold text-[#536b72]">
+                      <p className="mt-3 font-semibold text-(--text-secondary)">
                         No requests found
                       </p>
                       <p className="mt-1 text-sm text-[#9aa9aa]">
@@ -324,18 +324,18 @@ export default function StoreRequestsPage() {
 
           {/* Pagination */}
           {!loading && !error && data && data.total > 0 && (
-            <div className="flex flex-col justify-between gap-3 border-t border-[#edf2f1] px-5 py-4 sm:flex-row sm:items-center">
-              <p className="text-sm text-[#829397]">
+            <div className="flex flex-col justify-between gap-3 border-t border-(--border) px-5 py-4 sm:flex-row sm:items-center">
+              <p className="text-sm text-(--text-secondary)">
                 Showing{" "}
-                <span className="font-semibold text-[#536b72]">
+                <span className="font-semibold text-(--text-secondary)">
                   {(data.page - 1) * data.limit + 1}
                 </span>{" "}
                 to{" "}
-                <span className="font-semibold text-[#536b72]">
+                <span className="font-semibold text-(--text-secondary)">
                   {Math.min(data.page * data.limit, data.total)}
                 </span>{" "}
                 of{" "}
-                <span className="font-semibold text-[#536b72]">
+                <span className="font-semibold text-(--text-secondary)">
                   {data.total}
                 </span>{" "}
                 requests
@@ -346,12 +346,12 @@ export default function StoreRequestsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((current) => current - 1)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#dfe9e7] text-[#536b72] transition hover:bg-[#eff8f6] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft size={18} />
                 </button>
 
-                <span className="px-2 text-sm font-semibold text-[#536b72]">
+                <span className="px-2 text-sm font-semibold text-(--text-secondary)">
                   Page {data.page} of {Math.max(data.totalPages, 1)}
                 </span>
 
@@ -359,7 +359,7 @@ export default function StoreRequestsPage() {
                   type="button"
                   disabled={page >= data.totalPages}
                   onClick={() => setPage((current) => current + 1)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#dfe9e7] text-[#536b72] transition hover:bg-[#eff8f6] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronRight size={18} />
                 </button>

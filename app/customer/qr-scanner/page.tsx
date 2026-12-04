@@ -154,35 +154,35 @@ export default function CustomerQRScannerPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#F5F8FA] px-4 pb-28 pt-5 text-[#142D46]">
+    <main className="min-h-screen bg-(--background) px-4 pb-28 pt-5 text-(--text-primary)">
       <div className="mx-auto w-full max-w-xl">
         <header className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.back()}
             aria-label="Go back"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-(--surface) text-(--text-primary) shadow-sm"
           >
             <ArrowLeft size={21} />
           </button>
 
           <div>
             <h1 className="text-xl font-bold">Scan Store QR</h1>
-            <p className="text-xs text-[#7B8798]">
+            <p className="text-xs text-(--text-secondary)">
               Scan the QR code available at the shop
             </p>
           </div>
         </header>
 
-        <section className="mt-7 rounded-3xl bg-white p-5 shadow-sm sm:p-6">
+        <section className="mt-7 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
           <div className="text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E4F7F3]">
-              <ScanQrCode size={30} className="text-[#00BFA5]" />
+              <ScanQrCode size={30} className="text-(--primary)" />
             </div>
 
             <h2 className="mt-4 text-lg font-bold">Scan to Visit Store</h2>
 
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-(--text-secondary)">
               Position the shop's NexoPod QR code inside the scanning area.
               We'll take you directly to its store details.
             </p>
@@ -205,7 +205,7 @@ export default function CustomerQRScannerPage() {
 
             {cameraReady && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="h-[250px] w-[250px] rounded-2xl border-2 border-[#00BFA5] shadow-[0_0_0_999px_rgba(20,45,70,0.18)]" />
+                <div className="h-[250px] w-[250px] rounded-2xl border-2 border-(--primary) shadow-[0_0_0_999px_rgba(20,45,70,0.18)]" />
               </div>
             )}
           </div>
@@ -220,7 +220,7 @@ export default function CustomerQRScannerPage() {
               <button
                 type="button"
                 onClick={handleRetry}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#142D46] px-4 py-3 text-sm font-semibold text-white"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-(--primary) px-4 py-3 text-sm font-semibold text-white transition hover:bg-(--primary-hover)"
               >
                 <RefreshCw size={16} />
                 Try Again
@@ -229,14 +229,14 @@ export default function CustomerQRScannerPage() {
           )}
 
           {!error && cameraReady && (
-            <div className="mt-5 flex items-center justify-center gap-2 text-sm font-medium text-[#168B78]">
+            <div className="mt-5 flex items-center justify-center gap-2 text-sm font-medium text-(--primary)">
               <Camera size={17} />
               Camera is ready. Scan a store QR code.
             </div>
           )}
         </section>
 
-        <p className="mt-5 text-center text-xs leading-5 text-[#7B8798]">
+        <p className="mt-5 text-center text-xs leading-5 text-(--text-secondary)">
           Camera access is required to scan the store QR code. Allow camera
           permission when your browser asks.
         </p>

@@ -56,6 +56,16 @@ export default function HomePage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-(--background) text-(--text-primary)">
+      
+      {/* Premium soft abstract background */}
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[550px] w-[550px] rounded-full bg-(--primary)/20 blur-[100px]" />
+
+      <div className="pointer-events-none absolute -right-40 top-[25%] h-[600px] w-[600px] rounded-full bg-(--primary)/15 blur-[120px]" />
+
+      <div className="pointer-events-none absolute -bottom-48 left-[25%] h-[500px] w-[500px] rounded-full bg-(--primary)/10 blur-[110px]" />
+
+      <div className="pointer-events-none absolute left-[45%] top-[10%] h-[250px] w-[250px] rounded-full bg-(--primary)/10 blur-[90px]" />
+
       {/* Background decorations */}
       <div className="pointer-events-none absolute -left-40 top-[58%] h-80 w-80 rounded-full bg-(--surface-secondary) blur-3xl" />
       <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-(--surface-secondary) blur-3xl" />

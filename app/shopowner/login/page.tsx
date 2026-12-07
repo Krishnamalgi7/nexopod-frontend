@@ -175,12 +175,23 @@ export default function ShopOwnerLoginPage() {
     }
   };
 
-  return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#DDFBF5] via-[#F8FFFD] to-[#D5F8F1]">
-      {/* Decorative background */}
-      <div className="pointer-events-none absolute -left-32 -top-40 h-[420px] w-[650px] -rotate-12 rounded-[50%] border-[35px] border-[#8DEDE0]/40" />
-      <div className="pointer-events-none absolute -bottom-64 -right-32 h-[450px] w-[700px] rotate-[-15deg] rounded-[50%] border-[45px] border-[#8DEDE0]/30" />
+  useEffect(() => {
+  const savedTheme = localStorage.getItem("nexopod-landing-theme");
 
+  if (savedTheme === "light" || savedTheme === "dark") {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+}, []);
+
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-(--background)">
+      {/* Visible soft abstract background */}
+<div className="pointer-events-none absolute -left-30 -top-60 h-[460px] w-[460px] rounded-full bg-(--primary)/20 blur-2xl" />
+
+<div className="pointer-events-none absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full bg-(--primary)/20 blur-2xl" />
+
+<div className="pointer-events-none absolute right-[35%] top-[15%] h-[220px] w-[220px] rounded-full bg-(--primary)/10 blur-2xl" />
+      
       <div className="relative z-10 mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 items-center gap-8 px-5 py-10 lg:grid-cols-2 lg:gap-12 lg:px-12">
         {/* Left illustration */}
         <section className="flex items-center justify-center">
@@ -199,31 +210,31 @@ export default function ShopOwnerLoginPage() {
         {/* Right login section */}
         <section className="mx-auto w-full max-w-[600px]">
           <div className="mb-9 text-center">
-            <h1 className="text-4xl font-extrabold tracking-tight text-[#142D46] sm:text-5xl">
-              Nexo<span className="text-[#00BFA5]">Pod</span>
+            <h1 className="text-4xl font-extrabold tracking-tight text-(--text-primary) sm:text-5xl">
+              Nexo<span className="text-(--primary)">Pod</span>
             </h1>
 
-            <h2 className="mt-7 text-2xl font-extrabold text-[#142D46] sm:text-3xl">
+            <h2 className="mt-7 text-2xl font-extrabold text-(--text-primary) sm:text-3xl">
               Shop Owner Login
             </h2>
 
-            <p className="mt-3 text-base text-[#64748B] sm:text-lg">
+            <p className="mt-3 text-base text-(--text-secondary) sm:text-lg">
               Welcome back! Sign in to manage your store.
             </p>
           </div>
 
-          <div className="rounded-[26px] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(20,75,80,0.10)] backdrop-blur-sm sm:p-8">
+          <div className="rounded-[26px] border border-(--border) bg-(--surface) p-5 shadow-[0_18px_55px_rgba(20,75,80,0.10)] backdrop-blur-sm sm:p-8">
             <form onSubmit={handleSubmit}>
-              <label className="mb-3 block text-lg font-semibold text-[#142D46]">
+              <label className="mb-3 block text-lg font-semibold text-(--text-primary)">
                 Mobile Number
               </label>
 
-              <div className="mb-7 flex h-[72px] items-center rounded-2xl border border-[#DCE5EC] bg-white px-5 transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/10">
-                <Smartphone size={24} className="shrink-0 text-[#00BFA5]" />
+              <div className="mb-7 flex h-[72px] items-center rounded-2xl border border-(--border) bg-(--surface) px-5 transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/10">
+                <Smartphone size={24} className="shrink-0 text-(--primary)" />
 
-                <span className="ml-5 font-bold text-[#142D46]">+91</span>
+                <span className="ml-5 font-bold text-(--text-primary)">+91</span>
 
-                <div className="mx-5 h-9 w-px bg-[#DCE5EC]" />
+                <div className="mx-5 h-9 w-px bg-(--border)" />
 
                 <input
                   type="tel"
@@ -241,20 +252,20 @@ export default function ShopOwnerLoginPage() {
                   }}
                   placeholder="Enter mobile number"
                   maxLength={10}
-                  className="w-full bg-transparent text-base text-[#142D46] outline-none placeholder:text-[#9AA9B8]"
+                  className="w-full bg-transparent text-base text-(--text-primary) outline-none placeholder:text-(--text-secondary)"
                 />
               </div>
 
               {otpRequested && (
                 <>
-                  <label className="mb-3 block text-lg font-semibold text-[#142D46]">
+                  <label className="mb-3 block text-lg font-semibold text-(--text-primary)">
                     One-Time Password
                   </label>
 
-                  <div className="mb-3 flex h-[72px] items-center rounded-2xl border border-[#DCE5EC] bg-white px-5 transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/10">
+                  <div className="mb-3 flex h-[72px] items-center rounded-2xl border border-(--border) bg-(--surface) px-5 transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/10">
                     <LockKeyhole
                       size={23}
-                      className="shrink-0 text-[#00BFA5]"
+                      className="shrink-0 text-(--primary)"
                     />
 
                     <input
@@ -269,15 +280,15 @@ export default function ShopOwnerLoginPage() {
                       }
                       placeholder="Enter 4-digit OTP"
                       maxLength={4}
-                      className="ml-4 w-full bg-transparent text-base tracking-[5px] text-[#142D46] outline-none placeholder:tracking-normal placeholder:text-[#9AA9B8]"
+                      className="ml-4 w-full bg-transparent text-base tracking-[5px] text-(--text-primary) outline-none placeholder:tracking-normal placeholder:text-(--text-secondary)"
                     />
                   </div>
 
                   <div className="mb-7 flex items-center justify-between gap-2">
                     {secondsRemaining > 0 ? (
-                      <p className="text-sm text-[#64748B]">
+                      <p className="text-sm text-(--text-secondary)">
                         OTP expires in{" "}
-                        <span className="font-bold text-[#00BFA5]">
+                        <span className="font-bold text-(--primary)">
                           {formattedTime}
                         </span>
                       </p>
@@ -288,14 +299,14 @@ export default function ShopOwnerLoginPage() {
                     )}
 
                     <div className="mb-7 flex items-center justify-between gap-2">
-                      <p className="text-sm text-[#64748B]">
+                      <p className="text-sm text-(--text-secondary)">
                         Didn't receive the OTP?
                       </p>
 
                       {resendSeconds > 0 ? (
-                        <p className="text-sm font-medium text-[#64748B]">
+                        <p className="text-sm font-medium text-(--text-secondary)">
                           Request again in{" "}
-                          <span className="font-bold text-[#00BFA5]">
+                          <span className="font-bold text-(--primary)">
                             {resendSeconds}s
                           </span>
                         </p>
@@ -304,7 +315,7 @@ export default function ShopOwnerLoginPage() {
                           type="button"
                           onClick={handleSendOtp}
                           disabled={loading || secondsRemaining <= 0}
-                          className="text-sm font-bold text-[#00A985] hover:underline disabled:opacity-50"
+                          className="text-sm font-bold text-(--primary) hover:underline disabled:opacity-50"
                         >
                           Resend OTP
                         </button>
@@ -317,7 +328,7 @@ export default function ShopOwnerLoginPage() {
               <button
                 type="submit"
                 disabled={loading || (otpRequested && secondsRemaining <= 0)}
-                className="flex h-[70px] w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-[#00BFA5] to-[#00AA91] text-lg font-bold text-white shadow-lg shadow-[#00BFA5]/20 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-[70px] w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-(--primary) to-(--primary) text-lg font-bold text-white shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -341,8 +352,8 @@ export default function ShopOwnerLoginPage() {
           </div>
 
           <div className="mt-9 flex items-center justify-center gap-3">
-            <ShieldCheck size={24} className="text-[#00BFA5]" />
-            <p className="text-base font-medium text-[#52647D]">
+            <ShieldCheck size={24} className="text-(--primary)" />
+            <p className="text-base font-medium text-(--text-secondary)">
               Secure Shop Owner Access
             </p>
           </div>

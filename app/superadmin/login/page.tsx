@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -66,14 +65,29 @@ export default function LoginPage() {
     }
   };
 
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("nexopod-landing-theme");
+
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+  }, []);
+
   return (
     <AuthLayout mode="login">
+      {/* Visible soft abstract background */}
+<div className="pointer-events-none absolute -left-30 -top-60 h-[460px] w-[460px] rounded-full bg-(--primary)/20 blur-2xl" />
+
+<div className="pointer-events-none absolute -bottom-100 -right-38 h-[500px] w-[500px] rounded-full bg-(--primary)/20 blur-2xl" />
+
+<div className="pointer-events-none absolute right-[35%] top-[15%] h-[220px] w-[220px] rounded-full bg-(--primary)/10 blur-2xl" />
+
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#142D46] sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-(--text-primary) sm:text-4xl">
           Welcome back
         </h1>
 
-        <p className="mt-2 text-base leading-relaxed text-[#697589]">
+        <p className="mt-2 text-base leading-relaxed text-(--text-secondary)">
           Sign in to manage stores, approvals, and platform settings.
         </p>
       </div>
@@ -83,13 +97,13 @@ export default function LoginPage() {
         <div>
           <label
             htmlFor="phone"
-            className="mb-2 block text-sm font-semibold text-[#142D46]"
+            className="mb-2 block text-sm font-semibold text-(--text-primary)"
           >
             Phone number
           </label>
 
-          <div className="flex w-full overflow-hidden rounded-xl border border-[#D5DDE5] transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/15">
-            <span className="flex items-center border-r border-[#D5DDE5] bg-[#F7F9FB] px-5 text-base font-medium text-[#142D46]">
+          <div className="flex w-full overflow-hidden rounded-xl border border-(--border) transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/15">
+            <span className="flex items-center border-r border-(--border) bg-(--surface-secondary) px-5 text-base font-medium text-(--text-primary)">
               +91
             </span>
 
@@ -107,7 +121,7 @@ export default function LoginPage() {
               pattern="[0-9]{10}"
               inputMode="numeric"
               autoComplete="tel-national"
-              className="w-full bg-white px-4 py-4 text-base text-[#142D46] outline-none placeholder:text-[#929AAA]"
+              className="w-full bg-(--surface) px-4 py-4 text-base text-(--text-primary) outline-none placeholder:text-(--text-secondary)"
             />
           </div>
         </div>
@@ -116,12 +130,12 @@ export default function LoginPage() {
         <div>
           <label
             htmlFor="password"
-            className="mb-2 block text-sm font-semibold text-[#142D46]"
+            className="mb-2 block text-sm font-semibold text-(--text-primary)"
           >
             Password
           </label>
 
-          <div className="flex w-full items-center overflow-hidden rounded-xl border border-[#D5DDE5] transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/15">
+          <div className="flex w-full items-center overflow-hidden rounded-xl border border-(--border) transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/15">
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -130,13 +144,13 @@ export default function LoginPage() {
               placeholder="Enter your password"
               required
               autoComplete="current-password"
-              className="w-full bg-white px-4 py-4 text-base text-[#142D46] outline-none placeholder:text-[#929AAA]"
+              className="w-full bg-(--surface) px-4 py-4 text-base text-(--text-primary) outline-none placeholder:text-(--text-secondary)"
             />
 
             <button
               type="button"
               onClick={() => setShowPassword((previous) => !previous)}
-              className="px-4 text-[#7B8798] transition hover:text-[#00A58D]"
+              className="px-4 text-(--text-secondary) transition hover:text-(--text-primary)"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
@@ -165,7 +179,7 @@ export default function LoginPage() {
       </form>
 
       {registrationOpen && (
-        <p className="mt-6 text-center text-sm text-[#697589]">
+        <p className="mt-6 text-center text-sm text-(--text-secondary)">
           Don't have an account?{" "}
           <Link
             href="/superadmin/signup"

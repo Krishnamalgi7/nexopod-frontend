@@ -93,6 +93,12 @@ export default function ShopOwnerLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
+  if (pathname === "/shopowner/login") {
+    return <>{children}</>;
+  }
+
   return (
     <ShopOwnerThemeProvider>
       <ShopOwnerLayoutContent>{children}</ShopOwnerLayoutContent>

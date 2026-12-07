@@ -36,7 +36,7 @@ export default function BottomNavigation() {
             "flex h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 transition-all duration-200",
 
             active
-              ? "bg-(--surface-secondary) text-(--primary)"
+              ? "bg-(--surface-secondary) text-(--primary) ring-1 ring-(--primary)/25 shadow-sm"
               : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary)",
           ].join(" ");
 

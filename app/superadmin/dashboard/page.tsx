@@ -45,9 +45,9 @@ export default function DashboardPageClient() {
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-(--primary)">
               Your workspace
             </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
               Welcome to NexoPod
-            </h1>
+            </h2>
             <p className="mt-3 text-sm text-(--text-secondary) sm:text-base">
               Manage your stores and keep everything organised.
             </p>

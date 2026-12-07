@@ -8,6 +8,7 @@ import { LockKeyhole, Smartphone, ShieldCheck, ArrowRight } from "lucide-react";
 import {
   sendShopOwnerOtp,
   verifyShopOwnerOtp,
+  getShopOwnerOtpStatus,
 } from "@/services/shopowner/authService";
 import LoadingState from "@/components/common/LoadingState";
 
@@ -20,6 +21,7 @@ export default function ShopOwnerLoginPage() {
   const [secondsRemaining, setSecondsRemaining] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(30);
 
   useEffect(() => {
     if (!otpRequested || secondsRemaining <= 0) return;
@@ -31,9 +33,77 @@ export default function ShopOwnerLoginPage() {
     return () => clearInterval(timer);
   }, [otpRequested, secondsRemaining]);
 
+  // Restore an active OTP session after page refresh.
+  useEffect(() => {
+    const savedPhone = sessionStorage.getItem("shopOwnerOtpPhone");
+
+    if (!savedPhone || !/^[0-9]{10}$/.test(savedPhone)) {
+      return;
+    }
+
+    let isMounted = true;
+
+    const restoreOtpSession = async () => {
+      setLoading(true);
+      setMobileNumber(savedPhone);
+
+      try {
+        const result = await getShopOwnerOtpStatus(savedPhone);
+
+        if (!isMounted) return;
+
+        if (result.otpActive && result.expiresIn > 0) {
+          setOtpRequested(true);
+          setSecondsRemaining(result.expiresIn);
+        } else {
+          sessionStorage.removeItem("shopOwnerOtpPhone");
+          setOtpRequested(false);
+          setSecondsRemaining(0);
+        }
+      } catch (error) {
+        if (!isMounted) return;
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Unable to restore OTP session.",
+        );
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    restoreOtpSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const formattedTime = `${Math.floor(secondsRemaining / 60)
     .toString()
     .padStart(2, "0")}:${(secondsRemaining % 60).toString().padStart(2, "0")}`;
+
+  // Resend OTP becomes available after 30 seconds.
+  useEffect(() => {
+    if (!otpRequested || resendSeconds <= 0) return;
+
+    const timer = setTimeout(() => {
+      setResendSeconds((previous) => previous - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [otpRequested, resendSeconds]);
+
+  // Return to phone entry when the OTP expires.
+  useEffect(() => {
+    if (!otpRequested || secondsRemaining > 0) return;
+
+    setOtpRequested(false);
+    sessionStorage.removeItem("shopOwnerOtpPhone");
+  }, [otpRequested, secondsRemaining]);
 
   const handleSendOtp = async () => {
     if (!/^[0-9]{10}$/.test(mobileNumber)) {
@@ -47,9 +117,12 @@ export default function ShopOwnerLoginPage() {
     try {
       const result = await sendShopOwnerOtp(mobileNumber);
 
+      sessionStorage.setItem("shopOwnerOtpPhone", mobileNumber);
+
       setOtpRequested(true);
       setOtp("");
       setSecondsRemaining(result.expiresIn || 120);
+      setResendSeconds(30);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to send OTP.");
     } finally {
@@ -73,6 +146,8 @@ export default function ShopOwnerLoginPage() {
 
     try {
       const result = await verifyShopOwnerOtp(mobileNumber, otp);
+
+      sessionStorage.removeItem("shopOwnerOtpPhone");
 
       setToken(result.token);
 
@@ -122,7 +197,7 @@ export default function ShopOwnerLoginPage() {
         </section>
 
         {/* Right login section */}
-        <section className="mx-auto w-full max-w-[650px]">
+        <section className="mx-auto w-full max-w-[600px]">
           <div className="mb-9 text-center">
             <h1 className="text-4xl font-extrabold tracking-tight text-[#142D46] sm:text-5xl">
               Nexo<span className="text-[#00BFA5]">Pod</span>
@@ -137,7 +212,7 @@ export default function ShopOwnerLoginPage() {
             </p>
           </div>
 
-          <div className="rounded-[30px] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(20,75,80,0.10)] backdrop-blur-sm sm:p-10">
+          <div className="rounded-[26px] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(20,75,80,0.10)] backdrop-blur-sm sm:p-8">
             <form onSubmit={handleSubmit}>
               <label className="mb-3 block text-lg font-semibold text-[#142D46]">
                 Mobile Number
@@ -212,16 +287,29 @@ export default function ShopOwnerLoginPage() {
                       </p>
                     )}
 
-                    {secondsRemaining <= 0 && (
-                      <button
-                        type="button"
-                        onClick={handleSendOtp}
-                        disabled={loading}
-                        className="text-sm font-bold text-[#00A985] hover:underline disabled:opacity-50"
-                      >
-                        Resend OTP
-                      </button>
-                    )}
+                    <div className="mb-7 flex items-center justify-between gap-2">
+                      <p className="text-sm text-[#64748B]">
+                        Didn't receive the OTP?
+                      </p>
+
+                      {resendSeconds > 0 ? (
+                        <p className="text-sm font-medium text-[#64748B]">
+                          Request again in{" "}
+                          <span className="font-bold text-[#00BFA5]">
+                            {resendSeconds}s
+                          </span>
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleSendOtp}
+                          disabled={loading || secondsRemaining <= 0}
+                          className="text-sm font-bold text-[#00A985] hover:underline disabled:opacity-50"
+                        >
+                          Resend OTP
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </>
               )}
@@ -229,7 +317,7 @@ export default function ShopOwnerLoginPage() {
               <button
                 type="submit"
                 disabled={loading || (otpRequested && secondsRemaining <= 0)}
-                className="flex h-[76px] w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-[#00BFA5] to-[#00AA91] text-lg font-bold text-white shadow-lg shadow-[#00BFA5]/20 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-[70px] w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-[#00BFA5] to-[#00AA91] text-lg font-bold text-white shadow-lg shadow-[#00BFA5]/20 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>

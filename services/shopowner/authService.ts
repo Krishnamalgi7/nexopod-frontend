@@ -8,7 +8,6 @@ interface ApiResponse<T> {
 }
 
 interface ShopOwnerAuthData {
-  role: string;
   token: string;
   store: {
     isActive: boolean;
@@ -28,7 +27,7 @@ const readResponse = async <T>(response: Response): Promise<ApiResponse<T>> => {
 
 export const sendShopOwnerOtp = async (phone: string) => {
   const response = await fetch(
-    `${API_BASE_URL}/api/role-auth/send-otp`,
+    `${API_BASE_URL}/api/shop-owners/send-otp`,
     {
       method: "POST",
       headers: {
@@ -43,12 +42,34 @@ export const sendShopOwnerOtp = async (phone: string) => {
   return result.data;
 };
 
+// Check whether a previously requested OTP is still active.
+export const getShopOwnerOtpStatus = async (phone: string) => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/shop-owners/otp-status`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ phone }),
+      cache: "no-store",
+    },
+  );
+
+  const result = await readResponse<{
+    otpActive: boolean;
+    expiresIn: number;
+  }>(response);
+
+  return result.data;
+};
+
 export const verifyShopOwnerOtp = async (
   phone: string,
   otp: string,
 ): Promise<ShopOwnerAuthData> => {
   const response = await fetch(
-    `${API_BASE_URL}/api/role-auth/verify-otp`,
+    `${API_BASE_URL}/api/shop-owners/login`,
     {
       method: "POST",
       headers: {
@@ -58,36 +79,11 @@ export const verifyShopOwnerOtp = async (
     },
   );
 
-  const result = await readResponse<
-    ShopOwnerAuthData & { requiresRoleSelection?: boolean; selectionToken?: string }
-  >(response);
+  const result = await readResponse<ShopOwnerAuthData>(response);
 
-  let authData = result.data;
-
-  if (authData.requiresRoleSelection) {
-    const roleResponse = await fetch(
-      `${API_BASE_URL}/api/role-auth/select-role`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          selectionToken: authData.selectionToken,
-          role: "shopOwner",
-        }),
-      },
-    );
-
-    const roleResult =
-      await readResponse<ShopOwnerAuthData>(roleResponse);
-
-    authData = roleResult.data;
+  if (!result.data.token) {
+    throw new Error("Unable to authenticate Shop Owner.");
   }
 
-  if (authData.role !== "shopOwner" || !authData.token) {
-    throw new Error("This number is not registered as a Shop Owner.");
-  }
-
-  return authData;
+  return result.data;
 };

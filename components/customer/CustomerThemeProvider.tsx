@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -16,8 +15,9 @@ interface CustomerThemeContextType {
   toggleTheme: () => void;
 }
 
-const CustomerThemeContext =
-  createContext<CustomerThemeContextType | undefined>(undefined);
+const CustomerThemeContext = createContext<
+  CustomerThemeContextType | undefined
+>(undefined);
 
 export default function CustomerThemeProvider({
   children,
@@ -28,21 +28,28 @@ export default function CustomerThemeProvider({
   const [themeLoaded, setThemeLoaded] = useState(false);
 
   useEffect(() => {
-  const savedTheme = localStorage.getItem("nexopod-customer-theme");
+    const landingTheme = localStorage.getItem("nexopod-landing-theme");
+    const customerTheme = localStorage.getItem("nexopod-customer-theme");
 
-  if (savedTheme === "light" || savedTheme === "dark") {
-    setTheme(savedTheme);
-  }
+    const savedTheme =
+      landingTheme === "light" || landingTheme === "dark"
+        ? landingTheme
+        : customerTheme;
 
-  setThemeLoaded(true);
-}, []);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      setTheme(savedTheme);
+    }
 
-  useEffect(() => {
-  if (!themeLoaded) return;
+    setThemeLoaded(true);
+  }, []);
 
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("nexopod-customer-theme", theme);
-}, [theme, themeLoaded]);
+    useEffect(() => {
+    if (!themeLoaded) return;
+
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("nexopod-customer-theme", theme);
+    localStorage.setItem("nexopod-landing-theme", theme);
+  }, [theme, themeLoaded]);
 
   const toggleTheme = () => {
     setTheme((current) => (current === "light" ? "dark" : "light"));

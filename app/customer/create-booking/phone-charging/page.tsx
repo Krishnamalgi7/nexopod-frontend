@@ -6,22 +6,17 @@ import {
   CalendarDays,
   Store,
   Zap,
-  CalendarClock,
   CheckCircle2,
   RefreshCw,
   Clock3,
-  ChevronLeft,
-  ChevronRight,
   Phone,
   MapPin,
   X,
-  Camera,
-  ImagePlus,
+  Copy,
 } from "lucide-react";
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import LoadingState from "@/components/common/LoadingState";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
-import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 type StoreService = "Phone Charging" | "Pick Me Later";
 
@@ -86,6 +81,20 @@ function CreateBookingContent() {
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
   const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
   const [showBookingReview, setShowBookingReview] = useState(false);
+
+  const [referenceCopied, setReferenceCopied] = useState(false);
+  const handleCopyBookingReference = async () => {
+    const reference = confirmedBooking?.bookingReference;
+
+    if (!reference) return;
+
+    try {
+      await navigator.clipboard.writeText(reference);
+      setReferenceCopied(true);
+    } catch {
+      setError("Unable to copy booking reference.");
+    }
+  };
 
   const [selectedDate] = useState(() => new Date());
 
@@ -689,7 +698,9 @@ function CreateBookingContent() {
                       <input
                         value={customerName}
                         onChange={(event) =>
-                          setCustomerName(event.target.value)
+                          setCustomerName(
+                            event.target.value.replace(/[^a-zA-Z\s]/g, ""),
+                          )
                         }
                         placeholder="Enter your name"
                         maxLength={100}
@@ -912,9 +923,21 @@ function CreateBookingContent() {
                     <p className="text-xs font-medium text-(--text-secondary)">
                       Booking Reference
                     </p>
-                    <p className="mt-1 text-lg font-bold text-(--text-primary)">
-                      {confirmedBooking.bookingReference || "Not available"}
-                    </p>
+                    <div className="mt-2 flex items-center justify-center gap-3">
+                      <p className="text-lg font-bold text-(--text-primary)">
+                        {confirmedBooking.bookingReference || "Not available"}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyBookingReference}
+                        disabled={!confirmedBooking.bookingReference}
+                        className="flex items-center gap-1.5 rounded-lg border border-(--border) px-3 py-2 text-xs font-semibold text-(--primary) transition hover:bg-(--surface) disabled:opacity-50"
+                      >
+                        <Copy size={15} />
+                        {referenceCopied ? "Copied!" : ""}
+                      </button>
+                    </div>
                   </div>
                 </div>
 

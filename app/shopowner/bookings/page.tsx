@@ -5,13 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   RefreshCw,
-  UserRound,
-  Clock3,
-  CheckCircle2,
-  ChevronRight,
-  LoaderCircle,
   ArrowLeft,
-  Search,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
@@ -651,7 +645,17 @@ export default function ShopOwnerBookingsPage() {
                     </div>
                   )}
 
-                  {action ? (
+                  {booking.service === "Pick Me Later" ? (
+                    <div className="mt-4 rounded-xl bg-(--surface-secondary) py-3 text-center">
+                      <span className="text-sm font-semibold text-(--text-secondary)">
+                        {booking.status === "cancelled"
+                          ? "Booking cancelled"
+                          : booking.status === "completed"
+                            ? "Collection time reached"
+                            : "Awaiting collection time"}
+                      </span>
+                    </div>
+                  ) : action ? (
                     <button
                       onClick={() =>
                         handleUpdateStatus(booking._id, action.status)

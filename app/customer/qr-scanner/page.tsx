@@ -261,12 +261,6 @@ export default function CustomerQRScannerPage() {
                 </p>
               </div>
             )}
-
-            {cameraReady && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="h-[250px] w-[250px] rounded-2xl border-2 border-(--primary) shadow-[0_0_0_999px_rgba(20,45,70,0.18)]" />
-              </div>
-            )}
           </div>
 
           {error && (

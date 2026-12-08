@@ -1,5 +1,5 @@
 "use client";
-
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -126,8 +126,7 @@ export default function UserHomePage() {
 
   return (
     <main className="min-h-screen bg-(--background)">
-
-            {/* Premium soft abstract background */}
+      {/* Premium soft abstract background */}
       <div className="pointer-events-none absolute -left-70 -top-20 h-[550px] w-[550px] rounded-full bg-(--primary)/20 blur-[100px]" />
 
       <div className="pointer-events-none absolute -right-40 top-[25%] h-[600px] w-[600px] rounded-full bg-(--primary)/15 blur-[120px]" />
@@ -366,99 +365,102 @@ export default function UserHomePage() {
       </div>
 
       {/* Service filter modal */}
-      {filterVisible && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-(--text-primary)/40 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setFilterVisible(false);
-            }
-          }}
-        >
-          <div className="w-full max-w-md rounded-3xl bg-(--surface) p-6 shadow-2xl">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-extrabold text-(--text-primary)">
-                Filter Stores
-              </h2>
+      {filterVisible &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed left-0 top-0 z-[9999] flex h-dvh w-screen items-center justify-center overflow-y-auto bg-(--text-primary)/40 p-4 backdrop-blur-sm"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setFilterVisible(false);
+              }
+            }}
+          >
+            <div className="w-[calc(100vw-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-(--surface) p-5 shadow-2xl sm:p-6">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <h2 className="text-xl font-extrabold text-(--text-primary)">
+                  Filter Stores
+                </h2>
 
-              <button
-                type="button"
-                aria-label="Close filter"
-                onClick={() => setFilterVisible(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-(--background) text-(--text-secondary) hover:bg-(--surface-secondary)"
-              >
-                <X size={19} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  aria-label="Close filter"
+                  onClick={() => setFilterVisible(false)}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--background) text-(--text-secondary) hover:bg-(--surface-secondary)"
+                >
+                  <X size={19} />
+                </button>
+              </div>
 
-            <p className="mb-5 text-sm text-(--text-secondary)">
-              Choose a service to discover matching stores.
-            </p>
+              <p className="mb-5 text-sm text-(--text-secondary)">
+                Choose a service to discover matching stores.
+              </p>
 
-            <div className="space-y-3">
-              {serviceFilters.map((service) => {
-                const active = selectedService === service;
+              <div className="space-y-3">
+                {serviceFilters.map((service) => {
+                  const active = selectedService === service;
 
-                return (
-                  <button
-                    key={service}
-                    type="button"
-                    onClick={() => setSelectedService(service)}
-                    className={`flex w-full items-center justify-between rounded-xl border px-4 py-4 text-left transition ${
-                      active
-                        ? "border-[#00BFA5] bg-(--surface-secondary)"
-                        : "border-(--border) bg-(--surface) hover:bg-(--surface-secondary)"
-                    }`}
-                  >
-                    <span
-                      className={`text-sm font-semibold ${
+                  return (
+                    <button
+                      key={service}
+                      type="button"
+                      onClick={() => setSelectedService(service)}
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left transition ${
                         active
-                          ? "text-(--primary-hover)"
-                          : "text-(--text-primary)"
+                          ? "border-[#00BFA5] bg-(--surface-secondary)"
+                          : "border-(--border) bg-(--surface) hover:bg-(--surface-secondary)"
                       }`}
                     >
-                      {service}
-                    </span>
+                      <span
+                        className={`text-sm font-semibold ${
+                          active
+                            ? "text-(--primary-hover)"
+                            : "text-(--text-primary)"
+                        }`}
+                      >
+                        {service}
+                      </span>
 
-                    <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                        active
-                          ? "border-[#00A995] bg-[#00A995]"
-                          : "border-(--border)"
-                      }`}
-                    >
-                      {active && (
-                        <span className="h-2 w-2 rounded-full bg-(--surface)" />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                          active
+                            ? "border-[#00A995] bg-[#00A995]"
+                            : "border-(--border)"
+                        }`}
+                      >
+                        {active && (
+                          <span className="h-2 w-2 rounded-full bg-(--surface)" />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-7 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedService("All Services");
+                  }}
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-(--border) font-bold text-(--text-secondary) transition hover:bg-(--background)"
+                >
+                  Reset
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFilterVisible(false)}
+                  className="h-12 min-w-0 flex-1 rounded-xl bg-[#00A995] font-bold text-white transition hover:bg-[#008F75]"
+                >
+                  Apply Filter
+                </button>
+              </div>
             </div>
-
-            <div className="mt-7 flex gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedService("All Services");
-                }}
-                className="h-12 flex-1 rounded-xl border border-(--border) font-bold text-(--text-secondary) transition hover:bg-(--background)"
-              >
-                Reset
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFilterVisible(false)}
-                className="h-12 flex-1 rounded-xl bg-[#00A995] font-bold text-white transition hover:bg-[#008F75]"
-              >
-                Apply Filter
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </main>
   );
 }

@@ -3,12 +3,10 @@ import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Bell,
   ChevronLeft,
   ChevronRight,
   MapPin,
   RotateCcw,
-  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -125,7 +123,7 @@ export default function UserHomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-(--background)">
+    <main className="relative isolate min-h-screen w-full overflow-x-clip bg-(--background)">
       {/* Premium soft abstract background */}
       <div className="pointer-events-none absolute -left-70 -top-20 h-[550px] w-[550px] rounded-full bg-(--primary)/20 blur-[100px]" />
 
@@ -146,7 +144,7 @@ export default function UserHomePage() {
             </h1>
             <p className="flex items-center gap-2 text-sm text-(--text-secondary) mt-2 ml-3">
               <MapPin size={17} className="text-(--primary)" />
-              Discover stores around you
+              Discover stores around you.
             </p>
           </div>
         </div>

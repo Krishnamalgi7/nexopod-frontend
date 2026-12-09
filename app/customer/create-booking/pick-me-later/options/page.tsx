@@ -25,11 +25,11 @@ function PickMeLaterOptionsContent() {
     );
   };
 
-  const handlePickup = () => {
+    const handlePickup = () => {
     if (!storeId) return;
 
     router.push(
-      `/customer/create-booking/pick-me-later/pickup?storeId=${encodeURIComponent(storeId)}`,
+      `/picker/verify?storeId=${encodeURIComponent(storeId)}`,
     );
   };
 

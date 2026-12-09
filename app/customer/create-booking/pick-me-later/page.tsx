@@ -181,6 +181,9 @@ function CreateBookingContent() {
   const [assignPicker, setAssignPicker] = useState(false);
   const [pickerName, setPickerName] = useState("");
   const [pickerPhone, setPickerPhone] = useState("");
+  const [pickupPin, setPickupPin] = useState("");
+  const [confirmPickupPin, setConfirmPickupPin] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [items, setItems] = useState([{ name: "", quantity: "1" }]);
   const [itemPhotos, setItemPhotos] = useState<File[]>([]);
   const [itemPhotoPreviews, setItemPhotoPreviews] = useState<string[]>([]);
@@ -341,6 +344,11 @@ function CreateBookingContent() {
       return;
     }
 
+    if (!termsAccepted) {
+      setError("Please accept the terms and conditions to continue.");
+      return;
+    }
+
     if (customerName.trim().length < 2) {
       setError("Please enter your name.");
       return;
@@ -385,6 +393,16 @@ function CreateBookingContent() {
 
       if (!/^\d{10}$/.test(pickerPhone)) {
         setError("Please enter a valid 10-digit picker phone number.");
+        return;
+      }
+
+      if (!/^\d{4}$/.test(pickupPin)) {
+        setError("Please enter a 4-digit pickup PIN.");
+        return;
+      }
+
+      if (pickupPin !== confirmPickupPin) {
+        setError("The pickup PINs do not match.");
         return;
       }
     }
@@ -485,6 +503,8 @@ function CreateBookingContent() {
       formData.append("assignPicker", String(assignPicker));
       formData.append("pickerName", assignPicker ? pickerName.trim() : "");
       formData.append("pickerPhone", assignPicker ? pickerPhone : "");
+      formData.append("pickupPin", assignPicker ? pickupPin : "");
+      formData.append("termsAccepted", String(termsAccepted));
 
       itemPhotos.forEach((photo) => {
         formData.append("itemPhotos", photo);
@@ -1214,11 +1234,58 @@ function CreateBookingContent() {
                           className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
                         />
                       </div>
+
+                      <div className="mt-4 space-y-3">
+  <div>
+    <label className="mb-2 block text-sm font-medium text-(--text)">
+      Create 4-digit pickup PIN
+    </label>
+    <input
+      type="password"
+      inputMode="numeric"
+      autoComplete="new-password"
+      maxLength={4}
+      value={pickupPin}
+      onChange={(event) =>
+        setPickupPin(event.target.value.replace(/\D/g, "").slice(0, 4))
+      }
+      placeholder="Enter 4-digit PIN"
+      className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-(--text) outline-none focus:border-(--primary)"
+    />
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-medium text-(--text)">
+      Please re-enter pickup PIN
+    </label>
+    <input
+      type="password"
+      inputMode="numeric"
+      autoComplete="new-password"
+      maxLength={4}
+      value={confirmPickupPin}
+      onChange={(event) =>
+        setConfirmPickupPin(
+          event.target.value.replace(/\D/g, "").slice(0, 4),
+        )
+      }
+      placeholder="Re-enter 4-digit PIN"
+      className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-(--text) outline-none focus:border-(--primary)"
+    />
+  </div>
+
+  <p className="text-xs leading-5 text-(--text-secondary)">
+    An SMS will be sent to the picker with the pickup PIN. The picker will need to provide this PIN to collect the item.
+  </p>
+</div>
+
+
                     </div>
                   )}
                 </div>
               </div>
 
+{/* Booking summary, terms acceptance, and submit button  */}
               <div className="order-6 rounded-xl border border-(--border) bg-(--surface) p-4 sm:p-5">
                 <h3 className="mb-4 text-base font-bold text-(--text-primary)">
                   Booking Summary
@@ -1321,11 +1388,30 @@ function CreateBookingContent() {
                   {error}
                 </p>
               )}
+
+              <div className="order-6 rounded-xl border border-(--border) bg-(--surface) p-4">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(event) => setTermsAccepted(event.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-(--primary)"
+                  />
+                  <span className="text-sm leading-6 text-(--text-secondary)">
+                    I confirm that the item details and photos provided are
+                    correct, and I agree to the terms and conditions of the Pick
+                    Me Later service.
+                    <span className="ml-1 text-red-500">*</span>
+                  </span>
+                </label>
+              </div>
+
               <button
                 type="button"
                 onClick={() => setShowBookingReview(true)}
                 disabled={
                   submitting ||
+                  !termsAccepted ||
                   customerName.trim().length < 2 ||
                   !/^\d{10}$/.test(customerPhone) ||
                   !collectionDate ||

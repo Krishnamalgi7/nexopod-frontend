@@ -168,15 +168,15 @@ function StoreDetailsContent() {
   };
 
   const handleContinue = () => {
-    if (!selectedService || !storeId) return;
+  if (!selectedService || !storeId) return;
 
-    const bookingPath =
-      selectedService === "Phone Charging"
-        ? "/customer/create-booking/phone-charging"
-        : "/customer/create-booking/pick-me-later";
+  const bookingPath =
+    selectedService === "Phone Charging"
+      ? "/customer/create-booking/phone-charging"
+      : "/customer/create-booking/pick-me-later/options";
 
-    router.push(`${bookingPath}?storeId=${encodeURIComponent(storeId)}`);
-  };
+  router.push(`${bookingPath}?storeId=${encodeURIComponent(storeId)}`);
+};
 
   if (loading) {
     return (

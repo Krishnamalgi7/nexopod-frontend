@@ -10,11 +10,11 @@ import {
   LogOut,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
+import ConfirmationModal from "@/components/common/ConfirmationModal";
 
 interface PickupItem {
   _id: string;
   name: string;
-  quantity: number;
   collectionStatus: "available" | "collected";
 }
 
@@ -31,7 +31,6 @@ interface CollectionResult {
   collectedItems: {
     id: string;
     name: string;
-    quantity: number;
   }[];
 }
 
@@ -45,6 +44,7 @@ export default function PickerCollectionPage() {
   const [bookingId, setBookingId] = useState("");
   const [sessionToken, setSessionToken] = useState("");
   const [pickerName, setPickerName] = useState("Picker");
+  const [collectorType, setCollectorType] = useState("picker");
   const [items, setItems] = useState<PickupItem[]>([]);
   const [photos, setPhotos] = useState<PickupPhoto[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -54,6 +54,8 @@ export default function PickerCollectionPage() {
   const [summaryError, setSummaryError] = useState("");
   const [loading, setLoading] = useState(true);
   const [collecting, setCollecting] = useState(false);
+  const [showConfirmPopup, setShowConfirmPopup] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [error, setError] = useState("");
   const [collectionResult, setCollectionResult] =
     useState<CollectionResult | null>(null);
@@ -64,6 +66,9 @@ export default function PickerCollectionPage() {
     const storedItems = sessionStorage.getItem("pickMeLaterItems");
     const storedPhotos = sessionStorage.getItem("pickMeLaterItemPhotos");
     const storedPickerName = sessionStorage.getItem("pickMeLaterPickerName");
+    const storedCollectorType = sessionStorage.getItem(
+  "pickMeLaterCollectorType",
+);
 
     if (!storedBookingId || !storedToken || !storedItems) {
       setError("Picker session not found. Please open your pickup link again.");
@@ -75,6 +80,7 @@ export default function PickerCollectionPage() {
       setBookingId(storedBookingId);
       setSessionToken(storedToken);
       setPickerName(storedPickerName || "Picker");
+      setCollectorType(storedCollectorType || "picker");
       setItems(JSON.parse(storedItems));
       setPhotos(storedPhotos ? JSON.parse(storedPhotos) : []);
     } catch {
@@ -163,9 +169,16 @@ export default function PickerCollectionPage() {
     }
   };
 
-  const handleCollect = async () => {
+  const handleCollect = () => {
     if (!selectedIds.length || collecting) return;
 
+    setShowConfirmPopup(true);
+  };
+
+  const handleConfirmCollection = async () => {
+    if (!selectedIds.length || collecting) return;
+
+    setShowConfirmPopup(false);
     setCollecting(true);
     setError("");
 
@@ -190,6 +203,7 @@ export default function PickerCollectionPage() {
 
       const data = result.data as CollectionResult;
       setCollectionResult(data);
+
       setItems((current) =>
         current.map((item) =>
           selectedIds.includes(item._id)
@@ -197,7 +211,9 @@ export default function PickerCollectionPage() {
             : item,
         ),
       );
+
       setSelectedIds([]);
+      setShowSuccessPopup(true);
     } catch (err) {
       setError(
         err instanceof Error
@@ -276,7 +292,9 @@ export default function PickerCollectionPage() {
               <CheckCircle2 size={23} />
             </div>
             <div>
-              <p className="text-xs text-[#7B8798]">Verified picker</p>
+              <p className="text-xs text-[#7B8798]">
+  {collectorType === "customer" ? "Verified customer" : "Verified picker"}
+</p>
               <p className="font-bold text-[#142D46]">{pickerName}</p>
             </div>
           </div>
@@ -356,9 +374,6 @@ export default function PickerCollectionPage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#142D46]">{item.name}</p>
-                      <p className="mt-1 text-xs text-[#7B8798]">
-                        Quantity: {item.quantity}
-                      </p>
                     </div>
                   </div>
 
@@ -478,6 +493,45 @@ export default function PickerCollectionPage() {
                 `Confirm Collection (${selectedIds.length})`
               )}
             </button>
+          </div>
+        )}
+
+        {showConfirmPopup && (
+          <ConfirmationModal
+            title="Confirm Collection"
+            description="Are you sure you want to collect the selected items?"
+            confirmLabel="Yes, Collect"
+            cancelLabel="No, Cancel"
+            onConfirm={handleConfirmCollection}
+            onCancel={() => setShowConfirmPopup(false)}
+            closeOnBackdrop={true}
+            isLoading={collecting}
+            confirmLoadingLabel="Processing..."
+          />
+        )}
+        {showSuccessPopup && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#E4F7F3]">
+                <CheckCircle2 size={42} className="text-[#00A990]" />
+              </div>
+
+              <h2 className="mt-5 text-2xl font-extrabold text-[#142D46]">
+                Collection Successful!
+              </h2>
+
+              <p className="mt-3 text-sm leading-6 text-[#718096]">
+                Thank you for choosing NexoPod! Your selected items have been
+                successfully collected.
+              </p>
+
+              <button
+                onClick={() => setShowSuccessPopup(false)}
+                className="mt-7 w-full rounded-xl bg-[#142D46] px-5 py-3.5 font-bold text-white transition hover:bg-[#1C405E]"
+              >
+                Done
+              </button>
+            </div>
           </div>
         )}
 

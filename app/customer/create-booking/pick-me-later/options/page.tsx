@@ -52,7 +52,7 @@ function PickMeLaterOptionsContent() {
 
   return (
     <main className="min-h-screen bg-(--background) px-4 pb-12 pt-5 text-(--text-primary) sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-4xl">
+      <div className="mx-auto w-full max-w-6xl">
         {/* Header */}
         <header className="flex items-center gap-4 py-4">
           <button

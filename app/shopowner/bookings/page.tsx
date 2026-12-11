@@ -6,12 +6,14 @@ import {
   CalendarDays,
   RefreshCw,
   ArrowLeft,
+  ChevronDown,
+  RotateCcw,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import LoadingState from "@/components/common/LoadingState";
 import SearchBar from "@/components/common/SearchBar";
-
+import useClickOutside from "@/hooks/common/useClickOutside";
 interface Booking {
   _id: string;
   bookingReference?: string;
@@ -32,25 +34,46 @@ interface Booking {
   customerPhone?: string;
 
   items?: {
+    _id: string;
     name: string;
-    quantity: number;
+    collectionStatus?: "available" | "collected";
+    collectedAt?: string | null;
+    collectedByPickerSerialNumber?: number | null;
   }[];
+
+  estimatedPayableAmount?: number;
+
+  collections?: {
+    collectorType: "picker" | "customer";
+    pickerSerialNumber?: number | null;
+    customerPhone?: string | null;
+    itemIds: string[];
+    itemCount: number;
+    amount: number;
+    collectedAt: string;
+  }[];
+
   itemName?: string;
   itemQuantity?: number;
 
   assignPicker?: boolean;
   pickerName?: string;
   pickerPhone?: string;
-  pickupPin?: string | null;
-  pickerVerifiedAt?: string | null;
 
   nextAction: {
     label: string;
     status: "in_progress" | "completed";
   } | null;
+
+  pickers?: {
+    serialNumber: number;
+    pickerName: string;
+    pickerPhone: string;
+  }[];
 }
 
 type ServiceFilter = "all" | "Phone Charging" | "Pick Me Later";
+type StatusFilter = "all" | "confirmed" | "completed";
 
 export default function ShopOwnerBookingsPage() {
   const router = useRouter();
@@ -62,7 +85,14 @@ export default function ShopOwnerBookingsPage() {
   const [pickMeLaterBookings, setPickMeLaterBookings] = useState<Booking[]>([]);
   const [selectedService, setSelectedService] = useState<ServiceFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
-
+  const [selectedStatus, setSelectedStatus] = useState<StatusFilter>("all");
+  const [expandedBookingId, setExpandedBookingId] = useState<string | null>(
+    null,
+  );
+  const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
+  const statusDropdownRef = useClickOutside<HTMLDivElement>(() => {
+    setIsStatusDropdownOpen(false);
+  });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -132,6 +162,7 @@ export default function ShopOwnerBookingsPage() {
       append = false,
       rememberCursor = false,
       service: ServiceFilter = selectedService,
+      status: StatusFilter = selectedStatus,
     ) => {
       if (!token) return null;
 
@@ -147,7 +178,7 @@ export default function ShopOwnerBookingsPage() {
           : "";
 
         const response = await fetch(
-          `${API_BASE_URL}/api/shop-owners/bookings?limit=20&service=${encodeURIComponent(service)}${searchQuery}${cursorQuery}`,
+          `${API_BASE_URL}/api/shop-owners/bookings?limit=20&service=${encodeURIComponent(service)}&status=${encodeURIComponent(status)}${searchQuery}${cursorQuery}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -221,7 +252,14 @@ export default function ShopOwnerBookingsPage() {
         setLoadingMore(false);
       }
     },
-    [token, selectedService, searchTerm, handleUnauthorized, router],
+    [
+      token,
+      selectedService,
+      selectedStatus,
+      searchTerm,
+      handleUnauthorized,
+      router,
+    ],
   );
 
   // Initial fetch and filter changes.
@@ -229,8 +267,8 @@ export default function ShopOwnerBookingsPage() {
     if (!token) return;
 
     setLoading(true);
-    fetchBookings(null, false, false, selectedService);
-  }, [token, selectedService, fetchBookings]);
+    fetchBookings(null, false, false, selectedService, selectedStatus);
+  }, [token, selectedService, selectedStatus, fetchBookings]);
 
   // Reload all currently loaded pages.
   const refreshLoadedBookings = async () => {
@@ -245,6 +283,7 @@ export default function ShopOwnerBookingsPage() {
         page > 0,
         page > 0,
         selectedService,
+        selectedStatus,
       );
 
       if (!next) break;
@@ -318,7 +357,7 @@ export default function ShopOwnerBookingsPage() {
   const getStatusLabel = (status: Booking["status"]) => {
     if (status === "cancelled") return "Cancelled";
     if (status === "completed") return "Completed";
-    return "Confirmed";
+    return "In Progress";
   };
 
   const bookings =
@@ -365,15 +404,93 @@ export default function ShopOwnerBookingsPage() {
         </button>
       </div>
 
-      {/* Booking Search */}
-      <SearchBar
-        value={searchTerm}
-        onChange={setSearchTerm}
-        placeholder="Search reference, customer, phone or service"
-        iconSize={19}
-        className="w-full"
-        inputClassName="h-12 rounded-2xl border-(--border) bg-(--surface) py-3 pl-11 text-sm text-(--text-primary) focus:border-(--primary) focus:ring-(--primary)/10"
-      />
+      {/* Booking Search and Status Filter */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <SearchBar
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Search reference, customer, phone or service"
+            iconSize={19}
+            className="w-full"
+            inputClassName="h-12 rounded-2xl border-(--border) bg-(--surface) py-3 pl-11 text-sm text-(--text-primary) focus:border-(--primary) focus:ring-(--primary)/10"
+          />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <div ref={statusDropdownRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsStatusDropdownOpen((current) => !current)}
+              aria-expanded={isStatusDropdownOpen}
+              aria-haspopup="listbox"
+              className="flex h-12 items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 text-sm font-semibold text-(--text-primary) shadow-sm transition hover:bg-(--surface-secondary)"
+            >
+              <span>
+                {selectedStatus === "all"
+                  ? "All Status"
+                  : selectedStatus === "confirmed"
+                    ? "In Progress"
+                    : "Completed"}
+              </span>
+
+              <ChevronDown
+                size={16}
+                className={`transition-transform duration-200 ${
+                  isStatusDropdownOpen ? "rotate-180" : "rotate-0"
+                }`}
+              />
+            </button>
+
+            {isStatusDropdownOpen && (
+              <div
+                role="listbox"
+                aria-label="Filter bookings by status"
+                className="absolute right-0 z-30 mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-(--border) bg-(--surface) p-1 shadow-lg"
+              >
+                {[
+                  { label: "All Status", value: "all" },
+                  { label: "In Progress", value: "confirmed" },
+                  { label: "Completed", value: "completed" },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="option"
+                    aria-selected={selectedStatus === option.value}
+                    onClick={() => {
+                      setSelectedStatus(option.value as StatusFilter);
+                      setIsStatusDropdownOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                      selectedStatus === option.value
+                        ? "bg-(--surface-secondary) font-bold text-(--primary)"
+                        : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                    }`}
+                  >
+                    {option.label}
+
+                    {selectedStatus === option.value && (
+                      <span className="text-(--primary)">✓</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSelectedStatus("all")}
+            disabled={selectedStatus === "all"}
+            aria-label="Reset status filter"
+            title="Reset status filter"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface) text-(--primary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <RotateCcw size={17} />
+          </button>
+        </div>
+      </div>
 
       {/* Store Inactive Notice */}
       {isStoreActive === false && (
@@ -427,14 +544,6 @@ export default function ShopOwnerBookingsPage() {
 
       {/* Booking list */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-extrabold text-(--text-primary)">
-              Customer Bookings
-            </h2>
-          </div>
-        </div>
-
         {loading ? (
           <div className="flex min-h-64 items-center justify-center rounded-3xl border border-(--border) bg-(--surface)">
             <LoadingState size={110} />
@@ -452,7 +561,18 @@ export default function ShopOwnerBookingsPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3 overflow-x-auto">
+            <div className="grid min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-3 text-xs font-semibold text-(--text-secondary)">
+              <span>Ref. & Service</span>
+              <span>Customer</span>
+              <span>Booking Date & Time</span>
+              <span>Collection Date & Time</span>
+              <span>Items / Slot</span>
+              <span>Amount</span>
+              <span>Status</span>
+              <span />
+            </div>
+
             {bookings.map((booking, index) => {
               const action = booking.nextAction;
               const isUpdating = updatingBookingId === booking._id;
@@ -467,215 +587,400 @@ export default function ShopOwnerBookingsPage() {
               return (
                 <article
                   key={booking._id}
-                  className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition hover:shadow-md"
+                  className={`overflow-hidden rounded-2xl border bg-(--surface) shadow-sm transition-all duration-200 ${
+                    expandedBookingId === booking._id
+                      ? "border-(--primary) shadow-md"
+                      : "border-(--border) hover:border-(--primary)/30"
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-base font-bold text-(--text-primary)">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedBookingId((current) =>
+                        current === booking._id ? null : booking._id,
+                      )
+                    }
+                    aria-expanded={expandedBookingId === booking._id}
+                    className="grid w-full min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 p-4 text-left transition hover:bg-(--surface-secondary)"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-(--text-primary)">
+                        {booking.bookingReference || "Reference unavailable"}
+                      </p>
+                      <p className="mt-1 text-xs text-(--text-secondary)">
                         {booking.service}
-                      </h3>
+                      </p>
+                    </div>
 
-                      <p className="mt-1 text-sm text-(--text-secondary)">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-(--text-primary)">
                         {booking.customerName ||
                           booking.customerId?.name ||
                           "Customer"}
                       </p>
-
-                      <p className="mt-1 text-xs font-semibold text-(--primary)">
-                        Ref: {booking.bookingReference || "Not available"}
+                      <p className="mt-1 text-xs text-(--text-secondary)">
+                        {booking.customerPhone || "Phone unavailable"}
                       </p>
-
-                      {booking.customerPhone && (
-                        <p className="mt-1 text-sm font-medium text-(--text-secondary)">
-                          {booking.customerPhone}
-                        </p>
-                      )}
                     </div>
 
-                    <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${statusStyle}`}
-                    >
-                      {getStatusLabel(booking.status)}
-                    </span>
+                    <div>
+                      <p className="text-sm text-(--text-primary)">
+                        {formatBookingDate(booking.startAt)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm text-(--text-primary)">
+                        {booking.service === "Pick Me Later" && booking.endAt
+                          ? formatBookingDate(booking.endAt)
+                          : "—"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-semibold text-(--text-primary)">
+                        {booking.service === "Phone Charging"
+                          ? booking.slotNumber
+                            ? `Slot ${booking.slotNumber}`
+                            : "—"
+                          : `${booking.items?.length || (booking.itemName ? 1 : 0)} items`}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-extrabold text-(--primary)">
+                        {booking.service === "Pick Me Later" &&
+                        booking.estimatedPayableAmount != null
+                          ? `₹${booking.estimatedPayableAmount}`
+                          : "—"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <span
+                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyle}`}
+                      >
+                        {getStatusLabel(booking.status)}
+                      </span>
+                    </div>
+
+                    <ChevronDown
+                      size={19}
+                      className={`shrink-0 text-(--text-secondary) transition-transform duration-200 ${
+                        expandedBookingId === booking._id
+                          ? "rotate-180"
+                          : "rotate-0"
+                      }`}
+                    />
+                  </button>
+
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                      expandedBookingId === booking._id
+                        ? "grid-rows-[1fr]"
+                        : "grid-rows-[0fr]"
+                    }`}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <div
+                        className={`border-t border-(--border) p-3 transition-opacity duration-200 sm:p-4 ${
+                          expandedBookingId === booking._id
+                            ? "opacity-100"
+                            : "opacity-0"
+                        }`}
+                      >
+                        {booking.service === "Phone Charging" && (
+                          <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+                            {/* Booking Details */}
+                            <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
+                              <h4 className="text-sm font-bold text-(--text-primary)">
+                                Booking Details
+                              </h4>
+
+                              <div className="mt-4">
+                                <p className="text-xs text-(--text-secondary)">
+                                  BOOKING REFERENCE
+                                </p>
+                                <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                                  {booking.bookingReference || "Not available"}
+                                </p>
+                              </div>
+
+                              <div className="mt-4">
+                                <p className="text-xs text-(--text-secondary)">
+                                  CUSTOMER
+                                </p>
+                                <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                                  {booking.customerName ||
+                                    booking.customerId?.name ||
+                                    "Customer"}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Phone Charging Details */}
+                            <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
+                              <h4 className="text-sm font-bold text-(--text-primary)">
+                                Phone Charging Details
+                              </h4>
+
+                              <div className="mt-4 grid grid-cols-2 gap-4">
+                                <div>
+                                  <p className="text-xs text-(--text-secondary)">
+                                    CHARGING SLOT
+                                  </p>
+                                  <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                                    {booking.slotNumber
+                                      ? `Slot ${booking.slotNumber}`
+                                      : "Not available"}
+                                  </p>
+                                </div>
+
+                                <div>
+                                  <p className="text-xs text-(--text-secondary)">
+                                    DURATION
+                                  </p>
+                                  <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                                    {booking.durationMinutes
+                                      ? `${booking.durationMinutes} minutes`
+                                      : "Not available"}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="mt-4">
+                                <p className="text-xs text-(--text-secondary)">
+                                  SERVICE END TIME
+                                </p>
+                                <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                                  {booking.serviceEndAt
+                                    ? formatBookingDate(booking.serviceEndAt)
+                                    : "Not available"}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {booking.service === "Pick Me Later" && (
+                          <div className="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-[1fr_0.8fr_1.5fr]">
+                            {/* Booking Details */}
+                            <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
+                              <h4 className="text-sm font-bold text-(--text-primary)">
+                                Booking Details
+                              </h4>
+
+                              <div className="mt-4 space-y-4">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm text-(--text-secondary)">
+                                    Collection Method
+                                  </p>
+                                  <p className="text-sm font-semibold text-(--text-primary)">
+                                    {booking.assignPicker
+                                      ? "Assigned Picker"
+                                      : "Customer Collection"}
+                                  </p>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm text-(--text-secondary)">
+                                    Total Amount
+                                  </p>
+                                  <p className="text-lg font-extrabold text-(--primary)">
+                                    ₹{booking.estimatedPayableAmount ?? 0}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Items */}
+                            <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3">
+                              <h4 className="text-sm font-bold text-(--text-primary)">
+                                Items (
+                                {booking.items?.length ||
+                                  (booking.itemName ? 1 : 0)}
+                                )
+                              </h4>
+
+                              <div className="mt-4 space-y-1.5">
+                                {(booking.items?.length
+                                  ? booking.items
+                                  : booking.itemName
+                                    ? [{ name: booking.itemName }]
+                                    : []
+                                ).map((item, index) => (
+                                  <p
+                                    key={`${item.name}-${index}`}
+                                    className="flex items-start gap-2 text-sm text-(--text-primary)"
+                                  >
+                                    <span className="text-(--primary)">•</span>
+                                    {item.name}
+                                  </p>
+                                ))}
+
+                                {!booking.items?.length &&
+                                  !booking.itemName && (
+                                    <p className="text-sm text-(--text-secondary)">
+                                      No items available.
+                                    </p>
+                                  )}
+                              </div>
+                            </div>
+
+                            {/* Collection History */}
+                            <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3">
+                              <h4 className="text-sm font-bold text-(--text-primary)">
+                                Collection History (
+                                {booking.collections?.length || 0})
+                              </h4>
+
+                              <div className="mt-3 space-y-3">
+                                {(() => {
+                                  const collections = booking.collections || [];
+
+                                  const pendingItems = booking.items?.length
+                                    ? booking.items.filter(
+                                        (item) =>
+                                          item.collectionStatus !== "collected",
+                                      )
+                                    : booking.itemName
+                                      ? [{ name: booking.itemName }]
+                                      : [];
+
+                                  return (
+                                    <>
+                                      {collections.map((collection, index) => {
+                                        const collectedItems = (
+                                          booking.items || []
+                                        ).filter((item) =>
+                                          collection.itemIds.includes(item._id),
+                                        );
+
+                                        const collectionPicker =
+                                          booking.pickers?.find(
+                                            (picker) =>
+                                              picker.serialNumber ===
+                                              collection.pickerSerialNumber,
+                                          );
+
+                                        return (
+                                          <div
+                                            key={`${collection.collectedAt}-${index}`}
+                                            className="flex items-start gap-3"
+                                          >
+                                            <div className="mt-1 flex shrink-0 flex-col items-center">
+                                              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-(--primary) bg-(--primary) text-white">
+                                                <span className="text-xs">
+                                                  ✓
+                                                </span>
+                                              </span>
+
+                                              {(index <
+                                                collections.length - 1 ||
+                                                pendingItems.length > 0) && (
+                                                <span className="mt-1 h-6 w-px bg-(--border)" />
+                                              )}
+                                            </div>
+
+                                            <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                                              <div className="min-w-0">
+                                                <p className="text-sm font-bold text-(--text-primary)">
+                                                  Collection {index + 1}
+                                                </p>
+
+                                                <p className="mt-1 text-xs text-(--text-secondary)">
+                                                  {collectedItems
+                                                    .map((item) => item.name)
+                                                    .join(", ") ||
+                                                    "Items unavailable"}
+                                                  {" · "}₹{collection.amount}
+                                                  {" · "}
+                                                  {formatBookingDate(
+                                                    collection.collectedAt,
+                                                  )}
+                                                </p>
+                                              </div>
+
+                                              <div className="shrink-0 text-right">
+                                                <p className="text-xs font-semibold text-(--text-primary)">
+                                                  {collection.collectorType ===
+                                                  "customer"
+                                                    ? booking.customerName ||
+                                                      "Customer"
+                                                    : collectionPicker?.pickerName ||
+                                                      "Picker"}
+                                                </p>
+
+                                                <p className="mt-1 text-xs text-(--text-secondary)">
+                                                  {collection.collectorType ===
+                                                  "customer"
+                                                    ? collection.customerPhone ||
+                                                      booking.customerPhone ||
+                                                      "Mobile unavailable"
+                                                    : collectionPicker?.pickerPhone ||
+                                                      "Mobile unavailable"}
+                                                </p>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+
+                                      {pendingItems.length > 0 && (
+                                        <div className="flex items-start gap-3">
+                                          <div className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-(--primary) text-(--primary)">
+                                            <span className="text-xs">◷</span>
+                                          </div>
+
+                                          <div className="min-w-0">
+                                            <p className="text-sm font-bold text-(--text-primary)">
+                                              Pending Collection
+                                            </p>
+
+                                            <p className="mt-1 text-xs text-(--text-secondary)">
+                                              {pendingItems
+                                                .map((item) => item.name)
+                                                .join(", ")}
+                                            </p>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {collections.length === 0 &&
+                                        pendingItems.length === 0 && (
+                                          <p className="text-sm text-(--text-secondary)">
+                                            No collection records available.
+                                          </p>
+                                        )}
+                                    </>
+                                  );
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {booking.service !== "Pick Me Later" && action && (
+                          <button
+                            onClick={() =>
+                              handleUpdateStatus(booking._id, action.status)
+                            }
+                            disabled={
+                              isStoreActive !== true ||
+                              Boolean(updatingBookingId)
+                            }
+                            className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-(--primary) text-sm font-bold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isUpdating ? (
+                              <LoadingState size={32} />
+                            ) : (
+                              action.label
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="my-4 h-px bg-(--border)" />
-
-                  <p className="text-xs font-medium text-[#94A3B8]">
-                    BOOKING DATE & TIME
-                  </p>
-
-                  <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                    {formatBookingDate(booking.startAt)}
-                  </p>
-
-                  {booking.service === "Phone Charging" && (
-                    <div className="mt-4 space-y-3 rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
-                      <h4 className="text-sm font-bold text-(--text-primary)">
-                        Phone Charging Details
-                      </h4>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <p className="text-xs font-medium text-(--text-secondary)">
-                            CHARGING SLOT
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                            {booking.slotNumber
-                              ? `Slot ${booking.slotNumber}`
-                              : "Not available"}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="text-xs font-medium text-(--text-secondary)">
-                            DURATION
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                            {booking.durationMinutes
-                              ? `${booking.durationMinutes} minutes`
-                              : "Not available"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-medium text-(--text-secondary)">
-                          SERVICE END TIME
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                          {booking.serviceEndAt
-                            ? formatBookingDate(booking.serviceEndAt)
-                            : "Not available"}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {booking.service === "Pick Me Later" && (
-                    <div className="mt-4 space-y-3 rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
-                      <h4 className="text-sm font-bold text-(--text-primary)">
-                        Pick Me Later Details
-                      </h4>
-
-                      <div>
-                        <p className="text-xs font-medium text-(--text-secondary)">
-                          COLLECTION DATE & TIME
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                          {booking.endAt
-                            ? formatBookingDate(booking.endAt)
-                            : "Not available"}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-medium text-(--text-secondary)">
-                          ITEMS
-                        </p>
-
-                        <div className="mt-1 space-y-1">
-                          {(booking.items?.length
-                            ? booking.items
-                            : booking.itemName
-                              ? [
-                                  {
-                                    name: booking.itemName,
-                                    quantity: booking.itemQuantity || 1,
-                                  },
-                                ]
-                              : []
-                          ).map((item, index) => (
-                            <p
-                              key={`${item.name}-${index}`}
-                              className="text-sm font-semibold text-(--text-primary)"
-                            >
-                              {item.name} × {item.quantity}
-                            </p>
-                          ))}
-
-                          {!booking.items?.length && !booking.itemName && (
-                            <p className="text-sm font-semibold text-(--text-primary)">
-                              Not available
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-medium text-(--text-secondary)">
-                          COLLECTION METHOD
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                          {booking.assignPicker
-                            ? "Assigned Picker"
-                            : "Customer Collection"}
-                        </p>
-                      </div>
-
-                      {booking.assignPicker && (
-                        <>
-                          <div>
-                            <p className="text-xs font-medium text-(--text-secondary)">
-                              PICKER
-                            </p>
-                            <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                              {booking.pickerName || "Not available"}
-                            </p>
-                            <p className="text-sm text-(--text-secondary)">
-                              {booking.pickerPhone || ""}
-                            </p>
-                          </div>
-
-                          <div className="rounded-lg border border-dashed border-(--primary) bg-(--surface) p-3">
-                            <p className="text-xs font-semibold text-(--text-secondary)">
-                              PICKUP PIN
-                            </p>
-                            <p className="mt-1 text-xl font-extrabold tracking-[0.2em] text-(--primary)">
-                              {booking.pickupPin || "Unavailable"}
-                            </p>
-                            <p className="mt-1 text-xs text-(--text-secondary)">
-                              {booking.pickerVerifiedAt
-                                ? "Picker verified"
-                                : "Waiting for picker verification"}
-                            </p>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )}
-
-                  {booking.service === "Pick Me Later" ? (
-                    <div className="mt-4 rounded-xl bg-(--surface-secondary) py-3 text-center">
-                      <span className="text-sm font-semibold text-(--text-secondary)">
-                        {booking.status === "cancelled"
-                          ? "Booking cancelled"
-                          : booking.status === "completed"
-                            ? "Collection time reached"
-                            : "Awaiting collection time"}
-                      </span>
-                    </div>
-                  ) : action ? (
-                    <button
-                      onClick={() =>
-                        handleUpdateStatus(booking._id, action.status)
-                      }
-                      disabled={
-                        isStoreActive !== true || Boolean(updatingBookingId)
-                      }
-                      className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-(--primary) text-sm font-bold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isUpdating ? <LoadingState size={32} /> : action.label}
-                    </button>
-                  ) : (
-                    <div className="mt-4 rounded-xl bg-(--surface-secondary) py-3 text-center">
-                      <span className="text-sm font-semibold text-(--text-secondary)">
-                        {booking.status === "cancelled"
-                          ? "Booking cancelled"
-                          : "Booking successfulll"}
-                      </span>
-                    </div>
-                  )}
                 </article>
               );
             })}

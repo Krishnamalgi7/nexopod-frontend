@@ -17,6 +17,7 @@ import {
   X,
   LoaderCircle,
   Phone,
+  Store,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
@@ -168,15 +169,15 @@ function StoreDetailsContent() {
   };
 
   const handleContinue = () => {
-  if (!selectedService || !storeId) return;
+    if (!selectedService || !storeId) return;
 
-  const bookingPath =
-    selectedService === "Phone Charging"
-      ? "/customer/create-booking/phone-charging"
-      : "/customer/create-booking/pick-me-later/options";
+    const bookingPath =
+      selectedService === "Phone Charging"
+        ? "/customer/create-booking/phone-charging"
+        : "/customer/create-booking/pick-me-later/options";
 
-  router.push(`${bookingPath}?storeId=${encodeURIComponent(storeId)}`);
-};
+    router.push(`${bookingPath}?storeId=${encodeURIComponent(storeId)}`);
+  };
 
   if (loading) {
     return (
@@ -212,17 +213,24 @@ function StoreDetailsContent() {
             type="button"
             onClick={() => router.back()}
             aria-label="Go back"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--surface) text-(--text-primary) shadow-sm"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-(--border) bg-(--surface) text-(--text-primary) shadow-sm transition hover:bg-(--surface-secondary)"
           >
-            <ArrowLeft size={21} />
+            <ArrowLeft size={23} />
           </button>
 
-          <h1 className="text-lg font-bold sm:text-xl">Store Details</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-(--text-primary) sm:text-3xl">
+              Store Details
+            </h1>
+            <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
+              View store info and choose a service
+            </p>
+          </div>
         </header>
 
         {/* Store Image Carousel */}
         <section className="mt-4">
-          <div className="relative mx-auto h-[250px] w-full max-w-[600px] overflow-hidden rounded-3xl border border-(--border) bg-(--surface) sm:h-[280px]">
+          <div className="relative mx-auto h-[200px] w-full max-w-[600px] overflow-hidden rounded-3xl border border-(--border) bg-(--surface) sm:h-[280px]">
             {storeImages.length > 0 ? (
               <ImageWithFallback
                 key={storeImages[activeImage]}
@@ -305,106 +313,18 @@ function StoreDetailsContent() {
           </div>
         )}
 
-        {/* Store Information Card */}
-        <section className="mt-5 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
-          <h2 className="text-xl font-bold text-(--text-primary) sm:text-2xl">
-            {store.name}
-          </h2>
-
-          <div className="mt-5 space-y-5">
-            {/* Store Address */}
-            {store.address && (
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
-                  <MapPin size={19} />
-                </div>
-
-                <div className="min-w-0 pt-0.5">
-                  <p className="text-sm font-semibold text-(--text-primary)">
-                    Address
-                  </p>
-                  <p className="mt-1 text-sm leading-5 text-(--text-secondary)">
-                    {store.address}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Contact Number */}
-            {store.contactNumber && (
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
-                  <Phone size={19} />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-(--text-primary)">
-                    Contact Number
-                  </p>
-                  <a
-                    href={`tel:${store.contactNumber}`}
-                    className="mt-1 inline-block text-sm font-medium text-(--primary) hover:underline"
-                  >
-                    {store.contactNumber}
-                  </a>
-                </div>
-              </div>
-            )}
-
-            {/* Weekly Schedule */}
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
-                <Clock size={19} />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-(--text-primary)">
-                  Store Hours
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setScheduleVisible(true)}
-                  className="mt-1 text-sm font-medium text-(--primary) hover:underline"
-                >
-                  View weekly schedule
-                </button>
-              </div>
-
-              <ChevronRight size={19} className="text-(--text-secondary)" />
-            </div>
-          </div>
-
-          {/* Store Location Button */}
-          <div className="mt-5 border-t border-(--border) pt-4">
-            <button
-              type="button"
-              disabled={!store.addressLink}
-              onClick={() => {
-                if (store.addressLink) {
-                  window.open(
-                    store.addressLink,
-                    "_blank",
-                    "noopener,noreferrer",
-                  );
-                }
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-(--surface-secondary) px-4 py-3 text-sm font-semibold text-(--primary) transition hover:bg-(--border) disabled:opacity-50"
-            >
-              View Store Location
-              <ExternalLink size={17} />
-            </button>
-          </div>
-        </section>
-
         {/* Choose a Service */}
         <section className="mt-8">
-          <h2 className="text-xl font-bold sm:text-2xl">Choose a Service</h2>
+          <div className="border-l-4 border-(--primary) pl-4">
+            <h2 className="text-2xl font-bold text-(--text-primary) sm:text-2xl">
+              Choose a Service
+            </h2>
+            <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
+              Select one service to continue
+            </p>
+          </div>
 
-          <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
-            Select one service to continue
-          </p>
-
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {store.services?.map((item) => {
               const isSelected = selectedService === item;
               const isPhoneCharging = item === "Phone Charging";
@@ -414,50 +334,43 @@ function StoreDetailsContent() {
                   key={item}
                   type="button"
                   onClick={() => setSelectedService(item)}
-                  className={`w-full rounded-[20px] border bg-(--surface) p-4 text-left transition ${
+                  aria-pressed={isSelected}
+                  className={`flex min-h-[100px] w-full items-center gap-4 rounded-[22px] border bg-(--surface) p-4 text-left shadow-sm transition ${
                     isSelected
                       ? "border-2 border-(--primary)"
-                      : "border border-(--border)"
+                      : "border-(--border) hover:border-(--primary)"
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
-                      {isPhoneCharging ? (
-                        <Zap size={39} />
-                      ) : (
-                        <CalendarClock size={39} />
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-base font-bold text-(--text-primary) sm:text-lg">
-                        {item}
-                      </h3>
-
-                      <p className="mt-2 text-sm leading-6 text-(--text-secondary) sm:text-base">
-                        {isPhoneCharging
-                          ? "Charge your phone while you relax"
-                          : "Store now and collect later"}
-                      </p>
-                    </div>
-
-                    {isSelected ? (
-                      <CircleCheck
-                        size={27}
-                        className="shrink-0 text-(--primary)"
-                      />
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
+                    {isPhoneCharging ? (
+                      <Zap size={39} />
                     ) : (
-                      <Circle
-                        size={27}
-                        className="shrink-0 text-(--text-secondary)"
-                      />
+                      <CalendarClock size={39} />
                     )}
                   </div>
 
-                  {isSelected && (
-                    <span className="mt-3 inline-block rounded-full bg-(--surface-secondary) px-3 py-1 text-xs font-semibold text-(--primary)">
-                      Selected
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-bold text-(--text-primary) sm:text-lg">
+                      {item}
+                    </h3>
+
+                    <p className="mt-1 text-sm leading-5 text-(--text-secondary)">
+                      {isPhoneCharging
+                        ? "Charge your phone while you relax"
+                        : "Store now and collect later at your convenience"}
+                    </p>
+                  </div>
+
+                  {isSelected ? (
+                    <CircleCheck
+                      size={27}
+                      className="shrink-0 text-(--primary)"
+                    />
+                  ) : (
+                    <Circle
+                      size={27}
+                      className="shrink-0 text-(--text-secondary)"
+                    />
                   )}
                 </button>
               );
@@ -468,19 +381,125 @@ function StoreDetailsContent() {
             type="button"
             onClick={handleContinue}
             disabled={!selectedService}
-            className={`mt-5 h-14 w-full rounded-2xl text-base font-bold text-white transition ${
+            className={`mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full text-base font-bold text-white transition ${
               selectedService
                 ? "bg-(--primary) hover:bg-(--primary-hover)"
                 : "cursor-not-allowed bg-(--border)"
             }`}
           >
-            Continue →
+            Continue
+            <ChevronRight size={23} />
           </button>
 
-          <p className="mt-4 text-center text-sm text-(--text-secondary)">
+          <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-(--text-secondary)">
+            <Circle size={16} />
             You can select only one service at a time
           </p>
         </section>
+
+        {/* Store Information Card */}
+        
+        {/* Store Details Card */}
+        <section className="mt-8 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
+          {/* Card Header */}
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
+              <Store size={30} />
+            </div>
+
+            <h2 className="text-xl font-extrabold text-(--text-primary) sm:text-2xl">
+              Store Details
+            </h2>
+          </div>
+
+          {/* Store Information */}
+          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3 md:divide-x md:divide-(--border)">
+            {/* Address */}
+            <div className="flex min-w-0 items-start gap-3 md:pr-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
+                <MapPin size={21} />
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-(--text-secondary)">
+                  Address
+                </p>
+                <p className="mt-1 break-words text-sm font-medium text-(--text-primary)">
+                  {store.address || "Address not available"}
+                </p>
+              </div>
+            </div>
+
+            {/* Contact Number */}
+            <div className="flex min-w-0 items-start gap-3 md:px-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
+                <Phone size={21} />
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-(--text-secondary)">
+                  Contact Number
+                </p>
+
+                {store.contactNumber ? (
+                  <a
+                    href={`tel:${store.contactNumber}`}
+                    className="mt-1 inline-block break-all text-sm font-medium text-(--text-primary) hover:text-(--primary)"
+                  >
+                    {store.contactNumber}
+                  </a>
+                ) : (
+                  <p className="mt-1 text-sm text-(--text-secondary)">
+                    Not available
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Store Hours */}
+            <div className="flex min-w-0 items-start gap-3 md:pl-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
+                <Clock size={21} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-(--text-secondary)">
+                  Store Hours
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setScheduleVisible(true)}
+                  className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-(--primary) hover:underline"
+                >
+                  View weekly schedule
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Store Location */}
+          <button
+            type="button"
+            disabled={!store.addressLink}
+            onClick={() => {
+              if (store.addressLink) {
+                window.open(
+                  store.addressLink,
+                  "_blank",
+                  "noopener,noreferrer",
+                );
+              }
+            }}
+            className="mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-(--surface-secondary) px-4 py-3 text-sm font-bold text-(--primary) transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <MapPin size={21} />
+            View Store Location
+            <ExternalLink size={18} />
+          </button>
+        </section>
+
       </div>
 
       {/* Weekly Schedule Modal */}

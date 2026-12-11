@@ -184,7 +184,7 @@ function CreateBookingContent() {
   const [pickupPin, setPickupPin] = useState("");
   const [confirmPickupPin, setConfirmPickupPin] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [items, setItems] = useState([{ name: "", quantity: "1" }]);
+  const [items, setItems] = useState([{ name: "" }]);
   const [itemPhotos, setItemPhotos] = useState<File[]>([]);
   const [itemPhotoPreviews, setItemPhotoPreviews] = useState<string[]>([]);
 
@@ -368,20 +368,25 @@ function CreateBookingContent() {
       items.length < 1 ||
       items.length > 20 ||
       items.some(
-        (item) =>
-          item.name.trim().length < 2 ||
-          item.name.trim().length > 100 ||
-          !Number.isInteger(Number(item.quantity)) ||
-          Number(item.quantity) < 1 ||
-          Number(item.quantity) > 100,
+        (item) => item.name.trim().length < 2 || item.name.trim().length > 100,
       )
     ) {
-      setError("Please enter valid item names and quantities.");
+      setError("Please enter valid item names.");
       return;
     }
 
     if (itemPhotos.length < 1 || itemPhotos.length > 3) {
       setError("Please upload at least 1 and at most 3 item photos.");
+      return;
+    }
+
+    if (!/^\d{4}$/.test(pickupPin)) {
+      setError("Please enter a 4-digit pickup PIN.");
+      return;
+    }
+
+    if (pickupPin !== confirmPickupPin) {
+      setError("The pickup PINs do not match.");
       return;
     }
 
@@ -393,16 +398,6 @@ function CreateBookingContent() {
 
       if (!/^\d{10}$/.test(pickerPhone)) {
         setError("Please enter a valid 10-digit picker phone number.");
-        return;
-      }
-
-      if (!/^\d{4}$/.test(pickupPin)) {
-        setError("Please enter a 4-digit pickup PIN.");
-        return;
-      }
-
-      if (pickupPin !== confirmPickupPin) {
-        setError("The pickup PINs do not match.");
         return;
       }
     }
@@ -496,14 +491,13 @@ function CreateBookingContent() {
         JSON.stringify(
           items.map((item) => ({
             name: item.name.trim(),
-            quantity: Number(item.quantity),
           })),
         ),
       );
       formData.append("assignPicker", String(assignPicker));
       formData.append("pickerName", assignPicker ? pickerName.trim() : "");
       formData.append("pickerPhone", assignPicker ? pickerPhone : "");
-      formData.append("pickupPin", assignPicker ? pickupPin : "");
+      formData.append("pickupPin", pickupPin);
       formData.append("termsAccepted", String(termsAccepted));
 
       itemPhotos.forEach((photo) => {
@@ -1002,7 +996,7 @@ function CreateBookingContent() {
                     {items.map((item, index) => (
                       <div
                         key={index}
-                        className="grid grid-cols-[36px_minmax(0,1fr)_auto_auto] items-center gap-2"
+                        className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2"
                       >
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-(--surface-secondary) text-sm font-semibold text-(--primary)">
                           {index + 1}
@@ -1022,62 +1016,6 @@ function CreateBookingContent() {
                           maxLength={100}
                           className="min-w-0 rounded-xl border border-(--border) px-3 py-3 text-sm outline-none focus:border-(--primary)"
                         />
-
-                        <div className="flex h-[38px] items-center overflow-hidden rounded-xl border border-(--border)">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setItems((current) =>
-                                current.map((entry, i) =>
-                                  i === index
-                                    ? {
-                                        ...entry,
-                                        quantity: String(
-                                          Math.max(
-                                            1,
-                                            Number(entry.quantity || 1) - 1,
-                                          ),
-                                        ),
-                                      }
-                                    : entry,
-                                ),
-                              )
-                            }
-                            className="flex h-full w-9 items-center justify-center text-(--primary) transition hover:bg-(--surface-secondary)"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus size={16} />
-                          </button>
-
-                          <span className="flex h-full min-w-9 items-center justify-center border-x border-(--border) px-2 text-sm font-semibold text-(--text-primary)">
-                            {item.quantity}
-                          </span>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setItems((current) =>
-                                current.map((entry, i) =>
-                                  i === index
-                                    ? {
-                                        ...entry,
-                                        quantity: String(
-                                          Math.min(
-                                            100,
-                                            Number(entry.quantity || 1) + 1,
-                                          ),
-                                        ),
-                                      }
-                                    : entry,
-                                ),
-                              )
-                            }
-                            className="flex h-full w-9 items-center justify-center text-(--primary) transition hover:bg-(--surface-secondary)"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus size={16} />
-                          </button>
-                        </div>
 
                         {items.length > 1 ? (
                           <button
@@ -1103,10 +1041,7 @@ function CreateBookingContent() {
                     type="button"
                     disabled={items.length >= 20}
                     onClick={() =>
-                      setItems((current) => [
-                        ...current,
-                        { name: "", quantity: "1" },
-                      ])
+                      setItems((current) => [...current, { name: "" }])
                     }
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-(--primary) bg-(--surface-secondary) px-4 py-3 text-sm font-semibold text-(--primary) transition hover:bg-(--background) disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -1207,85 +1142,111 @@ function CreateBookingContent() {
 
                   {assignPicker && (
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <input
-                        value={pickerName}
-                        onChange={(event) => setPickerName(event.target.value)}
-                        placeholder="Picker's full name"
-                        maxLength={100}
-                        className="w-full rounded-xl border border-(--border) px-4 py-3 text-sm outline-none focus:border-(--primary)"
-                      />
-
-                      <div className="flex w-full overflow-hidden rounded-xl border border-(--border) bg-(--surface) focus-within:border-(--primary)">
-                        <span className="flex items-center border-r border-(--border) bg-(--background) px-4 text-sm font-semibold text-(--text-primary)">
-                          +91
-                        </span>
+                      <div>
+                        <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+                          Picker Name
+                        </label>
                         <input
-                          value={pickerPhone}
+                          value={pickerName}
                           onChange={(event) =>
-                            setPickerPhone(
-                              event.target.value
-                                .replace(/\D/g, "")
-                                .slice(0, 10),
-                            )
+                            setPickerName(event.target.value)
                           }
-                          placeholder="10-digit mobile number"
-                          inputMode="numeric"
-                          maxLength={10}
-                          className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                          placeholder="Picker's full name"
+                          maxLength={100}
+                          className="w-full rounded-xl border border-(--border) px-4 py-3 text-sm outline-none focus:border-(--primary)"
                         />
                       </div>
 
-                      <div className="mt-4 space-y-3">
-  <div>
-    <label className="mb-2 block text-sm font-medium text-(--text)">
-      Create 4-digit pickup PIN
-    </label>
-    <input
-      type="password"
-      inputMode="numeric"
-      autoComplete="new-password"
-      maxLength={4}
-      value={pickupPin}
-      onChange={(event) =>
-        setPickupPin(event.target.value.replace(/\D/g, "").slice(0, 4))
-      }
-      placeholder="Enter 4-digit PIN"
-      className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-(--text) outline-none focus:border-(--primary)"
-    />
-  </div>
-
-  <div>
-    <label className="mb-2 block text-sm font-medium text-(--text)">
-      Please re-enter pickup PIN
-    </label>
-    <input
-      type="password"
-      inputMode="numeric"
-      autoComplete="new-password"
-      maxLength={4}
-      value={confirmPickupPin}
-      onChange={(event) =>
-        setConfirmPickupPin(
-          event.target.value.replace(/\D/g, "").slice(0, 4),
-        )
-      }
-      placeholder="Re-enter 4-digit PIN"
-      className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-(--text) outline-none focus:border-(--primary)"
-    />
-  </div>
-
-  <p className="text-xs leading-5 text-(--text-secondary)">
-    An SMS will be sent to the picker with the pickup PIN. The picker will need to provide this PIN to collect the item.
-  </p>
-</div>
-
-
+                      <div>
+                        <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+                          Picker Mobile Number
+                        </label>
+                        <div className="flex w-full overflow-hidden rounded-xl border border-(--border) bg-(--surface) focus-within:border-(--primary)">
+                          <span className="flex items-center border-r border-(--border) bg-(--background) px-4 text-sm font-semibold text-(--text-primary)">
+                            +91
+                          </span>
+                          <input
+                            value={pickerPhone}
+                            onChange={(event) =>
+                              setPickerPhone(
+                                event.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 10),
+                              )
+                            }
+                            placeholder="10-digit mobile number"
+                            inputMode="numeric"
+                            maxLength={10}
+                            className="min-w-0 flex-1 px-4 py-3 text-sm outline-none"
+                          />
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
 
-{/* Booking summary, terms acceptance, and submit button  */}
+              {/* Pickup Security PIN */}
+              <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
+                    <Package size={21} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-(--text-primary)">
+                      Pickup Security PIN
+                      <span className="ml-1 text-red-500">*</span>
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-(--text-secondary)">
+                      Create a 4-digit PIN that will be required to collect your item. This ensures that only you or your assigned picker can retrieve the item.
+</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+                      Create 4-digit PIN
+                    </label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="new-password"
+                      maxLength={4}
+                      value={pickupPin}
+                      onChange={(event) =>
+                        setPickupPin(
+                          event.target.value.replace(/\D/g, "").slice(0, 4),
+                        )
+                      }
+                      placeholder="Enter 4-digit PIN"
+                      className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-(--primary)"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+                      Confirm 4-digit PIN
+                    </label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="new-password"
+                      maxLength={4}
+                      value={confirmPickupPin}
+                      onChange={(event) =>
+                        setConfirmPickupPin(
+                          event.target.value.replace(/\D/g, "").slice(0, 4),
+                        )
+                      }
+                      placeholder="Re-enter 4-digit PIN"
+                      className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-(--primary)"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Booking summary, terms acceptance, and submit button  */}
               <div className="order-6 rounded-xl border border-(--border) bg-(--surface) p-4 sm:p-5">
                 <h3 className="mb-4 text-base font-bold text-(--text-primary)">
                   Booking Summary
@@ -1421,11 +1382,10 @@ function CreateBookingContent() {
                   items.some(
                     (item) =>
                       item.name.trim().length < 2 ||
-                      item.name.trim().length > 100 ||
-                      !Number.isInteger(Number(item.quantity)) ||
-                      Number(item.quantity) < 1 ||
-                      Number(item.quantity) > 100,
+                      item.name.trim().length > 100,
                   ) ||
+                  !/^\d{4}$/.test(pickupPin) ||
+                  pickupPin !== confirmPickupPin ||
                   (assignPicker &&
                     (pickerName.trim().length < 2 ||
                       !/^\d{10}$/.test(pickerPhone)))
@@ -1500,13 +1460,8 @@ function CreateBookingContent() {
                   <div>
                     <p className="font-semibold">Items Stored:</p>
                     {confirmedBooking.items?.map(
-                      (
-                        item: { name: string; quantity: number },
-                        index: number,
-                      ) => (
-                        <p key={index}>
-                          {item.name} × {item.quantity}
-                        </p>
+                      (item: { name: string }, index: number) => (
+                        <p key={index}>{item.name}</p>
                       ),
                     )}
                   </div>
@@ -1649,15 +1604,12 @@ function CreateBookingContent() {
                     Items Stored
                   </p>
                   {confirmedBooking.items?.map(
-                    (
-                      item: { name: string; quantity: number },
-                      index: number,
-                    ) => (
+                    (item: { name: string }, index: number) => (
                       <p
                         key={index}
                         className="text-sm font-medium text-(--text-primary)"
                       >
-                        {item.name} × {item.quantity}
+                        {item.name}
                       </p>
                     ),
                   )}

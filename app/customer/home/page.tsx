@@ -125,11 +125,11 @@ export default function UserHomePage() {
   return (
     <main className="relative isolate min-h-screen w-full overflow-x-clip bg-(--background)">
       {/* Premium soft abstract background */}
-      <div className="pointer-events-none absolute -left-70 -top-20 h-[550px] w-[550px] rounded-full bg-(--primary)/20 blur-[100px]" />
+      <div className="pointer-events-none absolute -left-70 -top-20 h-[350px] w-[450px] rounded-full bg-(--primary)/20 blur-[100px]" />
 
-      <div className="pointer-events-none absolute -right-40 top-[25%] h-[600px] w-[600px] rounded-full bg-(--primary)/15 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 top-[25%] h-[350px] w-[300px] rounded-full bg-(--primary)/15 blur-[120px]" />
 
-      <div className="pointer-events-none absolute -bottom-48 left-[25%] h-[500px] w-[500px] rounded-full bg-(--primary)/10 blur-[110px]" />
+      <div className="pointer-events-none absolute -bottom-30 left-[25%] h-[350px] w-[300px] rounded-full bg-(--primary)/10 blur-[110px]" />
 
       {/* Floating Top Navbar */}
       <Navbar />
@@ -213,24 +213,6 @@ export default function UserHomePage() {
                 </div>
               ))}
             </div>
-
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() => changeSlide(-1)}
-              className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-(--surface)/90 text-(--text-primary) shadow-md transition hover:bg-(--surface)"
-            >
-              <ChevronLeft size={22} />
-            </button>
-
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => changeSlide(1)}
-              className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-(--surface)/90 text-(--text-primary) shadow-md transition hover:bg-(--surface)"
-            >
-              <ChevronRight size={22} />
-            </button>
           </div>
 
           <div className="mt-4 flex justify-center gap-2">

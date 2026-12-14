@@ -56,7 +56,6 @@ export default function HomePage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-(--background) text-(--text-primary)">
-      
       {/* Premium soft abstract background */}
       <div className="pointer-events-none absolute -left-40 -top-40 h-[550px] w-[550px] rounded-full bg-(--primary)/20 blur-[100px]" />
 
@@ -71,7 +70,7 @@ export default function HomePage() {
       <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-(--surface-secondary) blur-3xl" />
 
       {/* Header */}
-      <header className="relative z-10 mb-2 mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 py-6 sm:px-10 lg:mb-7 lg:flex-row lg:items-center lg:justify-between lg:px-16">
+      <header className="relative z-10 mx-auto mb-2 flex w-full max-w-[1440px] flex-row items-center justify-between gap-3 px-5 py-6 sm:px-10 lg:mb-7 lg:px-16">
         <Link href="/" className="flex items-center gap-4">
           <Waypoints size={43} strokeWidth={3} className="text-(--primary)" />
           <span className="text-3xl font-extrabold tracking-tight">

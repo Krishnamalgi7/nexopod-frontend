@@ -85,7 +85,6 @@ export default function Navbar({ onLogout }: { onLogout: () => void }) {
     setLoadingNotifications(false);
   };
 
-
   const closeNotifications = async () => {
     if (closingNotifications) return;
 
@@ -114,10 +113,10 @@ export default function Navbar({ onLogout }: { onLogout: () => void }) {
   };
 
   const notificationRef = useClickOutside<HTMLDivElement>(() => {
-  if (isNotificationOpen) {
-    void closeNotifications();
-  }
-});
+    if (isNotificationOpen) {
+      void closeNotifications();
+    }
+  });
 
   const handleViewBooking = async (bookingId: string) => {
     if (!token || closingNotifications) return;
@@ -195,7 +194,7 @@ export default function Navbar({ onLogout }: { onLogout: () => void }) {
             </button>
 
             {isNotificationOpen && (
-              <div className="absolute right-0 top-14 z-50 w-[min(90vw,400px)] overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-2xl">
+              <div className="fixed left-1/2 top-24 z-50 w-[calc(100vw-2rem)] max-w-[400px] -translate-x-1/2 overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:w-[min(90vw,400px)] sm:translate-x-0">
                 <div className="flex items-center justify-between border-b border-(--border) px-4 py-4">
                   <div>
                     <h2 className="font-bold text-(--text-primary)">

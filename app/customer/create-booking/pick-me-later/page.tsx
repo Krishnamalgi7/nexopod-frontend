@@ -60,31 +60,97 @@ interface ChargingSlot {
 interface TimePickerProps {
   label: string;
   value: string;
+  openTime: string;
+  closeTime: string;
   onChange: (value: string) => void;
 }
 
-function CustomTimePicker({ label, value, onChange }: TimePickerProps) {
-  const [hourValue, minuteValue] = value
-    ? value.split(":").map(Number)
-    : [0, 0];
+function CustomTimePicker({
+  label,
+  value,
+  openTime,
+  closeTime,
+  onChange,
+}: TimePickerProps) {
+  const toMinutes = (time: string) => {
+    const match = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
 
+    if (!match) return NaN;
+
+    let hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const period = match[3]?.toUpperCase();
+
+    if (hours > 23 || minutes > 59) return NaN;
+
+    if (period) {
+      if (hours < 1 || hours > 12) return NaN;
+      hours = (hours % 12) + (period === "PM" ? 12 : 0);
+    }
+
+    return hours * 60 + minutes;
+  };
+
+  const openingMinutes = toMinutes(openTime);
+  const closingMinutes = toMinutes(closeTime);
+  const lastAvailableMinutes = closingMinutes - 5;
+
+  const availableTimes: number[] = [];
+
+  const firstAvailableMinutes = Math.ceil(openingMinutes / 5) * 5;
+
+  for (
+    let minutes = firstAvailableMinutes;
+    minutes <= lastAvailableMinutes;
+    minutes += 5
+  ) {
+    availableTimes.push(minutes);
+  }
+
+  const selectedMinutes = value ? toMinutes(value) : availableTimes[0];
+
+  const selectedTime = availableTimes.includes(selectedMinutes)
+    ? selectedMinutes
+    : availableTimes[0];
+
+  const availableHours = [
+    ...new Set(availableTimes.map((minutes) => Math.floor(minutes / 60))),
+  ];
+
+  const hourValue = Math.floor(selectedTime / 60);
+  const minuteValue = selectedTime % 60;
   const period = hourValue >= 12 ? "PM" : "AM";
   const hour12 = hourValue % 12 || 12;
 
-  const updateTime = (
-    hour: number,
-    minute: number,
-    selectedPeriod: "AM" | "PM",
-  ) => {
-    const normalizedHour = (hour % 12) + (selectedPeriod === "PM" ? 12 : 0);
+  const availableMinutes = availableTimes
+    .filter((minutes) => Math.floor(minutes / 60) === hourValue)
+    .map((minutes) => minutes % 60);
+
+  const updateTime = (hour: number, minute: number) => {
+    const nextTime = hour * 60 + minute;
 
     onChange(
-      `${String(normalizedHour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+      `${String(Math.floor(nextTime / 60)).padStart(2, "0")}:${String(
+        nextTime % 60,
+      ).padStart(2, "0")}`,
     );
   };
 
   const selectClass =
     "h-10 rounded-xl border border-(--border) bg-(--surface-secondary) px-3 text-lg font-bold text-(--primary) outline-none focus:border-(--primary)";
+
+  if (availableTimes.length === 0) {
+    return (
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
+          {label}
+        </label>
+        <p className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3 text-sm text-(--text-secondary)">
+          No collection times are available for this day.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -94,16 +160,24 @@ function CustomTimePicker({ label, value, onChange }: TimePickerProps) {
 
       <div className="flex min-h-[62px] items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2 transition focus-within:border-(--primary) sm:gap-3">
         <select
-          value={hour12}
-          onChange={(e) =>
-            updateTime(Number(e.target.value), minuteValue, period)
-          }
+          value={hourValue}
+          onChange={(e) => {
+            const nextHour = Number(e.target.value);
+
+            const nextMinute =
+              availableTimes.find(
+                (minutes) => Math.floor(minutes / 60) === nextHour,
+              )! % 60;
+
+            updateTime(nextHour, nextMinute);
+          }}
           aria-label={`${label} hour`}
-          className={`${selectClass} w-[76px]`}
+          className={`${selectClass} w-[100px]`}
         >
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
+          {availableHours.map((hour) => (
             <option key={hour} value={hour}>
-              {String(hour).padStart(2, "0")}
+              {String(hour % 12 || 12).padStart(2, "0")}{" "}
+              {hour >= 12 ? "PM" : "AM"}
             </option>
           ))}
         </select>
@@ -112,33 +186,18 @@ function CustomTimePicker({ label, value, onChange }: TimePickerProps) {
 
         <select
           value={minuteValue}
-          onChange={(e) => updateTime(hour12, Number(e.target.value), period)}
+          onChange={(e) => updateTime(hourValue, Number(e.target.value))}
           aria-label={`${label} minute`}
           className={`${selectClass} w-[76px]`}
         >
-          {Array.from({ length: 60 }, (_, i) => i).map((minute) => (
+          {availableMinutes.map((minute) => (
             <option key={minute} value={minute}>
               {String(minute).padStart(2, "0")}
             </option>
           ))}
         </select>
 
-        <div className="ml-1 flex items-center gap-1.5">
-          {(["AM", "PM"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => updateTime(hour12, minuteValue, item)}
-              className={`h-10 rounded-xl border px-3 text-sm font-semibold transition ${
-                period === item
-                  ? "border-(--primary) bg-(--primary) text-white"
-                  : "border-(--border) bg-(--surface) text-(--text-secondary) hover:bg-(--surface-secondary)"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        <span className="text-sm font-bold text-(--primary)">{period}</span>
       </div>
     </div>
   );
@@ -251,6 +310,52 @@ function CreateBookingContent() {
   const selectedCollectionTiming = selectedCollectionDay
     ? store?.weeklyTimings?.[selectedCollectionDay]
     : undefined;
+
+  useEffect(() => {
+    if (
+      !selectedCollectionTiming ||
+      selectedCollectionTiming.isClosed ||
+      !selectedCollectionTiming.openTime ||
+      !selectedCollectionTiming.closeTime
+    ) {
+      setCollectionTime("");
+      return;
+    }
+
+    const toMinutes = (time: string) => {
+      const [hours, minutes] = time.split(":").map(Number);
+      return hours * 60 + minutes;
+    };
+
+    const openingMinutes = toMinutes(selectedCollectionTiming.openTime);
+    const closingMinutes = toMinutes(selectedCollectionTiming.closeTime);
+    const firstAvailableMinutes = Math.ceil(openingMinutes / 5) * 5;
+    const lastAvailableMinutes = closingMinutes - 5;
+
+    if (firstAvailableMinutes > lastAvailableMinutes) {
+      setCollectionTime("");
+      return;
+    }
+
+    const currentMinutes = collectionTime ? toMinutes(collectionTime) : -1;
+
+    if (
+      currentMinutes < firstAvailableMinutes ||
+      currentMinutes > lastAvailableMinutes ||
+      currentMinutes % 5 !== 0
+    ) {
+      setCollectionTime(
+        `${String(Math.floor(firstAvailableMinutes / 60)).padStart(2, "0")}:${String(
+          firstAvailableMinutes % 60,
+        ).padStart(2, "0")}`,
+      );
+    }
+  }, [
+    selectedCollectionTiming?.isClosed,
+    selectedCollectionTiming?.openTime,
+    selectedCollectionTiming?.closeTime,
+    collectionTime,
+  ]);
 
   const calendarDays = (() => {
     const year = calendarMonth.getFullYear();
@@ -715,6 +820,8 @@ function CreateBookingContent() {
                     <CustomTimePicker
                       label="Collection time"
                       value={collectionTime}
+                      openTime={selectedCollectionTiming?.openTime || ""}
+                      closeTime={selectedCollectionTiming?.closeTime || ""}
                       onChange={setCollectionTime}
                     />
                   </div>
@@ -1198,8 +1305,10 @@ function CreateBookingContent() {
                       <span className="ml-1 text-red-500">*</span>
                     </h3>
                     <p className="mt-1 text-xs leading-5 text-(--text-secondary)">
-                      Create a 4-digit PIN that will be required to collect your item. This ensures that only you or your assigned picker can retrieve the item.
-</p>
+                      Create a 4-digit PIN that will be required to collect your
+                      item. This ensures that only you or your assigned picker
+                      can retrieve the item.
+                    </p>
                   </div>
                 </div>
 
@@ -1539,7 +1648,7 @@ function CreateBookingContent() {
             <>
               <p className="mt-2 text-center text-sm text-(--text-secondary)">
                 Your Pick Me Later storage booking has been confirmed
-                successfully.
+                successfully. Please hand over the items to the store.
               </p>
 
               <div className="mt-5 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl bg-(--background) p-4">

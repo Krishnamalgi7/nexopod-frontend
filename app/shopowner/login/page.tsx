@@ -176,22 +176,22 @@ export default function ShopOwnerLoginPage() {
   };
 
   useEffect(() => {
-  const savedTheme = localStorage.getItem("nexopod-landing-theme");
+    const savedTheme = localStorage.getItem("nexopod-landing-theme");
 
-  if (savedTheme === "light" || savedTheme === "dark") {
-    document.documentElement.setAttribute("data-theme", savedTheme);
-  }
-}, []);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+  }, []);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-(--background)">
       {/* Visible soft abstract background */}
-<div className="pointer-events-none absolute -left-30 -top-60 h-[460px] w-[460px] rounded-full bg-(--primary)/20 blur-2xl" />
+      <div className="pointer-events-none absolute -left-30 -top-60 h-[460px] w-[460px] rounded-full bg-(--primary)/20 blur-2xl" />
 
-<div className="pointer-events-none absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full bg-(--primary)/20 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full bg-(--primary)/20 blur-2xl" />
 
-<div className="pointer-events-none absolute right-[35%] top-[15%] h-[220px] w-[220px] rounded-full bg-(--primary)/10 blur-2xl" />
-      
+      <div className="pointer-events-none absolute right-[35%] top-[15%] h-[220px] w-[220px] rounded-full bg-(--primary)/10 blur-2xl" />
+
       <div className="relative z-10 mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 items-center gap-8 px-5 py-10 lg:grid-cols-2 lg:gap-12 lg:px-12">
         {/* Left illustration */}
         <section className="flex items-center justify-center">
@@ -232,7 +232,9 @@ export default function ShopOwnerLoginPage() {
               <div className="mb-7 flex h-[72px] items-center rounded-2xl border border-(--border) bg-(--surface) px-5 transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/10">
                 <Smartphone size={24} className="shrink-0 text-(--primary)" />
 
-                <span className="ml-5 font-bold text-(--text-primary)">+91</span>
+                <span className="ml-5 font-bold text-(--text-primary)">
+                  +91
+                </span>
 
                 <div className="mx-5 h-9 w-px bg-(--border)" />
 
@@ -284,21 +286,23 @@ export default function ShopOwnerLoginPage() {
                     />
                   </div>
 
-                  <div className="mb-7 flex items-center justify-between gap-2">
-                    {secondsRemaining > 0 ? (
-                      <p className="text-sm text-(--text-secondary)">
-                        OTP expires in{" "}
-                        <span className="font-bold text-(--primary)">
-                          {formattedTime}
-                        </span>
-                      </p>
-                    ) : (
-                      <p className="text-sm font-medium text-red-500">
-                        OTP expired
-                      </p>
-                    )}
+                  <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start">
+                    <div>
+                      {secondsRemaining > 0 ? (
+                        <p className="text-sm text-(--text-secondary)">
+                          OTP expires in{" "}
+                          <span className="font-bold text-(--primary)">
+                            {formattedTime}
+                          </span>
+                        </p>
+                      ) : (
+                        <p className="text-sm font-medium text-red-500">
+                          OTP expired
+                        </p>
+                      )}
+                    </div>
 
-                    <div className="mb-7 flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                       <p className="text-sm text-(--text-secondary)">
                         Didn't receive the OTP?
                       </p>

@@ -13,6 +13,7 @@ import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import LoadingState from "@/components/common/LoadingState";
 import SearchBar from "@/components/common/SearchBar";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 import useClickOutside from "@/hooks/common/useClickOutside";
 interface Booking {
   _id: string;
@@ -42,6 +43,11 @@ interface Booking {
   }[];
 
   estimatedPayableAmount?: number;
+
+  itemPhotos?: {
+    path: string;
+    filename: string;
+  }[];
 
   collections?: {
     collectorType: "picker" | "customer";
@@ -103,6 +109,12 @@ export default function ShopOwnerBookingsPage() {
   const [hasNextPage, setHasNextPage] = useState(false);
 
   const loadedCursors = useRef<string[]>([]);
+
+  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+
+  const photoPreviewRef = useClickOutside<HTMLDivElement>(() => {
+    setSelectedPhoto(null);
+  });
 
   // Restore the Shop Owner token.
   useEffect(() => {
@@ -561,8 +573,8 @@ export default function ShopOwnerBookingsPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3 overflow-x-auto">
-            <div className="grid min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-3 text-xs font-semibold text-(--text-secondary)">
+          <div className="space-y-3">
+            <div className="hidden min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-3 text-xs font-semibold text-(--text-secondary) md:grid">
               <span>Ref. & Service</span>
               <span>Customer</span>
               <span>Booking Date & Time</span>
@@ -601,7 +613,117 @@ export default function ShopOwnerBookingsPage() {
                       )
                     }
                     aria-expanded={expandedBookingId === booking._id}
-                    className="grid w-full min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 p-4 text-left transition hover:bg-(--surface-secondary)"
+                    className="flex w-full flex-col gap-3 p-4 text-left transition hover:bg-(--surface-secondary) md:hidden"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-(--text-primary)">
+                          {booking.bookingReference || "Reference unavailable"}
+                        </p>
+                        <p className="mt-1 text-xs text-(--text-secondary)">
+                          {booking.service}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyle}`}
+                      >
+                        {getStatusLabel(booking.status)}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-(--border) pt-3">
+                      <div className="min-w-0">
+                        <p className="text-xs text-(--text-secondary)">
+                          Customer
+                        </p>
+                        <p className="mt-1 truncate text-sm font-semibold text-(--text-primary)">
+                          {booking.customerName ||
+                            booking.customerId?.name ||
+                            "Customer"}
+                        </p>
+                        <p className="mt-1 truncate text-xs text-(--text-secondary)">
+                          {booking.customerPhone || "Phone unavailable"}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-(--text-secondary)">
+                          Booking Date & Time
+                        </p>
+                        <p className="mt-1 text-sm text-(--text-primary)">
+                          {formatBookingDate(booking.startAt)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-(--text-secondary)">
+                          Items / Slot
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                          {booking.service === "Phone Charging"
+                            ? booking.slotNumber
+                              ? `Slot ${booking.slotNumber}`
+                              : "—"
+                            : `${booking.items?.length || (booking.itemName ? 1 : 0)} items`}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-(--text-secondary)">
+                          Collection Date & Time
+                        </p>
+                        <p className="mt-1 text-sm text-(--text-primary)">
+                          {booking.service === "Pick Me Later" && booking.endAt
+                            ? formatBookingDate(booking.endAt)
+                            : "—"}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-(--text-secondary)">
+                          Amount
+                        </p>
+                        <p className="mt-1 text-sm font-extrabold text-(--primary)">
+                          {booking.service === "Pick Me Later" &&
+                          booking.estimatedPayableAmount != null
+                            ? `₹${booking.estimatedPayableAmount}`
+                            : "—"}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-(--text-secondary)">
+                          Collection Method
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                          {booking.assignPicker
+                            ? "Assigned Picker"
+                            : "Self Collection"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end border-t border-(--border) pt-2">
+                      <ChevronDown
+                        size={19}
+                        className={`text-(--text-secondary) transition-transform duration-200 ${
+                          expandedBookingId === booking._id
+                            ? "rotate-180"
+                            : "rotate-0"
+                        }`}
+                      />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedBookingId((current) =>
+                        current === booking._id ? null : booking._id,
+                      )
+                    }
+                    aria-expanded={expandedBookingId === booking._id}
+                    className="hidden w-full min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 p-4 text-left transition hover:bg-(--surface-secondary) md:grid"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-(--text-primary)">
@@ -827,6 +949,41 @@ export default function ShopOwnerBookingsPage() {
                               </div>
                             </div>
 
+                            {/* Uploaded Item Photos */}
+                            <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3">
+                              <h4 className="text-sm font-bold text-(--text-primary)">
+                                Uploaded Photos (
+                                {booking.itemPhotos?.length || 0})
+                              </h4>
+
+                              {booking.itemPhotos?.length ? (
+                                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                  {booking.itemPhotos.map((photo, index) => (
+                                    <button
+                                      key={`${photo.filename}-${index}`}
+                                      type="button"
+                                      onClick={() =>
+                                        setSelectedPhoto(
+                                          `${API_BASE_URL}${photo.path}`,
+                                        )
+                                      }
+                                      className="overflow-hidden rounded-xl border border-(--border) text-left"
+                                    >
+                                      <ImageWithFallback
+                                        src={`${API_BASE_URL}${photo.path}`}
+                                        alt={`Uploaded item ${index + 1}`}
+                                        className="h-28 w-full object-cover transition-transform hover:scale-105"
+                                      />
+                                    </button>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="mt-3 text-sm text-(--text-secondary)">
+                                  No photos uploaded.
+                                </p>
+                              )}
+                            </div>
+
                             {/* Collection History */}
                             <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3">
                               <h4 className="text-sm font-bold text-(--text-primary)">
@@ -1005,6 +1162,30 @@ export default function ShopOwnerBookingsPage() {
           </button>
         )}
       </section>
+
+      {selectedPhoto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div
+            ref={photoPreviewRef}
+            className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl bg-(--surface) p-3 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedPhoto(null)}
+              aria-label="Close photo preview"
+              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-2xl text-white hover:bg-black"
+            >
+              ×
+            </button>
+
+            <ImageWithFallback
+              src={selectedPhoto}
+              alt="Uploaded item preview"
+              className="max-h-[82vh] w-full rounded-xl object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

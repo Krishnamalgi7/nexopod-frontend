@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense } from "react";
@@ -25,12 +24,10 @@ function PickMeLaterOptionsContent() {
     );
   };
 
-    const handlePickup = () => {
+  const handlePickup = () => {
     if (!storeId) return;
 
-    router.push(
-      `/picker/verify?storeId=${encodeURIComponent(storeId)}`,
-    );
+    router.push(`/picker/verify?storeId=${encodeURIComponent(storeId)}`);
   };
 
   if (!storeId) {
@@ -76,9 +73,7 @@ function PickMeLaterOptionsContent() {
 
         {/* Options */}
         <section className="mt-10">
-          <h2 className="text-2xl font-bold sm:text-3xl">
-            Choose an Option
-          </h2>
+          <h2 className="text-2xl font-bold sm:text-3xl">Choose an Option</h2>
 
           <p className="mt-2 text-sm text-(--text-secondary) sm:text-base">
             Select how you want to use the Pick Me Later service.
@@ -95,9 +90,7 @@ function PickMeLaterOptionsContent() {
                 <CalendarClock size={34} />
               </div>
 
-              <h3 className="mt-6 text-xl font-bold">
-                Book Service
-              </h3>
+              <h3 className="mt-6 text-xl font-bold">Storage</h3>
 
               <p className="mt-3 min-h-12 text-sm leading-6 text-(--text-secondary)">
                 Store your items at this store now and collect them later.
@@ -124,9 +117,7 @@ function PickMeLaterOptionsContent() {
                 <PackageCheck size={34} />
               </div>
 
-              <h3 className="mt-6 text-xl font-bold">
-                Pickup
-              </h3>
+              <h3 className="mt-6 text-xl font-bold">Pickup</h3>
 
               <p className="mt-3 min-h-12 text-sm leading-6 text-(--text-secondary)">
                 Collect items that were previously stored at this store.

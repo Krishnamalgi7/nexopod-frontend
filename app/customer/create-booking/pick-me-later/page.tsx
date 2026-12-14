@@ -5,21 +5,16 @@ import {
   ArrowLeft,
   CalendarDays,
   Store,
-  Zap,
   CalendarClock,
   CheckCircle2,
-  RefreshCw,
   Clock3,
   ChevronLeft,
   ChevronRight,
   Phone,
   MapPin,
   X,
-  Camera,
   ImagePlus,
   UserRound,
-  Plus,
-  Minus,
   Trash2,
   Package,
 } from "lucide-react";
@@ -1226,26 +1221,46 @@ function CreateBookingContent() {
                 {/* Picker assignment */}
                 <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
                   <h3 className="mb-4 text-sm font-bold text-(--text-primary)">
-                    Picker Assignment
+                    Pickup details
                   </h3>
 
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={assignPicker}
-                      onChange={(event) => {
-                        setAssignPicker(event.target.checked);
-                        if (!event.target.checked) {
-                          setPickerName("");
-                          setPickerPhone("");
-                        }
-                      }}
-                      className="mt-0.5 h-4 w-4 border-(--primary)"
-                    />
-                    <span className="text-sm font-semibold text-(--text-primary)">
-                      Assign someone else to collect this item
-                    </span>
-                  </label>
+                  <div className="space-y-3">
+                    {/* Self Pick */}
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={!assignPicker}
+                        onChange={() => setAssignPicker(false)}
+                        className="mt-0.5 h-4 w-4 accent-(--primary)"
+                      />
+                      <div>
+                        <span className="text-sm font-semibold text-(--text-primary)">
+                          Self Pick
+                        </span>
+                        <p className="mt-1 text-xs text-(--text-secondary)">
+                          I will collect my items myself.
+                        </p>
+                      </div>
+                    </label>
+
+                    {/* Assign Picker */}
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={assignPicker}
+                        onChange={() => setAssignPicker(true)}
+                        className="mt-0.5 h-4 w-4 accent-(--primary)"
+                      />
+                      <div>
+                        <span className="text-sm font-semibold text-(--text-primary)">
+                          Assign picker
+                        </span>
+                        <p className="mt-1 text-xs text-(--text-secondary)">
+                          Assign someone you know to collect items.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
 
                   {assignPicker && (
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">

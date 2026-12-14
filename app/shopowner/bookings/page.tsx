@@ -458,7 +458,7 @@ export default function ShopOwnerBookingsPage() {
               <div
                 role="listbox"
                 aria-label="Filter bookings by status"
-                className="absolute right-0 z-30 mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-(--border) bg-(--surface) p-1 shadow-lg"
+                className="absolute left-0 z-30 mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-(--border) bg-(--surface) p-1 shadow-lg"
               >
                 {[
                   { label: "All Status", value: "all" },

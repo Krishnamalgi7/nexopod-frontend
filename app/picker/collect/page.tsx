@@ -67,8 +67,8 @@ export default function PickerCollectionPage() {
     const storedPhotos = sessionStorage.getItem("pickMeLaterItemPhotos");
     const storedPickerName = sessionStorage.getItem("pickMeLaterPickerName");
     const storedCollectorType = sessionStorage.getItem(
-  "pickMeLaterCollectorType",
-);
+      "pickMeLaterCollectorType",
+    );
 
     if (!storedBookingId || !storedToken || !storedItems) {
       setError("Picker session not found. Please open your pickup link again.");
@@ -293,8 +293,10 @@ export default function PickerCollectionPage() {
             </div>
             <div>
               <p className="text-xs text-[#7B8798]">
-  {collectorType === "customer" ? "Verified customer" : "Verified picker"}
-</p>
+                {collectorType === "customer"
+                  ? "Verified customer"
+                  : "Verified picker"}
+              </p>
               <p className="font-bold text-[#142D46]">{pickerName}</p>
             </div>
           </div>
@@ -521,8 +523,7 @@ export default function PickerCollectionPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-[#718096]">
-                Thank you for choosing NexoPod! Your selected items have been
-                successfully collected.
+                Dear store owner please confirm the payment is successfull and handover the item showed by the user for the selected item/s.
               </p>
 
               <button

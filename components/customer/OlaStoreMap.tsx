@@ -62,7 +62,7 @@ export default function OlaStoreMap({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
-const customerMarkerRef = useRef<any>(null);
+  const customerMarkerRef = useRef<any>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState("");
   const cleanStyleRef = useRef<any>(null);
@@ -104,7 +104,7 @@ const customerMarkerRef = useRef<any>(null);
           style: currentMapStyle,
           container: mapContainerRef.current,
           center,
-          zoom: 13,
+          zoom: 14,
         });
 
         if (cancelled) {
@@ -136,8 +136,8 @@ const customerMarkerRef = useRef<any>(null);
 
     return () => {
       cancelled = true;
-customerMarkerRef.current?.remove();
-customerMarkerRef.current = null;
+      customerMarkerRef.current?.remove();
+      customerMarkerRef.current = null;
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
 
@@ -177,77 +177,77 @@ customerMarkerRef.current = null;
   }, [currentMapStyle, mapReady]);
 
   // Recenter the map when customer location becomes available.
-// Display and update the customer's current location.
-useEffect(() => {
-  if (!mapReady || !mapRef.current) return;
+  // Display and update the customer's current location.
+  useEffect(() => {
+    if (!mapReady || !mapRef.current) return;
 
-  let cancelled = false;
+    let cancelled = false;
 
-  const updateCustomerLocation = async () => {
-    try {
-      const { OlaMaps } = await import("olamaps-web-sdk");
+    const updateCustomerLocation = async () => {
+      try {
+        const { OlaMaps } = await import("olamaps-web-sdk");
 
-      if (cancelled || !mapRef.current) return;
+        if (cancelled || !mapRef.current) return;
 
-      // Remove the pointer if location is unavailable.
-      if (!customerLocation) {
-        customerMarkerRef.current?.remove();
-        customerMarkerRef.current = null;
-        return;
+        // Remove the pointer if location is unavailable.
+        if (!customerLocation) {
+          customerMarkerRef.current?.remove();
+          customerMarkerRef.current = null;
+          return;
+        }
+
+        const coordinates: [number, number] = [
+          customerLocation.longitude,
+          customerLocation.latitude,
+        ];
+
+        // Create the customer pointer only once.
+        if (!customerMarkerRef.current) {
+          const markerElement = document.createElement("div");
+
+          markerElement.style.width = "45px";
+          markerElement.style.height = "45px";
+          markerElement.style.borderRadius = "50%";
+          markerElement.style.background = "rgba(66, 133, 244, 0.20)";
+          markerElement.style.display = "flex";
+          markerElement.style.alignItems = "center";
+          markerElement.style.justifyContent = "center";
+
+          const innerDot = document.createElement("div");
+
+          innerDot.style.width = "15px";
+          innerDot.style.height = "15px";
+          innerDot.style.borderRadius = "50%";
+          innerDot.style.background = "#4285F4";
+          innerDot.style.border = "2px solid white";
+          innerDot.style.boxShadow = "0 1px 5px rgba(0,0,0,0.4)";
+
+          markerElement.appendChild(innerDot);
+
+          customerMarkerRef.current = new OlaMaps.Marker({
+            element: markerElement,
+            anchor: "center",
+          })
+            .setLngLat(coordinates)
+            .addTo(mapRef.current);
+        } else {
+          // Update position when location changes.
+          customerMarkerRef.current.setLngLat(coordinates);
+        }
+
+        // Center the map on the customer's location.
+        mapRef.current.setCenter(coordinates);
+      } catch (error) {
+        console.error("Unable to update customer location:", error);
       }
+    };
 
-      const coordinates: [number, number] = [
-        customerLocation.longitude,
-        customerLocation.latitude,
-      ];
+    updateCustomerLocation();
 
-      // Create the customer pointer only once.
-      if (!customerMarkerRef.current) {
-        const markerElement = document.createElement("div");
-
-        markerElement.style.width = "26px";
-        markerElement.style.height = "26px";
-        markerElement.style.borderRadius = "50%";
-        markerElement.style.background = "rgba(66, 133, 244, 0.20)";
-        markerElement.style.display = "flex";
-        markerElement.style.alignItems = "center";
-        markerElement.style.justifyContent = "center";
-
-        const innerDot = document.createElement("div");
-
-        innerDot.style.width = "14px";
-        innerDot.style.height = "14px";
-        innerDot.style.borderRadius = "50%";
-        innerDot.style.background = "#4285F4";
-        innerDot.style.border = "2px solid white";
-        innerDot.style.boxShadow = "0 1px 5px rgba(0,0,0,0.4)";
-
-        markerElement.appendChild(innerDot);
-
-        customerMarkerRef.current = new OlaMaps.Marker({
-          element: markerElement,
-          anchor: "center",
-        })
-          .setLngLat(coordinates)
-          .addTo(mapRef.current);
-      } else {
-        // Update position when location changes.
-        customerMarkerRef.current.setLngLat(coordinates);
-      }
-
-      // Center the map on the customer's location.
-      mapRef.current.setCenter(coordinates);
-    } catch (error) {
-      console.error("Unable to update customer location:", error);
-    }
-  };
-
-  updateCustomerLocation();
-
-  return () => {
-    cancelled = true;
-  };
-}, [customerLocation, mapReady]);
+    return () => {
+      cancelled = true;
+    };
+  }, [customerLocation, mapReady]);
 
   // Display only NexoPod store markers.
   useEffect(() => {
@@ -293,8 +293,10 @@ useEffect(() => {
 
           markerElement.src = "/nexopod-marker.png";
           markerElement.alt = "NexoPod store";
-          markerElement.style.width = "44px";
-          markerElement.style.height = "44px";
+          markerElement.style.width = "90px";
+          markerElement.style.height = "90px";
+          markerElement.style.objectFit = "contain";
+          markerElement.style.cursor = "pointer";
           markerElement.style.objectFit = "contain";
           markerElement.style.cursor = "pointer";
 
@@ -331,10 +333,35 @@ useEffect(() => {
         </div>
       ) : (
         <div className="relative">
-          <div
-            ref={mapContainerRef}
-            className="h-[360px] w-full sm:h-[420px]"
-          />
+          <div className="relative">
+            <div
+              ref={mapContainerRef}
+              className="h-[420px] w-full sm:h-[480px]"
+            />
+
+            {/* Map zoom controls */}
+            <div className="absolute right-4 top-4 z-10 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+              <button
+                type="button"
+                onClick={() => mapRef.current?.zoomIn({ duration: 300 })}
+                className="flex h-10 w-10 items-center justify-center text-xl font-semibold text-gray-700 transition hover:bg-gray-100"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+
+              <div className="h-px bg-gray-200" />
+
+              <button
+                type="button"
+                onClick={() => mapRef.current?.zoomOut({ duration: 300 })}
+                className="flex h-10 w-10 items-center justify-center text-xl font-semibold text-gray-700 transition hover:bg-gray-100"
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+            </div>
+          </div>
 
           {!mapReady && (
             <div className="absolute inset-0 flex items-center justify-center bg-(--surface-secondary)">

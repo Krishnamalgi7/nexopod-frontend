@@ -62,10 +62,10 @@ export default function OlaStoreMap({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
-
+const customerMarkerRef = useRef<any>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState("");
-const cleanStyleRef = useRef<any>(null);
+  const cleanStyleRef = useRef<any>(null);
 
   // Initialize Ola Maps.
   useEffect(() => {
@@ -136,7 +136,8 @@ const cleanStyleRef = useRef<any>(null);
 
     return () => {
       cancelled = true;
-
+customerMarkerRef.current?.remove();
+customerMarkerRef.current = null;
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
 
@@ -147,46 +148,106 @@ const cleanStyleRef = useRef<any>(null);
 
   // Change map style when the customer switches themes.
   useEffect(() => {
-  if (!mapRef.current || !mapReady) return;
+    if (!mapRef.current || !mapReady) return;
 
-  const apiKey = process.env.NEXT_PUBLIC_OLAMAPS_API_KEY;
+    const apiKey = process.env.NEXT_PUBLIC_OLAMAPS_API_KEY;
 
-  if (!apiKey) return;
+    if (!apiKey) return;
+
+    let cancelled = false;
+
+    const updateMapStyle = async () => {
+      try {
+        const cleanStyle = await getCleanMapStyle(currentMapStyle, apiKey);
+
+        if (cancelled || !mapRef.current) return;
+
+        cleanStyleRef.current = cleanStyle;
+        mapRef.current.setStyle(cleanStyle);
+      } catch (error) {
+        console.error("Unable to change Ola Maps theme:", error);
+      }
+    };
+
+    updateMapStyle();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentMapStyle, mapReady]);
+
+  // Recenter the map when customer location becomes available.
+// Display and update the customer's current location.
+useEffect(() => {
+  if (!mapReady || !mapRef.current) return;
 
   let cancelled = false;
 
-  const updateMapStyle = async () => {
+  const updateCustomerLocation = async () => {
     try {
-      const cleanStyle = await getCleanMapStyle(
-        currentMapStyle,
-        apiKey,
-      );
+      const { OlaMaps } = await import("olamaps-web-sdk");
 
       if (cancelled || !mapRef.current) return;
 
-      cleanStyleRef.current = cleanStyle;
-      mapRef.current.setStyle(cleanStyle);
+      // Remove the pointer if location is unavailable.
+      if (!customerLocation) {
+        customerMarkerRef.current?.remove();
+        customerMarkerRef.current = null;
+        return;
+      }
+
+      const coordinates: [number, number] = [
+        customerLocation.longitude,
+        customerLocation.latitude,
+      ];
+
+      // Create the customer pointer only once.
+      if (!customerMarkerRef.current) {
+        const markerElement = document.createElement("div");
+
+        markerElement.style.width = "26px";
+        markerElement.style.height = "26px";
+        markerElement.style.borderRadius = "50%";
+        markerElement.style.background = "rgba(66, 133, 244, 0.20)";
+        markerElement.style.display = "flex";
+        markerElement.style.alignItems = "center";
+        markerElement.style.justifyContent = "center";
+
+        const innerDot = document.createElement("div");
+
+        innerDot.style.width = "14px";
+        innerDot.style.height = "14px";
+        innerDot.style.borderRadius = "50%";
+        innerDot.style.background = "#4285F4";
+        innerDot.style.border = "2px solid white";
+        innerDot.style.boxShadow = "0 1px 5px rgba(0,0,0,0.4)";
+
+        markerElement.appendChild(innerDot);
+
+        customerMarkerRef.current = new OlaMaps.Marker({
+          element: markerElement,
+          anchor: "center",
+        })
+          .setLngLat(coordinates)
+          .addTo(mapRef.current);
+      } else {
+        // Update position when location changes.
+        customerMarkerRef.current.setLngLat(coordinates);
+      }
+
+      // Center the map on the customer's location.
+      mapRef.current.setCenter(coordinates);
     } catch (error) {
-      console.error("Unable to change Ola Maps theme:", error);
+      console.error("Unable to update customer location:", error);
     }
   };
 
-  updateMapStyle();
+  updateCustomerLocation();
 
   return () => {
     cancelled = true;
   };
-}, [currentMapStyle, mapReady]);
-
-  // Recenter the map when customer location becomes available.
-  useEffect(() => {
-    if (!mapRef.current || !customerLocation) return;
-
-    mapRef.current.setCenter([
-      customerLocation.longitude,
-      customerLocation.latitude,
-    ]);
-  }, [customerLocation, mapReady]);
+}, [customerLocation, mapReady]);
 
   // Display only NexoPod store markers.
   useEffect(() => {
@@ -228,8 +289,18 @@ const cleanStyleRef = useRef<any>(null);
             offset: [0, -25],
           }).setText(popupContent);
 
+          const markerElement = document.createElement("img");
+
+          markerElement.src = "/nexopod-marker.png";
+          markerElement.alt = "NexoPod store";
+          markerElement.style.width = "44px";
+          markerElement.style.height = "44px";
+          markerElement.style.objectFit = "contain";
+          markerElement.style.cursor = "pointer";
+
           const marker = new OlaMaps.Marker({
-            color: "#0D9488",
+            element: markerElement,
+            anchor: "bottom",
           })
             .setLngLat(coordinates)
             .setPopup(popup)

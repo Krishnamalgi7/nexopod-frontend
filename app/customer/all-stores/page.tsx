@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Search,
   SlidersHorizontal,
   MapPin,
   ChevronLeft,
@@ -27,7 +26,10 @@ interface StoreItem {
   services: string[];
   image?: StoreImage;
   images?: StoreImage[];
+  distanceInMeters?: number;
 }
+
+type NearbyRadius = 5 | 10 | 15;
 
 interface Pagination {
   totalStores: number;
@@ -64,54 +66,103 @@ export default function AllStoresPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [locationLoading, setLocationLoading] = useState(true);
+  const [locationError, setLocationError] = useState("");
+  const [locationAttempt, setLocationAttempt] = useState(0);
+  const [customerLocation, setCustomerLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+
+  // Request customer location automatically when this page opens.
   useEffect(() => {
+    if (!navigator.geolocation) {
+      setLocationError("Geolocation is not supported by your browser.");
+      setLoading(false);
+      setLocationLoading(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCustomerLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+        setLocationLoading(false);
+      },
+      (error) => {
+        const message =
+          error.code === error.PERMISSION_DENIED
+            ? "Location permission was denied. Please allow location access."
+            : error.code === error.POSITION_UNAVAILABLE
+              ? "Your current location is unavailable."
+              : "Unable to get your location. Please try again.";
+
+        setLocationError(message);
+        setLoading(false);
+        setLocationLoading(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000,
+      },
+    );
+}, [locationAttempt]);
+
+  // Fetch stores within the fixed 5 km radius.
+  useEffect(() => {
+    if (!customerLocation) return;
+
     let cancelled = false;
 
-    const timer = setTimeout(async () => {
+    const fetchNearbyStores = async () => {
       setLoading(true);
       setError("");
 
       try {
         const params = new URLSearchParams({
-          search: searchQuery.trim(),
-          service: selectedService,
-          page: String(page),
-          limit: "10",
+          latitude: String(customerLocation.latitude),
+          longitude: String(customerLocation.longitude),
+          radius: "5",
         });
 
         const response = await fetch(
-          `${API_BASE_URL}/api/public/stores?${params.toString()}`,
+          `${API_BASE_URL}/api/public/stores/nearby?${params.toString()}`,
         );
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Unable to fetch stores.");
+          throw new Error(result.message || "Unable to fetch nearby stores.");
         }
 
         if (!cancelled) {
           setStores(result.data || []);
-          setPagination(result.pagination || null);
+          setPagination(null);
         }
       } catch (err) {
         if (!cancelled) {
           setError(
             err instanceof Error
               ? err.message
-              : "Unable to load stores. Please try again.",
+              : "Unable to load nearby stores.",
           );
           setStores([]);
+          setPagination(null);
         }
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }, 350);
+    };
+
+    fetchNearbyStores();
 
     return () => {
       cancelled = true;
-      clearTimeout(timer);
     };
-  }, [searchQuery, selectedService, page]);
+  }, [customerLocation]);
 
   const handleSearch = (value: string) => {
     setSearchQuery(value);
@@ -193,7 +244,7 @@ export default function AllStoresPage() {
             <h2 className="text-xl font-bold sm:text-2xl">Explore Stores</h2>
 
             <span className="text-sm font-medium text-(--text-secondary)">
-              {pagination?.totalStores ?? 0} Stores
+              {stores.length} Stores
             </span>
           </div>
 
@@ -201,12 +252,21 @@ export default function AllStoresPage() {
             <div className="flex min-h-64 items-center justify-center">
               <LoadingState size={130} />
             </div>
-          ) : error ? (
+          ) : locationError || error ? (
             <div className="rounded-2xl border border-red-100 bg-(--surface) p-8 text-center">
-              <p className="text-sm text-red-500">{error}</p>
+              <p className="text-sm text-red-500">
+  {locationError || error}
+</p>
               <button
                 type="button"
-                onClick={() => setPage((current) => current)}
+                onClick={() => {
+  setLocationError("");
+  setError("");
+  setLoading(true);
+  setLocationLoading(true);
+  setCustomerLocation(null);
+  setLocationAttempt((current) => current + 1);
+}}
                 className="mt-3 font-semibold text-(--primary)"
               >
                 Try again
@@ -222,43 +282,66 @@ export default function AllStoresPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {stores.map((store) => (
-                <button
-                  key={store._id}
-                  type="button"
-                  onClick={() =>
-                    router.push(`/customer/store-details?storeId=${store._id}`)
-                  }
-                  className="group overflow-hidden rounded-[22px] border border-(--border) bg-(--surface) text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <ImageWithFallback
-                    src={getImageUrl(store.image)}
-                    alt={store.name}
-                    className="h-28 w-full object-cover transition duration-300 group-hover:scale-[1.02] sm:h-48"
-                  />
+              {stores
+                .filter((store) => {
+                  const matchesSearch = store.name
+                    .toLowerCase()
+                    .includes(searchQuery.toLowerCase());
 
-                  <div className="p-5">
-                    <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
-                      {store.name}
-                    </h3>
+                  const matchesService =
+                    selectedService === "all" ||
+                    store.services?.includes(selectedService);
 
-                    <p className="mb-2 mt-3 text-xs font-medium text-(--text-secondary) sm:mb-3 sm:mt-4">
-                      Available Services
-                    </p>
+                  return matchesSearch && matchesService;
+                })
+                .map((store) => (
+                  <button
+                    key={store._id}
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/customer/store-details?storeId=${store._id}`,
+                      )
+                    }
+                    className="group overflow-hidden rounded-[22px] border border-(--border) bg-(--surface) text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <ImageWithFallback
+                      src={getImageUrl(store.image)}
+                      alt={store.name}
+                      className="h-28 w-full object-cover transition duration-300 group-hover:scale-[1.02] sm:h-48"
+                    />
 
-                    <div className="flex flex-wrap gap-2">
-                      {store.services?.map((service) => (
-                        <span
-                          key={service}
-                          className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-4 sm:py-2 sm:text-xs"
-                        >
-                          {service}
-                        </span>
-                      ))}
+                    <div className="p-5">
+                      <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
+                        {store.name}
+                      </h3>
+
+                      {typeof store.distanceInMeters === "number" && (
+                        <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-(--primary)">
+                          <MapPin size={14} />
+                          {store.distanceInMeters < 1000
+                            ? `${Math.round(store.distanceInMeters)} m away`
+                            : `${(store.distanceInMeters / 1000).toFixed(1)} km away`}
+                        </p>
+                      )}
+
+                      <p className="mb-2 mt-3 text-xs font-medium text-(--text-secondary) sm:mb-3 sm:mt-4">
+                        Available Services
+                      </p>
+
+                      <div className="flex flex-wrap gap-2">
+                        {store.services?.map((service) => (
+                          <span
+                            key={service}
+                            className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-4 sm:py-2 sm:text-xs"
+                          >
+                            {service}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                ))}
             </div>
           )}
 

@@ -20,7 +20,10 @@ import {
   Layers,
 } from "lucide-react";
 
-import { createStore } from "@/services/superadmin/storeService";
+import {
+  createStore,
+  resolveStoreCoordinates,
+} from "@/services/superadmin/storeService";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import Toast, { type ToastType } from "@/components/common/Toast";
 import { createPortal } from "react-dom";
@@ -70,6 +73,10 @@ export default function AddStorePage() {
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [addressLink, setAddressLink] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [coordinateLoading, setCoordinateLoading] = useState(false);
+  const [coordinateError, setCoordinateError] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const [services, setServices] = useState<string[]>([]);
 
@@ -103,6 +110,68 @@ export default function AddStorePage() {
       additionalPreviews.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [mainPreview, additionalPreviews]);
+
+  // Automatically resolve coordinates when a Google Maps link is entered.
+  useEffect(() => {
+    if (!addressLink.trim()) {
+      setLatitude("");
+      setLongitude("");
+      setCoordinateError("");
+      setCoordinateLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const timeout = setTimeout(async () => {
+      try {
+        const parsedUrl = new URL(addressLink.trim());
+
+        const isGoogleMapsHost =
+          parsedUrl.hostname === "google.com" ||
+          parsedUrl.hostname.endsWith(".google.com") ||
+          parsedUrl.hostname === "goo.gl" ||
+          parsedUrl.hostname === "maps.app.goo.gl";
+
+        if (
+          !["http:", "https:"].includes(parsedUrl.protocol) ||
+          !isGoogleMapsHost
+        ) {
+          throw new Error("Please paste a valid Google Maps link.");
+        }
+
+        setCoordinateLoading(true);
+        setCoordinateError("");
+
+        const result = await resolveStoreCoordinates(addressLink.trim());
+
+        if (cancelled) return;
+
+        setLatitude(String(result.data.latitude));
+        setLongitude(String(result.data.longitude));
+        setCoordinateError("");
+      } catch (error) {
+        if (cancelled) return;
+
+        setLatitude("");
+        setLongitude("");
+        setCoordinateError(
+          error instanceof Error
+            ? error.message
+            : "Unable to resolve store coordinates.",
+        );
+      } finally {
+        if (!cancelled) {
+          setCoordinateLoading(false);
+        }
+      }
+    }, 700);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [addressLink]);
 
   const validateImage = (file: File) => {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -260,6 +329,46 @@ export default function AddStorePage() {
       return;
     }
 
+    // Store coordinates
+    const latitudeValue = Number(latitude);
+    const longitudeValue = Number(longitude);
+
+    if (coordinateLoading) {
+  setToast({
+    type: "warning",
+    title: "Please wait",
+    message: "Coordinates are still being fetched from Google Maps.",
+  });
+  return;
+}
+
+if (coordinateError) {
+  setToast({
+    type: "warning",
+    title: "Location could not be resolved",
+    message: coordinateError,
+  });
+  return;
+}
+
+    if (
+      !latitude.trim() ||
+      !longitude.trim() ||
+      !Number.isFinite(latitudeValue) ||
+      !Number.isFinite(longitudeValue) ||
+      latitudeValue < -90 ||
+      latitudeValue > 90 ||
+      longitudeValue < -180 ||
+      longitudeValue > 180
+    ) {
+      setToast({
+        type: "warning",
+        title: "Invalid store coordinates",
+        message: "Please enter valid latitude and longitude values.",
+      });
+      return;
+    }
+
     // 4. Store services
     if (services.length === 0) {
       setToast({
@@ -338,6 +447,8 @@ export default function AddStorePage() {
         name: name.trim(),
         address: address.trim(),
         addressLink: addressLink.trim(),
+        latitude: latitude.trim(),
+        longitude: longitude.trim(),
         contactNumber,
         timings: "See weekly schedule",
         services,
@@ -356,6 +467,8 @@ export default function AddStorePage() {
       setName("");
       setAddress("");
       setAddressLink("");
+      setLatitude("");
+      setLongitude("");
       setContactNumber("");
       setServices([]);
       setWeeklyTimings(DEFAULT_WEEKLY_TIMINGS);
@@ -455,7 +568,10 @@ export default function AddStorePage() {
                 </label>
 
                 <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <Store size={18} className="shrink-0 text-(--text-secondary)" />
+                  <Store
+                    size={18}
+                    className="shrink-0 text-(--text-secondary)"
+                  />
 
                   <input
                     id="store-name"
@@ -481,7 +597,10 @@ export default function AddStorePage() {
                 </label>
 
                 <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
+                  <MapPin
+                    size={18}
+                    className="shrink-0 text-(--text-secondary)"
+                  />
 
                   <input
                     id="store-physical-address"
@@ -505,7 +624,10 @@ export default function AddStorePage() {
                 </label>
 
                 <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <Phone size={18} className="shrink-0 text-(--text-secondary)" />
+                  <Phone
+                    size={18}
+                    className="shrink-0 text-(--text-secondary)"
+                  />
 
                   <span className="border-r border-(--border) px-3 py-3 text-sm text-(--text-secondary)">
                     +91
@@ -539,17 +661,93 @@ export default function AddStorePage() {
                 </label>
 
                 <div className="flex items-center rounded-xl border border-(--border) px-4 transition focus-within:border-(--primary) focus-within:ring-2 focus-within:ring-[#079d98]/10">
-                  <MapPin size={18} className="shrink-0 text-(--text-secondary)" />
+                  <MapPin
+                    size={18}
+                    className="shrink-0 text-(--text-secondary)"
+                  />
 
                   <input
                     id="store-address"
                     type="url"
                     value={addressLink}
-                    onChange={(e) => setAddressLink(e.target.value)}
+                    onChange={(e) => {
+                      setAddressLink(e.target.value);
+                      setLatitude("");
+                      setLongitude("");
+                      setCoordinateError("");
+                    }}
                     placeholder="Paste Google Maps link"
                     required
                     className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                   />
+                </div>
+              </div>
+
+              {/* Store Coordinates */}
+              <div className="md:col-span-2">
+                <div className="mb-2">
+                  <label className="block text-sm font-semibold text-(--text-primary)">
+                    Store Coordinates *
+                  </label>
+                  <p
+                    className={`text-xs ${
+                      coordinateError
+                        ? "text-red-500"
+                        : "text-(--text-secondary)"
+                    }`}
+                  >
+                    {coordinateLoading
+                      ? "Fetching coordinates from Google Maps..."
+                      : coordinateError
+                        ? coordinateError
+                        : latitude && longitude
+                          ? "Store coordinates fetched successfully."
+                          : "Coordinates are fetched automatically. You can edit them manually if needed."}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="store-latitude"
+                      className="mb-2 block text-sm font-medium text-(--text-secondary)"
+                    >
+                      Latitude
+                    </label>
+                    <input
+                      id="store-latitude"
+                      type="number"
+                      step="any"
+                      min="-90"
+                      max="90"
+                      value={latitude}
+                      onChange={(e) => setLatitude(e.target.value)}
+                      placeholder="e.g. 12.9716"
+                      required
+                      className="w-full rounded-xl border border-(--border) bg-transparent px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-(--primary) focus:ring-2 focus:ring-[#079d98]/10"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="store-longitude"
+                      className="mb-2 block text-sm font-medium text-(--text-secondary)"
+                    >
+                      Longitude
+                    </label>
+                    <input
+                      id="store-longitude"
+                      type="number"
+                      step="any"
+                      min="-180"
+                      max="180"
+                      value={longitude}
+                      onChange={(e) => setLongitude(e.target.value)}
+                      placeholder="e.g. 77.5946"
+                      required
+                      className="w-full rounded-xl border border-(--border) bg-transparent px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-(--primary) focus:ring-2 focus:ring-[#079d98]/10"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

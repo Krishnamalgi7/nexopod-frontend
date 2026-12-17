@@ -29,10 +29,12 @@ import {
   getStores,
   updateStoreStatus,
   updateStoreDetails,
+  resolveStoreCoordinates,
   type StoreItem,
   type PaginationData,
   type StoreDayTiming,
 } from "@/services/superadmin/storeService";
+
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
@@ -126,10 +128,14 @@ export default function StoresPage() {
     address: "",
     contactNumber: "",
     addressLink: "",
+    latitude: "",
+    longitude: "",
     openTime: "",
     closeTime: "",
   });
 
+  const [coordinateLoading, setCoordinateLoading] = useState(false);
+  const [coordinateError, setCoordinateError] = useState("");
   const [editServices, setEditServices] = useState<string[]>([]);
 
   const [editWeeklyTimings, setEditWeeklyTimings] = useState<
@@ -243,6 +249,90 @@ export default function StoresPage() {
     fetchStoresData();
   }, [fetchStoresData]);
 
+  // Automatically resolve coordinates when the Google Maps link changes.
+  useEffect(() => {
+    if (!storeToEdit) return;
+
+    const addressLink = editForm.addressLink.trim();
+
+    // Keep existing coordinates when the original saved link is unchanged.
+    if (addressLink === storeToEdit.addressLink.trim()) {
+      setCoordinateLoading(false);
+      setCoordinateError("");
+      return;
+    }
+
+    if (!addressLink) {
+      setEditForm((prev) => ({
+        ...prev,
+        latitude: "",
+        longitude: "",
+      }));
+      setCoordinateLoading(false);
+      setCoordinateError("");
+      return;
+    }
+
+    let cancelled = false;
+
+    const timeout = setTimeout(async () => {
+      try {
+        const parsedUrl = new URL(addressLink);
+
+        const isGoogleMapsHost =
+          parsedUrl.hostname === "google.com" ||
+          parsedUrl.hostname.endsWith(".google.com") ||
+          parsedUrl.hostname === "goo.gl" ||
+          parsedUrl.hostname === "maps.app.goo.gl";
+
+        if (
+          !["http:", "https:"].includes(parsedUrl.protocol) ||
+          !isGoogleMapsHost
+        ) {
+          throw new Error("Please paste a valid Google Maps link.");
+        }
+
+        setCoordinateLoading(true);
+        setCoordinateError("");
+
+        const result = await resolveStoreCoordinates(addressLink);
+
+        if (cancelled) return;
+
+        setEditForm((prev) => ({
+          ...prev,
+          latitude: String(result.data.latitude),
+          longitude: String(result.data.longitude),
+        }));
+
+        setCoordinateError("");
+      } catch (error) {
+        if (cancelled) return;
+
+        setEditForm((prev) => ({
+          ...prev,
+          latitude: "",
+          longitude: "",
+        }));
+
+        setCoordinateError(
+          error instanceof Error
+            ? error.message
+            : "Unable to resolve store coordinates.",
+        );
+      } finally {
+        if (!cancelled) {
+          setCoordinateLoading(false);
+        }
+      }
+    }, 700);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [editForm.addressLink, storeToEdit]);
+
   const selectStatusFilter = (status: "all" | "active" | "inactive") => {
     setStatusFilter(status);
     setCurrentPage(1);
@@ -298,6 +388,8 @@ export default function StoresPage() {
       address: store.address || "",
       contactNumber: store.contactNumber,
       addressLink: store.addressLink,
+      latitude: store.location?.coordinates?.[1]?.toString() || "",
+      longitude: store.location?.coordinates?.[0]?.toString() || "",
       openTime: "",
       closeTime: "",
     });
@@ -383,6 +475,15 @@ export default function StoresPage() {
     e.preventDefault();
     if (!storeToEdit) return;
 
+      if (coordinateLoading) {
+    setToast({
+      type: "warning",
+      title: "Please wait",
+      message: "Store coordinates are still being fetched.",
+    });
+    return;
+  }
+
     // 1. Store name
     if (editForm.name.trim().length < 2) {
       setToast({
@@ -429,6 +530,27 @@ export default function StoresPage() {
       return;
     }
 
+    const latitude = Number(editForm.latitude);
+    const longitude = Number(editForm.longitude);
+
+    if (
+      !editForm.latitude.trim() ||
+      !editForm.longitude.trim() ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      setToast({
+        type: "warning",
+        title: "Invalid coordinates",
+        message: "Enter a valid latitude and longitude.",
+      });
+      return;
+    }
+
     // 4. Store services
     if (editServices.length === 0) {
       setToast({
@@ -466,7 +588,8 @@ export default function StoresPage() {
         address: editForm.address.trim(),
         contactNumber: editForm.contactNumber,
         addressLink: editForm.addressLink,
-
+        latitude: editForm.latitude.trim(),
+        longitude: editForm.longitude.trim(),
         timings: "See weekly schedule",
         services: editServices,
         weeklyTimings: formattedWeeklyTimings,
@@ -545,119 +668,119 @@ export default function StoresPage() {
               className="w-full sm:w-64"
               inputClassName="rounded-xl border-(--border) py-2.5 pl-9 text-(--text-primary) focus:border-(--primary) focus:ring-1"
             />
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-            {/* Services Filter Dropdown */}
-            <div className="relative" ref={servicesDropdownRef}>
-              <button
-                type="button"
-                onClick={() => setIsServicesDropdownOpen((prev) => !prev)}
-                className="flex w-full min-w-[140px] items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) sm:w-auto sm:gap-3 sm:px-4"
-              >
-                <SlidersHorizontal
-                  size={16}
-                  className="shrink-0 text-(--primary)"
-                />
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
+              {/* Services Filter Dropdown */}
+              <div className="relative" ref={servicesDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsServicesDropdownOpen((prev) => !prev)}
+                  className="flex w-full min-w-[140px] items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) sm:w-auto sm:gap-3 sm:px-4"
+                >
+                  <SlidersHorizontal
+                    size={16}
+                    className="shrink-0 text-(--primary)"
+                  />
 
-                <span>
-                  {selectedService === "all"
-                    ? "All Services"
-                    : selectedService === "both"
-                      ? "Both"
-                      : selectedService}
-                </span>
+                  <span>
+                    {selectedService === "all"
+                      ? "All Services"
+                      : selectedService === "both"
+                        ? "Both"
+                        : selectedService}
+                  </span>
 
-                <ChevronDown
-                  size={16}
-                  className={`shrink-0 text-(--text-secondary) transition-transform duration-300 ${
-                    isServicesDropdownOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+                  <ChevronDown
+                    size={16}
+                    className={`shrink-0 text-(--text-secondary) transition-transform duration-300 ${
+                      isServicesDropdownOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
 
-              {isServicesDropdownOpen && (
-                <div className="absolute right-0 top-full z-20 mt-2 w-full rounded-xl border border-(--border) bg-(--surface) p-1.5 shadow-lg">
-                  {[
-                    { label: "All Services", value: "all" },
-                    { label: "Phone Charging", value: "Phone Charging" },
-                    { label: "Pick Me Later", value: "Pick Me Later" },
-                    { label: "Both", value: "both" },
-                  ].map((option) => (
+                {isServicesDropdownOpen && (
+                  <div className="absolute right-0 top-full z-20 mt-2 w-full rounded-xl border border-(--border) bg-(--surface) p-1.5 shadow-lg">
+                    {[
+                      { label: "All Services", value: "all" },
+                      { label: "Phone Charging", value: "Phone Charging" },
+                      { label: "Pick Me Later", value: "Pick Me Later" },
+                      { label: "Both", value: "both" },
+                    ].map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => {
+                          setSelectedService(
+                            option.value as typeof selectedService,
+                          );
+                          setCurrentPage(1);
+                          setIsServicesDropdownOpen(false);
+                        }}
+                        className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-(--surface-secondary) hover:text-(--primary) ${
+                          selectedService === option.value
+                            ? "bg-(--surface-secondary) text-(--primary)"
+                            : "text-(--text-secondary)"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Custom Rotating Dropdown */}
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  className="flex w-full min-w-[140px] items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) sm:w-auto sm:gap-3 sm:px-4"
+                >
+                  <SlidersHorizontal
+                    size={16}
+                    className="shrink-0 text-(--primary)"
+                  />
+
+                  <span>
+                    {statusFilter === "all"
+                      ? "All Statuses"
+                      : statusFilter === "active"
+                        ? "Active"
+                        : "Inactive"}
+                  </span>
+
+                  <ChevronDown
+                    size={16}
+                    className={`text-(--text-secondary) transition-transform duration-300 ${
+                      isDropdownOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isDropdownOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-full rounded-xl border border-(--border) bg-(--surface) p-1.5 shadow-lg z-20">
                     <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => {
-                        setSelectedService(
-                          option.value as typeof selectedService,
-                        );
-                        setCurrentPage(1);
-                        setIsServicesDropdownOpen(false);
-                      }}
-                      className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-(--surface-secondary) hover:text-(--primary) ${
-                        selectedService === option.value
-                          ? "bg-(--surface-secondary) text-(--primary)"
-                          : "text-(--text-secondary)"
-                      }`}
+                      onClick={() => selectStatusFilter("all")}
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
                     >
-                      {option.label}
+                      All Statuses
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Custom Rotating Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex w-full min-w-[140px] items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2.5 text-sm font-medium text-(--text-primary) transition hover:bg-(--surface-secondary) sm:w-auto sm:gap-3 sm:px-4"
-              >
-                <SlidersHorizontal
-                  size={16}
-                  className="shrink-0 text-(--primary)"
-                />
-
-                <span>
-                  {statusFilter === "all"
-                    ? "All Statuses"
-                    : statusFilter === "active"
-                      ? "Active"
-                      : "Inactive"}
-                </span>
-
-                <ChevronDown
-                  size={16}
-                  className={`text-(--text-secondary) transition-transform duration-300 ${
-                    isDropdownOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {isDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-full rounded-xl border border-(--border) bg-(--surface) p-1.5 shadow-lg z-20">
-                  <button
-                    onClick={() => selectStatusFilter("all")}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
-                  >
-                    All Statuses
-                  </button>
-                  <button
-                    onClick={() => selectStatusFilter("active")}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
-                  >
-                    Active
-                  </button>
-                  <button
-                    onClick={() => selectStatusFilter("inactive")}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
-                  >
-                    Inactive
-                  </button>
-                </div>
-              )}
+                    <button
+                      onClick={() => selectStatusFilter("active")}
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
+                    >
+                      Active
+                    </button>
+                    <button
+                      onClick={() => selectStatusFilter("inactive")}
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary)"
+                    >
+                      Inactive
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
         {/* Data Table */}
         <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-sm">
@@ -1089,17 +1212,94 @@ export default function StoresPage() {
                       <input
                         type="url"
                         value={editForm.addressLink}
-                        onChange={(e) =>
-                          setEditForm({
-                            ...editForm,
-                            addressLink: e.target.value,
-                          })
-                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          setEditForm((prev) => ({
+                            ...prev,
+                            addressLink: value,
+                            latitude: "",
+                            longitude: "",
+                          }));
+
+                          setCoordinateLoading(true);
+                          setCoordinateError("");
+                        }}
                         required
                         placeholder="Paste Google Maps link"
                         className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                       />
                     </div>
+
+                    <p className="mt-2 text-xs">
+                      {coordinateLoading ? (
+                        <span className="text-(--text-secondary)">
+                          Fetching coordinates from Google Maps...
+                        </span>
+                      ) : coordinateError ? (
+                        <span className="text-red-500">
+                          {coordinateError} You can enter coordinates manually.
+                        </span>
+                      ) : editForm.latitude && editForm.longitude ? (
+                        <span className="text-green-600">
+                          Coordinates available. You can edit them manually if
+                          needed.
+                        </span>
+                      ) : (
+                        <span className="text-(--text-secondary)">
+                          Change the Google Maps link to fetch coordinates
+                          automatically. Manual coordinate entry is also
+                          supported.
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Store Coordinates */}
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
+                      Latitude *
+                    </label>
+
+                    <input
+                      type="number"
+                      step="any"
+                      min="-90"
+                      max="90"
+                      value={editForm.latitude}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          latitude: e.target.value,
+                        })
+                      }
+                      required
+                      placeholder="Enter latitude"
+                      className="w-full rounded-xl border border-(--border) bg-transparent px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-(--primary) focus:ring-2 focus:ring-[#079d98]/10"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-(--text-primary)">
+                      Longitude *
+                    </label>
+
+                    <input
+                      type="number"
+                      step="any"
+                      min="-180"
+                      max="180"
+                      value={editForm.longitude}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          longitude: e.target.value,
+                        })
+                      }
+                      required
+                      placeholder="Enter longitude"
+                      className="w-full rounded-xl border border-(--border) bg-transparent px-4 py-3 text-sm text-(--text-primary) outline-none focus:border-(--primary) focus:ring-2 focus:ring-[#079d98]/10"
+                    />
                   </div>
                 </div>
               </section>

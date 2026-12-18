@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCustomerTheme } from "@/components/customer/CustomerThemeProvider";
 import { useRouter } from "next/navigation";
 import API_BASE_URL from "@/services/common/api";
+import { MapPin } from "lucide-react";
 
 interface StoreItem {
   _id: string;
@@ -525,8 +526,33 @@ export default function OlaStoreMap({
           </div>
 
           {!mapReady && (
-            <div className="absolute inset-0 flex items-center justify-center bg-(--surface-secondary)">
-              <p className="text-sm text-(--text-secondary)">Loading map...</p>
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-(--surface-secondary)">
+              {/* Location pulse animation */}
+              <div className="relative flex h-28 w-28 items-center justify-center">
+                {/* Outer pulse */}
+                <div className="absolute h-24 w-24 rounded-full border border-teal-500/30 animate-[ping_2.4s_ease-out_infinite]" />
+
+                {/* Middle pulse */}
+                <div className="absolute h-16 w-16 rounded-full border-2 border-teal-500/40 animate-[ping_2.4s_ease-out_infinite] [animation-delay:0.6s]" />
+
+                {/* Inner glow */}
+                <div className="absolute h-14 w-14 rounded-full bg-teal-500/15 shadow-[0_0_35px_rgba(20,184,166,0.25)]" />
+
+                {/* Location pin */}
+                <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-teal-600 shadow-[0_0_25px_rgba(20,184,166,0.55)]">
+                  <MapPin size={27} strokeWidth={2.2} className="text-white" />
+                </div>
+              </div>
+
+              {/* Loading text */}
+              <div className="text-center">
+                <p className="text-sm font-semibold text-(--text-primary)">
+                  Finding nearby stores
+                </p>
+                <p className="mt-1 text-xs text-(--text-secondary)">
+                  Locating NexoPod stores around you...
+                </p>
+              </div>
             </div>
           )}
         </div>

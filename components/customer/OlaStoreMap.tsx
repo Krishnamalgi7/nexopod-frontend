@@ -427,18 +427,42 @@ export default function OlaStoreMap({
             });
           });
 
-          // Keep your existing NexoPod marker image.
-          const markerElement = document.createElement("img");
+          // Store marker with name label.
+          const markerContainer = document.createElement("div");
 
+          markerContainer.style.display = "flex";
+          markerContainer.style.flexDirection = "column";
+          markerContainer.style.alignItems = "center";
+          markerContainer.style.cursor = "pointer";
+          markerContainer.style.gap = "0px";
+
+          // Store name label.
+          const nameLabel = document.createElement("div");
+          nameLabel.textContent = store.name;
+          nameLabel.style.color = theme === "dark" ? "#ffffff" : "#111827";
+          nameLabel.style.fontSize = "12px";
+          nameLabel.style.fontWeight = "700";
+          nameLabel.style.whiteSpace = "nowrap";
+          nameLabel.style.textShadow =
+            theme === "dark"
+              ? "0 1px 4px rgba(0,0,0,0.9)"
+              : "0 1px 4px rgba(255,255,255,0.9)";
+          nameLabel.style.marginBottom = "-20px";
+          nameLabel.style.position = "relative";
+          nameLabel.style.zIndex = "1";
+
+          // Existing NexoPod marker image.
+          const markerElement = document.createElement("img");
           markerElement.src = "/nexopod-marker.png";
           markerElement.alt = "NexoPod store";
           markerElement.style.width = "90px";
           markerElement.style.height = "90px";
           markerElement.style.objectFit = "contain";
-          markerElement.style.cursor = "pointer";
+
+          markerContainer.append(nameLabel, markerElement);
 
           const marker = new OlaMaps.Marker({
-            element: markerElement,
+            element: markerContainer,
             anchor: "bottom",
           })
             .setLngLat(coordinates)

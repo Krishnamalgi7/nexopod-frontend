@@ -26,8 +26,8 @@ interface StoreItem {
   image?: unknown;
   images?: unknown[];
   distanceInMeters?: number;
-roadDistanceInMeters?: number | null;
-roadDurationInSeconds?: number | null;
+  roadDistanceInMeters?: number | null;
+  roadDurationInSeconds?: number | null;
   location?: {
     type: "Point";
     coordinates: [number, number];
@@ -65,7 +65,9 @@ export default function UserHomePage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [stores, setStores] = useState<StoreItem[]>([]);
+  const [nearbyStores, setNearbyStores] = useState<StoreItem[]>([]);
   const [storesLoading, setStoresLoading] = useState(true);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
   const [selectedService, setSelectedService] = useState("All Services");
   const [activeSlide, setActiveSlide] = useState(0);
@@ -108,17 +110,17 @@ export default function UserHomePage() {
             throw new Error(result.message || "Unable to fetch nearby stores.");
           }
 
-          setStores(result.data || []);
+          setNearbyStores(result.data || []);
         } catch (error) {
           console.error("Failed to fetch nearby stores:", error);
-          setStores([]);
+          setNearbyStores([]);
         } finally {
           setStoresLoading(false);
         }
       },
       (error) => {
         console.error("Location permission/error:", error.message);
-        setStores([]);
+        setNearbyStores([]);
         setStoresLoading(false);
       },
       {
@@ -133,6 +135,60 @@ export default function UserHomePage() {
     fetchStores();
   }, [fetchStores]);
 
+  // Search stores by name or physical address.
+  useEffect(() => {
+    const query = searchQuery.trim();
+
+    // Empty search uses the existing nearby-store results.
+    if (!query) {
+      setStores([]);
+      setSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(async () => {
+      setSearchLoading(true);
+
+      try {
+        const params = new URLSearchParams({
+          search: query,
+          service: selectedService === "All Services" ? "all" : selectedService,
+          page: "1",
+          limit: "50",
+        });
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/public/stores?${params.toString()}`,
+          { signal: controller.signal },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to search stores.");
+        }
+
+        setStores(result.data || []);
+      } catch (error) {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error("Store search failed:", error);
+          setStores([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setSearchLoading(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, selectedService]);
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % carouselImages.length);
@@ -142,18 +198,16 @@ export default function UserHomePage() {
   }, []);
 
   const filteredStores = useMemo(() => {
-    return stores.filter((store) => {
-      const matchesSearch = store.name
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
+    const sourceStores = searchQuery.trim() ? stores : nearbyStores;
 
+    return sourceStores.filter((store) => {
       const matchesService =
         selectedService === "All Services" ||
         store.services?.includes(selectedService);
 
-      return matchesSearch && matchesService;
+      return matchesService;
     });
-  }, [stores, searchQuery, selectedService]);
+  }, [stores, nearbyStores, searchQuery, selectedService]);
 
   const goToAllStores = () => {
     router.push("/customer/all-stores");
@@ -204,7 +258,7 @@ export default function UserHomePage() {
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Search stores near you..."
+            placeholder="Search by store name, area, street or PIN code..."
             inputType="text"
             iconSize={21}
             iconPosition="inline"
@@ -271,13 +325,13 @@ export default function UserHomePage() {
                 onClick={goToAllStores}
                 className="flex items-center gap-1 text-sm font-bold text-(--primary) transition hover:text-(--primary-hover)"
               >
-                View More
+                View All
                 <ChevronRight size={18} />
               </button>
             </div>
           </div>
 
-          {storesLoading ? (
+          {(searchQuery.trim() ? searchLoading : storesLoading) ? (
             <div className="flex min-h-40 items-center justify-center rounded-2xl border border-(--border) bg-(--surface)">
               <LoadingState size={100} />
             </div>
@@ -317,12 +371,15 @@ export default function UserHomePage() {
                         {store.name}
                       </h3>
 
-                      {typeof (store.roadDistanceInMeters ?? store.distanceInMeters) === "number" && (
+                      {typeof (
+                        store.roadDistanceInMeters ?? store.distanceInMeters
+                      ) === "number" && (
                         <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-(--primary)">
                           <MapPin size={14} />
-                          {(store.roadDistanceInMeters ?? store.distanceInMeters)! < 1000
-  ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
-  : `${((store.roadDistanceInMeters ?? store.distanceInMeters!) / 1000).toFixed(1)} km away`}
+                          {(store.roadDistanceInMeters ??
+                            store.distanceInMeters)! < 1000
+                            ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
+                            : `${((store.roadDistanceInMeters ?? store.distanceInMeters!) / 1000).toFixed(1)} km away`}
                         </p>
                       )}
 
@@ -364,7 +421,7 @@ export default function UserHomePage() {
               onClick={goToAllStores}
               className="flex items-center gap-2 rounded-xl  px-7 py-3 text-sm font-bold text-(--primary) transition hover:bg-(--surface-secondary)"
             >
-              View More Stores
+              View All Stores
               <ChevronRight size={18} />
             </button>
           </div>

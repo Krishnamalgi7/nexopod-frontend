@@ -296,6 +296,24 @@ function StoreDetailsContent() {
           )}
         </section>
 
+        {/* Get Directions */}
+        <div className="mt-4">
+          <button
+            type="button"
+            disabled={!store.addressLink}
+            onClick={() => {
+              if (store.addressLink) {
+                window.open(store.addressLink, "_blank", "noopener,noreferrer");
+              }
+            }}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-(--primary) px-4 py-3 text-sm font-bold text-(--surface) transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <MapPin size={19} />
+            Get Directions
+            <ExternalLink size={16} />
+          </button>
+        </div>
+
         {isStoreClosedToday && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#F2D3A0] bg-[#FFF8E8] p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FCECCF] text-[#B7791F]">
@@ -479,22 +497,6 @@ function StoreDetailsContent() {
               </div>
             </div>
           </div>
-
-          {/* Store Location */}
-          <button
-            type="button"
-            disabled={!store.addressLink}
-            onClick={() => {
-              if (store.addressLink) {
-                window.open(store.addressLink, "_blank", "noopener,noreferrer");
-              }
-            }}
-            className="mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-(--surface-secondary) px-4 py-3 text-sm font-bold text-(--primary) transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <MapPin size={21} />
-            View Store Location
-            <ExternalLink size={18} />
-          </button>
         </section>
       </div>
 

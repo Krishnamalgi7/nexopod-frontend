@@ -994,17 +994,6 @@ export default function ShopOwnerProfilePage() {
             {store.storeCode}
           </p>
 
-          <div className="mt-5 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={handleDownloadQrPng}
-              disabled={!store.qrImage}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-(--primary) px-4 text-sm font-semibold text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Download size={18} />
-              Download PNG
-            </button>
-
             <button
               type="button"
               onClick={handleDownloadQrPdf}
@@ -1014,7 +1003,7 @@ export default function ShopOwnerProfilePage() {
               <Download size={18} />
               Download PDF
             </button>
-          </div>
+         
         </div>
       </section>
 

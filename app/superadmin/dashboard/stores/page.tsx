@@ -325,7 +325,7 @@ export default function StoresPage() {
           setCoordinateLoading(false);
         }
       }
-    }, 700);
+    }, 250);
 
     return () => {
       cancelled = true;
@@ -475,14 +475,14 @@ export default function StoresPage() {
     e.preventDefault();
     if (!storeToEdit) return;
 
-      if (coordinateLoading) {
-    setToast({
-      type: "warning",
-      title: "Please wait",
-      message: "Store coordinates are still being fetched.",
-    });
-    return;
-  }
+    if (coordinateLoading) {
+      setToast({
+        type: "warning",
+        title: "Please wait",
+        message: "Store coordinates are still being fetched.",
+      });
+      return;
+    }
 
     // 1. Store name
     if (editForm.name.trim().length < 2) {
@@ -611,12 +611,27 @@ export default function StoresPage() {
       });
       setStoreToEdit(null);
     } catch (err) {
-      console.error("Store update failed:", err);
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "We couldn't update the store. Please try again.";
+
+      const isDuplicateContact = errorMessage
+        .toLowerCase()
+        .includes("contact number is already assigned");
+
+      if (!isDuplicateContact) {
+        console.error("Store update failed:", err);
+      }
 
       setToast({
         type: "error",
-        title: "Update Failed",
-        message: "We couldn't update the store. Please try again.",
+        title: isDuplicateContact
+          ? "Phone Number Already in Use"
+          : "Update Failed",
+        message: isDuplicateContact
+          ? errorMessage
+          : "We couldn't update the store. Please try again.",
       });
     } finally {
       setUpdatingId(null);

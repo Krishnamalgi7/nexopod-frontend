@@ -22,6 +22,7 @@ interface StoreImage {
 interface StoreItem {
   _id: string;
   name: string;
+  address?: string;
   addressLink?: string;
   services: string[];
   image?: StoreImage;
@@ -318,10 +319,6 @@ export default function AllStoresPage() {
               <LoadingState size={130} />
             </div>
           ) : locationError || error ? (
-            <div className="flex min-h-64 items-center justify-center">
-              <LoadingState size={130} />
-            </div>
-          ) : locationError || error ? (
             <div className="rounded-2xl border border-red-100 bg-(--surface) p-8 text-center">
               <p className="text-sm text-red-500">{locationError || error}</p>
               <button
@@ -348,57 +345,77 @@ export default function AllStoresPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {stores.map((store) => (
-                <button
-                  key={store._id}
-                  type="button"
-                  onClick={() =>
-                    router.push(`/customer/store-details?storeId=${store._id}`)
-                  }
-                  className="group overflow-hidden rounded-[22px] border border-(--border) bg-(--surface) text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <ImageWithFallback
-                    src={getImageUrl(store.image)}
-                    alt={store.name}
-                    className="h-28 w-full object-cover transition duration-300 group-hover:scale-[1.02] sm:h-48"
-                  />
+            <div className="flex flex-col gap-4">
+  {stores.map((store) => (
+    <button
+      key={store._id}
+      type="button"
+      onClick={() =>
+        router.push(`/customer/store-details?storeId=${store._id}`)
+      }
+      className="group flex w-full items-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-3 text-left shadow-sm transition hover:shadow-md sm:gap-5 sm:p-4"
+    >
+      {/* Store Image */}
+      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl sm:h-32 sm:w-32">
+        <ImageWithFallback
+          src={getImageUrl(store.image)}
+          alt={store.name}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+        />
+      </div>
 
-                  <div className="p-5">
-                    <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
-                      {store.name}
-                    </h3>
+      {/* Store Information */}
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
+          {store.name}
+        </h3>
 
-                    {typeof (
-                      store.roadDistanceInMeters ?? store.distanceInMeters
-                    ) === "number" && (
-                      <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-(--primary)">
-                        <MapPin size={14} />
-                        {(store.roadDistanceInMeters ??
-                          store.distanceInMeters)! < 1000
-                          ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
-                          : `${((store.roadDistanceInMeters ?? store.distanceInMeters!) / 1000).toFixed(1)} km away`}
-                      </p>
-                    )}
+        {store.address && (
+          <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
+            <MapPin size={15} className="mt-0.5 shrink-0" />
+            <span className="line-clamp-2">{store.address}</span>
+          </p>
+        )}
 
-                    <p className="mb-2 mt-3 text-xs font-medium text-(--text-secondary) sm:mb-3 sm:mt-4">
-                      Available Services
-                    </p>
+        {typeof (
+          store.roadDistanceInMeters ?? store.distanceInMeters
+        ) === "number" && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-(--primary) sm:text-sm">
+            <MapPin size={15} />
+            {(store.roadDistanceInMeters ??
+              store.distanceInMeters)! < 1000
+              ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
+              : `${(
+                  (store.roadDistanceInMeters ??
+                    store.distanceInMeters!) / 1000
+                ).toFixed(1)} km away`}
+          </p>
+        )}
 
-                    <div className="flex flex-wrap gap-2">
-                      {store.services?.map((service) => (
-                        <span
-                          key={service}
-                          className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-4 sm:py-2 sm:text-xs"
-                        >
-                          {service}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
+        <p className="mb-2 mt-2 text-xs font-medium text-(--text-secondary) sm:text-sm">
+          Available Services
+        </p>
+
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          {store.services?.map((service) => (
+            <span
+              key={service}
+              className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-3 sm:text-xs"
+            >
+              {service}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Navigation Arrow */}
+      <ChevronRight
+        size={22}
+        className="shrink-0 text-(--text-primary) transition group-hover:translate-x-1"
+      />
+    </button>
+  ))}
+</div>
           )}
 
           {/* Pagination */}

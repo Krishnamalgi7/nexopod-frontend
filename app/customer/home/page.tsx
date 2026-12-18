@@ -340,59 +340,68 @@ export default function UserHomePage() {
               No stores found.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="flex flex-col gap-4">
               {filteredStores.map((store) => {
                 const storeImage =
                   getImageUri(store.image) || getImageUri(store.images?.[0]);
+
+                const distance =
+                  store.roadDistanceInMeters ?? store.distanceInMeters;
 
                 return (
                   <button
                     key={store._id}
                     type="button"
                     onClick={() => goToStoreDetails(store._id)}
-                    className="group overflow-hidden rounded-2xl border border-(--border) bg-(--surface) text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="group flex w-full items-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-3 text-left shadow-sm transition hover:shadow-md sm:gap-5 sm:p-4"
                   >
-                    <div className="h-32 overflow-hidden bg-(--surface-secondary) sm:h-48">
+                    {/* Store Image */}
+                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-(--surface-secondary) sm:h-32 sm:w-32">
                       {storeImage ? (
                         <ImageWithFallback
                           src={storeImage}
                           alt={store.name}
-                          className="h-full w-full object-contain"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
-                          <MapPin size={36} className="text-(--primary)" />
+                          <MapPin size={32} className="text-(--primary)" />
                         </div>
                       )}
                     </div>
 
-                    <div className="p-3 sm:p-5">
-                      <h3 className="truncate text-lg font-bold text-(--text-primary)">
+                    {/* Store Information */}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
                         {store.name}
                       </h3>
 
-                      {typeof (
-                        store.roadDistanceInMeters ?? store.distanceInMeters
-                      ) === "number" && (
-                        <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-(--primary)">
-                          <MapPin size={14} />
-                          {(store.roadDistanceInMeters ??
-                            store.distanceInMeters)! < 1000
-                            ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
-                            : `${((store.roadDistanceInMeters ?? store.distanceInMeters!) / 1000).toFixed(1)} km away`}
+                      {store.address && (
+                        <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
+                          <MapPin size={15} className="mt-0.5 shrink-0" />
+                          <span className="line-clamp-2">{store.address}</span>
                         </p>
                       )}
 
-                      <p className="mt-3 text-xs font-semibold text-(--text-secondary)">
+                      {typeof distance === "number" && (
+                        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-(--primary) sm:text-sm">
+                          <MapPin size={15} />
+                          {distance < 1000
+                            ? `${Math.round(distance)} m away`
+                            : `${(distance / 1000).toFixed(1)} km away`}
+                        </p>
+                      )}
+
+                      <p className="mt-2 text-xs font-semibold text-(--text-secondary) sm:text-sm">
                         Available Services
                       </p>
 
-                      <div className="mt-2 flex min-h-8 flex-wrap gap-2">
+                      <div className="mt-2 flex flex-wrap gap-1.5 sm:gap-2">
                         {store.services?.length ? (
                           store.services.map((service) => (
                             <span
                               key={service}
-                              className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[11px] font-medium text-(--text-primary) sm:px-3 sm:text-xs"
+                              className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-medium text-(--text-primary) sm:px-3 sm:text-xs"
                             >
                               {service}
                             </span>
@@ -403,12 +412,13 @@ export default function UserHomePage() {
                           </span>
                         )}
                       </div>
-
-                      <div className="mt-5 flex items-center justify-end border-t border-(--border) pt-3 text-sm font-semibold text-(--primary)">
-                        View Store
-                        <ChevronRight size={17} className="ml-1" />
-                      </div>
                     </div>
+
+                    {/* Navigation Arrow */}
+                    <ChevronRight
+                      size={22}
+                      className="shrink-0 text-(--text-primary) transition group-hover:translate-x-1"
+                    />
                   </button>
                 );
               })}

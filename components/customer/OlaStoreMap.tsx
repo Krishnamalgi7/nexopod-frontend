@@ -213,24 +213,42 @@ export default function OlaStoreMap({
         if (!customerMarkerRef.current) {
           const markerElement = document.createElement("div");
 
-          markerElement.style.width = "45px";
-          markerElement.style.height = "45px";
+          markerElement.style.width = "50px";
+          markerElement.style.height = "50px";
           markerElement.style.borderRadius = "50%";
-          markerElement.style.background = "rgba(66, 133, 244, 0.20)";
           markerElement.style.display = "flex";
           markerElement.style.alignItems = "center";
           markerElement.style.justifyContent = "center";
+          markerElement.style.position = "relative";
+
+          const pulse = document.createElement("div");
+          pulse.style.position = "absolute";
+          pulse.style.width = "100%";
+          pulse.style.height = "100%";
+          pulse.style.borderRadius = "50%";
+          pulse.style.background = "rgba(66, 133, 244, 0.22)";
+          pulse.style.animation =
+            "customer-location-pulse 2s ease-out infinite";
+
+          const glow = document.createElement("div");
+          glow.style.position = "absolute";
+          glow.style.width = "32px";
+          glow.style.height = "32px";
+          glow.style.borderRadius = "50%";
+          glow.style.background = "rgba(66, 133, 244, 0.25)";
+          glow.style.boxShadow = "0 0 12px 5px rgba(66, 133, 244, 0.35)";
 
           const innerDot = document.createElement("div");
-
-          innerDot.style.width = "15px";
-          innerDot.style.height = "15px";
+          innerDot.style.position = "relative";
+          innerDot.style.zIndex = "1";
+          innerDot.style.width = "16px";
+          innerDot.style.height = "16px";
           innerDot.style.borderRadius = "50%";
           innerDot.style.background = "#4285F4";
           innerDot.style.border = "2px solid white";
-          innerDot.style.boxShadow = "0 1px 5px rgba(0,0,0,0.4)";
+          innerDot.style.boxShadow = "0 1px 5px rgba(0,0,0,0.35)";
 
-          markerElement.appendChild(innerDot);
+          markerElement.append(pulse, glow, innerDot);
 
           customerMarkerRef.current = new OlaMaps.Marker({
             element: markerElement,

@@ -173,3 +173,20 @@ select {
   }
 }
 
+/* Remove Ola Maps default popup container styling */
+.nexopod-store-popup {
+  background: transparent !important;
+}
+
+.nexopod-store-popup .maplibregl-popup-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.nexopod-store-popup .maplibregl-popup-tip {
+  display: none !important;
+}

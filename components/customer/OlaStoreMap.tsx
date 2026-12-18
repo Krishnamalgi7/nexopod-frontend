@@ -2,10 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useCustomerTheme } from "@/components/customer/CustomerThemeProvider";
+import { useRouter } from "next/navigation";
+import API_BASE_URL from "@/services/common/api";
 
 interface StoreItem {
   _id: string;
   name: string;
+  image?: string | {
+    path?: string;
+    url?: string;
+    uri?: string;
+    secure_url?: string;
+  };
+  services: string[];
   address?: string;
   location?: {
     type: "Point";
@@ -55,7 +64,7 @@ export default function OlaStoreMap({
   customerLocation,
 }: OlaStoreMapProps) {
   const { theme } = useCustomerTheme();
-
+const router = useRouter();
   // Ola Maps SDK expects a style URL string.
   const currentMapStyle = MAP_STYLES[theme];
 
@@ -264,52 +273,151 @@ export default function OlaStoreMap({
         markersRef.current.forEach((marker) => marker.remove());
         markersRef.current = [];
 
-        stores.forEach((store) => {
-          const coordinates = store.location?.coordinates;
 
-          if (
-            !coordinates ||
-            coordinates.length !== 2 ||
-            !coordinates.every(Number.isFinite)
-          ) {
-            return;
-          }
+stores.forEach((store) => {
+  const coordinates = store.location?.coordinates;
 
-          const popupContent = [
-            store.name,
-            store.address || "",
-            store.distanceInMeters !== undefined
-              ? `${(store.distanceInMeters / 1000).toFixed(2)} km away`
-              : "",
-          ]
-            .filter(Boolean)
-            .join(" · ");
+  if (
+    !coordinates ||
+    coordinates.length !== 2 ||
+    !coordinates.every(Number.isFinite)
+  ) {
+    return;
+  }
 
-          const popup = new OlaMaps.Popup({
-            offset: [0, -25],
-          }).setText(popupContent);
+  // Resolve the store image URL.
+  const imageValue = store.image;
+  const imagePath =
+    typeof imageValue === "string"
+      ? imageValue
+      : imageValue?.path ||
+        imageValue?.url ||
+        imageValue?.uri ||
+        imageValue?.secure_url;
 
-          const markerElement = document.createElement("img");
+  const imageUrl = imagePath
+    ? imagePath.startsWith("http")
+      ? imagePath
+      : `${API_BASE_URL}${imagePath}`
+    : "/FallBack.png";
 
-          markerElement.src = "/nexopod-marker.png";
-          markerElement.alt = "NexoPod store";
-          markerElement.style.width = "90px";
-          markerElement.style.height = "90px";
-          markerElement.style.objectFit = "contain";
-          markerElement.style.cursor = "pointer";
-          markerElement.style.objectFit = "contain";
-          markerElement.style.cursor = "pointer";
+  // Format distance.
+  const distance =
+    store.distanceInMeters !== undefined
+      ? store.distanceInMeters < 1000
+        ? `${Math.round(store.distanceInMeters)} m away`
+        : `${(store.distanceInMeters / 1000).toFixed(1)} km away`
+      : "";
 
-          const marker = new OlaMaps.Marker({
-            element: markerElement,
-            anchor: "bottom",
-          })
-            .setLngLat(coordinates)
-            .setPopup(popup)
-            .addTo(mapRef.current);
+  // Preview card.
+  const preview = document.createElement("button");
+  preview.type = "button";
+  preview.className =
+    "flex w-[230px] items-center gap-2 rounded-xl border border-gray-200 bg-white p-2 text-left shadow-lg transition hover:shadow-xl";
 
-          markersRef.current.push(marker);
-        });
+  // Store image.
+  const image = document.createElement("img");
+  image.src = imageUrl;
+  image.alt = store.name;
+  image.className =
+    "h-10 w-10 shrink-0 rounded-lg object-cover";
+  image.onerror = () => {
+    image.src = "/FallBack.png";
+  };
+
+  // Store information.
+  const information = document.createElement("div");
+  information.className = "min-w-0 flex-1";
+
+  const storeName = document.createElement("p");
+  storeName.textContent = store.name;
+  storeName.className =
+    "truncate text-xs font-semibold text-gray-900";
+
+  const distanceText = document.createElement("p");
+  distanceText.textContent = distance;
+  distanceText.className =
+    "text-[10px] text-gray-500";
+
+  const servicesText = document.createElement("p");
+  servicesText.textContent = (store.services || []).join(" · ");
+  servicesText.className =
+    "mt-0.5 truncate text-[9px] font-medium text-teal-700";
+
+  information.append(storeName, distanceText, servicesText);
+
+  // Right chevron.
+  const chevron = document.createElement("span");
+  chevron.textContent = "›";
+  chevron.className =
+    "shrink-0 text-xl font-semibold text-teal-600";
+
+  preview.append(image, information, chevron);
+
+  // Navigate to store details when preview is clicked.
+  preview.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    router.push(
+      `/customer/store-details?storeId=${encodeURIComponent(store._id)}`
+    );
+  });
+
+  const popup = new OlaMaps.Popup({
+  offset: [0, -25],
+  closeButton: false,
+  closeOnClick: true,
+  className: "nexopod-store-popup",
+}).setDOMContent(preview);
+
+popup.on("open", () => {
+  const handleOutsideClick = (event: PointerEvent) => {
+    const target = event.target;
+
+    if (!(target instanceof Node)) return;
+
+    // Keep the preview open when clicking the card or its marker.
+    if (
+      preview.contains(target) ||
+      markerElement.contains(target)
+    ) {
+      return;
+    }
+
+    popup.remove();
+  };
+
+  document.addEventListener("pointerdown", handleOutsideClick);
+
+  popup.once("close", () => {
+    document.removeEventListener(
+      "pointerdown",
+      handleOutsideClick,
+    );
+  });
+});
+
+  // Keep your existing NexoPod marker image.
+  const markerElement = document.createElement("img");
+
+  markerElement.src = "/nexopod-marker.png";
+  markerElement.alt = "NexoPod store";
+  markerElement.style.width = "90px";
+  markerElement.style.height = "90px";
+  markerElement.style.objectFit = "contain";
+  markerElement.style.cursor = "pointer";
+
+  const marker = new OlaMaps.Marker({
+    element: markerElement,
+    anchor: "bottom",
+  })
+    .setLngLat(coordinates)
+    .setPopup(popup)
+    .addTo(mapRef.current);
+
+  markersRef.current.push(marker);
+});
+
       } catch (error) {
         console.error("Unable to add store markers:", error);
       }

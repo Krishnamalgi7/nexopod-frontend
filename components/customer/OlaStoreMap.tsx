@@ -112,7 +112,7 @@ export default function OlaStoreMap({
           style: currentMapStyle,
           container: mapContainerRef.current,
           center,
-          zoom: 14,
+          zoom: 13.5,
         });
 
         if (cancelled) {
@@ -243,7 +243,15 @@ export default function OlaStoreMap({
           customerMarkerRef.current.setLngLat(coordinates);
         }
 
-        // Center the map on the customer's location.
+        // Keep the customer pointer centered in the visible map area,
+        // accounting for the Nearby Stores panel covering the bottom.
+        mapRef.current.setPadding({
+          top: 0,
+          right: 0,
+          bottom: window.innerWidth < 640 ? 5 : 10,
+          left: 0,
+        });
+
         mapRef.current.setCenter(coordinates);
       } catch (error) {
         console.error("Unable to update customer location:", error);
@@ -437,7 +445,7 @@ export default function OlaStoreMap({
   }, [mapReady, stores]);
 
   return (
-    <section className="relative mb-12 overflow-hidden rounded-3xl border border-(--border) bg-(--surface)">
+    <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">
       {mapError ? (
         <div className="flex h-[360px] items-center justify-center px-5 text-center text-sm text-red-500">
           {mapError}
@@ -447,11 +455,11 @@ export default function OlaStoreMap({
           <div className="relative">
             <div
               ref={mapContainerRef}
-              className="h-[420px] w-full sm:h-[480px]"
+              className="h-[560px] w-full sm:h-[590px] lg:h-[620px]"
             />
 
             {/* Map zoom controls */}
-            <div className="absolute right-4 top-4 z-10 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+            <div className="absolute right-4 top-28 z-10 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg sm:top-4">
               <button
                 type="button"
                 onClick={() => mapRef.current?.zoomIn({ duration: 300 })}

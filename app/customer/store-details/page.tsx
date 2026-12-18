@@ -18,6 +18,7 @@ import {
   LoaderCircle,
   Phone,
   Store,
+  CircleExclamationPoint,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
@@ -392,13 +393,13 @@ function StoreDetailsContent() {
           </button>
 
           <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-(--text-secondary)">
-            <Circle size={16} />
+            <CircleExclamationPoint size={16} />
             You can select only one service at a time
           </p>
         </section>
 
         {/* Store Information Card */}
-        
+
         {/* Store Details Card */}
         <section className="mt-8 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">
           {/* Card Header */}
@@ -485,11 +486,7 @@ function StoreDetailsContent() {
             disabled={!store.addressLink}
             onClick={() => {
               if (store.addressLink) {
-                window.open(
-                  store.addressLink,
-                  "_blank",
-                  "noopener,noreferrer",
-                );
+                window.open(store.addressLink, "_blank", "noopener,noreferrer");
               }
             }}
             className="mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-(--surface-secondary) px-4 py-3 text-sm font-bold text-(--primary) transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
@@ -499,7 +496,6 @@ function StoreDetailsContent() {
             <ExternalLink size={18} />
           </button>
         </section>
-
       </div>
 
       {/* Weekly Schedule Modal */}

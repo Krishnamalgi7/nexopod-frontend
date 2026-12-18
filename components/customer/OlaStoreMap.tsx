@@ -8,19 +8,18 @@ import API_BASE_URL from "@/services/common/api";
 interface StoreItem {
   _id: string;
   name: string;
-  image?: string | {
-    path?: string;
-    url?: string;
-    uri?: string;
-    secure_url?: string;
-  };
-  services: string[];
   address?: string;
+  addressLink?: string;
+  services: string[];
+  image?: unknown;
+  images?: unknown[];
   location?: {
     type: "Point";
     coordinates: [number, number];
   };
   distanceInMeters?: number;
+  roadDistanceInMeters?: number | null;
+  roadDurationInSeconds?: number | null;
 }
 
 interface CustomerLocation {
@@ -64,7 +63,7 @@ export default function OlaStoreMap({
   customerLocation,
 }: OlaStoreMapProps) {
   const { theme } = useCustomerTheme();
-const router = useRouter();
+  const router = useRouter();
   // Ola Maps SDK expects a style URL string.
   const currentMapStyle = MAP_STYLES[theme];
 
@@ -273,151 +272,155 @@ const router = useRouter();
         markersRef.current.forEach((marker) => marker.remove());
         markersRef.current = [];
 
+        stores.forEach((store) => {
+          const coordinates = store.location?.coordinates;
 
-stores.forEach((store) => {
-  const coordinates = store.location?.coordinates;
+          if (
+            !coordinates ||
+            coordinates.length !== 2 ||
+            !coordinates.every(Number.isFinite)
+          ) {
+            return;
+          }
 
-  if (
-    !coordinates ||
-    coordinates.length !== 2 ||
-    !coordinates.every(Number.isFinite)
-  ) {
-    return;
-  }
+          // Resolve the store image URL.
+          const imageValue = store.image;
 
-  // Resolve the store image URL.
-  const imageValue = store.image;
-  const imagePath =
-    typeof imageValue === "string"
-      ? imageValue
-      : imageValue?.path ||
-        imageValue?.url ||
-        imageValue?.uri ||
-        imageValue?.secure_url;
+          const imageObject =
+            imageValue && typeof imageValue === "object"
+              ? (imageValue as Record<string, unknown>)
+              : null;
 
-  const imageUrl = imagePath
-    ? imagePath.startsWith("http")
-      ? imagePath
-      : `${API_BASE_URL}${imagePath}`
-    : "/FallBack.png";
+          const imagePath =
+            typeof imageValue === "string"
+              ? imageValue
+              : typeof imageObject?.path === "string"
+                ? imageObject.path
+                : typeof imageObject?.url === "string"
+                  ? imageObject.url
+                  : typeof imageObject?.uri === "string"
+                    ? imageObject.uri
+                    : typeof imageObject?.secure_url === "string"
+                      ? imageObject.secure_url
+                      : undefined;
 
-  // Format distance.
-  const distance =
-    store.distanceInMeters !== undefined
-      ? store.distanceInMeters < 1000
-        ? `${Math.round(store.distanceInMeters)} m away`
-        : `${(store.distanceInMeters / 1000).toFixed(1)} km away`
-      : "";
+          const imageUrl = imagePath
+            ? imagePath.startsWith("http")
+              ? imagePath
+              : `${API_BASE_URL}${imagePath}`
+            : "/FallBack.png";
 
-  // Preview card.
-  const preview = document.createElement("button");
-  preview.type = "button";
-  preview.className =
-    "flex w-[230px] items-center gap-2 rounded-xl border border-gray-200 bg-white p-2 text-left shadow-lg transition hover:shadow-xl";
+          // Format distance.
+          const distance =
+            (store.roadDistanceInMeters ?? store.distanceInMeters) !== undefined
+              ? (store.roadDistanceInMeters ?? store.distanceInMeters)! < 1000
+                ? `${Math.round(
+                    store.roadDistanceInMeters ?? store.distanceInMeters!,
+                  )} m away`
+                : `${(
+                    (store.roadDistanceInMeters ?? store.distanceInMeters!) /
+                    1000
+                  ).toFixed(1)} km away`
+              : "";
 
-  // Store image.
-  const image = document.createElement("img");
-  image.src = imageUrl;
-  image.alt = store.name;
-  image.className =
-    "h-10 w-10 shrink-0 rounded-lg object-cover";
-  image.onerror = () => {
-    image.src = "/FallBack.png";
-  };
+          // Preview card.
+          const preview = document.createElement("button");
+          preview.type = "button";
+          preview.className =
+            "flex w-[230px] items-center gap-2 rounded-xl border border-gray-200 bg-white p-2 text-left shadow-lg transition hover:shadow-xl";
 
-  // Store information.
-  const information = document.createElement("div");
-  information.className = "min-w-0 flex-1";
+          // Store image.
+          const image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = store.name;
+          image.className = "h-10 w-10 shrink-0 rounded-lg object-cover";
+          image.onerror = () => {
+            image.src = "/FallBack.png";
+          };
 
-  const storeName = document.createElement("p");
-  storeName.textContent = store.name;
-  storeName.className =
-    "truncate text-xs font-semibold text-gray-900";
+          // Store information.
+          const information = document.createElement("div");
+          information.className = "min-w-0 flex-1";
 
-  const distanceText = document.createElement("p");
-  distanceText.textContent = distance;
-  distanceText.className =
-    "text-[10px] text-gray-500";
+          const storeName = document.createElement("p");
+          storeName.textContent = store.name;
+          storeName.className = "truncate text-xs font-semibold text-gray-900";
 
-  const servicesText = document.createElement("p");
-  servicesText.textContent = (store.services || []).join(" · ");
-  servicesText.className =
-    "mt-0.5 truncate text-[9px] font-medium text-teal-700";
+          const distanceText = document.createElement("p");
+          distanceText.textContent = distance;
+          distanceText.className = "text-[10px] text-gray-500";
 
-  information.append(storeName, distanceText, servicesText);
+          const servicesText = document.createElement("p");
+          servicesText.textContent = (store.services || []).join(" · ");
+          servicesText.className =
+            "mt-0.5 truncate text-[9px] font-medium text-teal-700";
 
-  // Right chevron.
-  const chevron = document.createElement("span");
-  chevron.textContent = "›";
-  chevron.className =
-    "shrink-0 text-xl font-semibold text-teal-600";
+          information.append(storeName, distanceText, servicesText);
 
-  preview.append(image, information, chevron);
+          // Right chevron.
+          const chevron = document.createElement("span");
+          chevron.textContent = "›";
+          chevron.className = "shrink-0 text-xl font-semibold text-teal-600";
 
-  // Navigate to store details when preview is clicked.
-  preview.addEventListener("click", (event) => {
-    event.stopPropagation();
+          preview.append(image, information, chevron);
 
-    router.push(
-      `/customer/store-details?storeId=${encodeURIComponent(store._id)}`
-    );
-  });
+          // Navigate to store details when preview is clicked.
+          preview.addEventListener("click", (event) => {
+            event.stopPropagation();
 
-  const popup = new OlaMaps.Popup({
-  offset: [0, -25],
-  closeButton: false,
-  closeOnClick: true,
-  className: "nexopod-store-popup",
-}).setDOMContent(preview);
+            router.push(
+              `/customer/store-details?storeId=${encodeURIComponent(store._id)}`,
+            );
+          });
 
-popup.on("open", () => {
-  const handleOutsideClick = (event: PointerEvent) => {
-    const target = event.target;
+          const popup = new OlaMaps.Popup({
+            offset: [0, -25],
+            closeButton: false,
+            closeOnClick: true,
+            className: "nexopod-store-popup",
+          }).setDOMContent(preview);
 
-    if (!(target instanceof Node)) return;
+          popup.on("open", () => {
+            const handleOutsideClick = (event: PointerEvent) => {
+              const target = event.target;
 
-    // Keep the preview open when clicking the card or its marker.
-    if (
-      preview.contains(target) ||
-      markerElement.contains(target)
-    ) {
-      return;
-    }
+              if (!(target instanceof Node)) return;
 
-    popup.remove();
-  };
+              // Keep the preview open when clicking the card or its marker.
+              if (preview.contains(target) || markerElement.contains(target)) {
+                return;
+              }
 
-  document.addEventListener("pointerdown", handleOutsideClick);
+              popup.remove();
+            };
 
-  popup.once("close", () => {
-    document.removeEventListener(
-      "pointerdown",
-      handleOutsideClick,
-    );
-  });
-});
+            document.addEventListener("pointerdown", handleOutsideClick);
 
-  // Keep your existing NexoPod marker image.
-  const markerElement = document.createElement("img");
+            popup.once("close", () => {
+              document.removeEventListener("pointerdown", handleOutsideClick);
+            });
+          });
 
-  markerElement.src = "/nexopod-marker.png";
-  markerElement.alt = "NexoPod store";
-  markerElement.style.width = "90px";
-  markerElement.style.height = "90px";
-  markerElement.style.objectFit = "contain";
-  markerElement.style.cursor = "pointer";
+          // Keep your existing NexoPod marker image.
+          const markerElement = document.createElement("img");
 
-  const marker = new OlaMaps.Marker({
-    element: markerElement,
-    anchor: "bottom",
-  })
-    .setLngLat(coordinates)
-    .setPopup(popup)
-    .addTo(mapRef.current);
+          markerElement.src = "/nexopod-marker.png";
+          markerElement.alt = "NexoPod store";
+          markerElement.style.width = "90px";
+          markerElement.style.height = "90px";
+          markerElement.style.objectFit = "contain";
+          markerElement.style.cursor = "pointer";
 
-  markersRef.current.push(marker);
-});
+          const marker = new OlaMaps.Marker({
+            element: markerElement,
+            anchor: "bottom",
+          })
+            .setLngLat(coordinates)
+            .setPopup(popup)
+            .addTo(mapRef.current);
 
+          markersRef.current.push(marker);
+        });
       } catch (error) {
         console.error("Unable to add store markers:", error);
       }

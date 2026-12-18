@@ -26,6 +26,8 @@ interface StoreItem {
   image?: unknown;
   images?: unknown[];
   distanceInMeters?: number;
+roadDistanceInMeters?: number | null;
+roadDurationInSeconds?: number | null;
   location?: {
     type: "Point";
     coordinates: [number, number];
@@ -69,9 +71,9 @@ export default function UserHomePage() {
   const [activeSlide, setActiveSlide] = useState(0);
 
   const [customerLocation, setCustomerLocation] = useState<{
-  latitude: number;
-  longitude: number;
-} | null>(null);
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   const fetchStores = useCallback(async () => {
     setStoresLoading(true);
@@ -84,12 +86,12 @@ export default function UserHomePage() {
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-  setCustomerLocation({
-    latitude: position.coords.latitude,
-    longitude: position.coords.longitude,
-  });
+        setCustomerLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
 
-  try {
+        try {
           const params = new URLSearchParams({
             latitude: String(position.coords.latitude),
             longitude: String(position.coords.longitude),
@@ -243,10 +245,10 @@ export default function UserHomePage() {
         </section>
 
         {/* Nearby stores map */}
-<OlaStoreMap
-  stores={filteredStores}
-  customerLocation={customerLocation}
-/>
+        <OlaStoreMap
+          stores={filteredStores}
+          customerLocation={customerLocation}
+        />
 
         {/* Nearby stores */}
         <section className="pb-12">
@@ -315,12 +317,12 @@ export default function UserHomePage() {
                         {store.name}
                       </h3>
 
-                      {typeof store.distanceInMeters === "number" && (
+                      {typeof (store.roadDistanceInMeters ?? store.distanceInMeters) === "number" && (
                         <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-(--primary)">
                           <MapPin size={14} />
-                          {store.distanceInMeters < 1000
-                            ? `${Math.round(store.distanceInMeters)} m away`
-                            : `${(store.distanceInMeters / 1000).toFixed(1)} km away`}
+                          {(store.roadDistanceInMeters ?? store.distanceInMeters)! < 1000
+  ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
+  : `${((store.roadDistanceInMeters ?? store.distanceInMeters!) / 1000).toFixed(1)} km away`}
                         </p>
                       )}
 
@@ -369,44 +371,43 @@ export default function UserHomePage() {
         </section>
       </div>
 
-        {/* Promotional carousel */}
-        <section className="relative mb-12 overflow-hidden rounded-3xl">
-          <div className="relative aspect-[2/1] w-full overflow-hidden rounded-3xl bg-(--surface-secondary) lg:mx-auto lg:aspect-[3/1] lg:max-w-4xl xl:max-w-5xl">
-            <div
-              className="flex h-full transition-transform duration-700 ease-in-out"
-              style={{
-                transform: `translateX(-${activeSlide * 100}%)`,
-              }}
-            >
-              {carouselImages.map((image, index) => (
-                <div key={image} className="h-full w-full shrink-0">
-                  <ImageWithFallback
-                    src={image}
-                    alt={`NexoPod promotion ${index + 1}`}
-                    className="h-full w-full object-contain lg:object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-4 flex justify-center gap-2">
+      {/* Promotional carousel */}
+      <section className="relative mb-12 overflow-hidden rounded-3xl">
+        <div className="relative aspect-[2/1] w-full overflow-hidden rounded-3xl bg-(--surface-secondary) lg:mx-auto lg:aspect-[3/1] lg:max-w-4xl xl:max-w-5xl">
+          <div
+            className="flex h-full transition-transform duration-700 ease-in-out"
+            style={{
+              transform: `translateX(-${activeSlide * 100}%)`,
+            }}
+          >
             {carouselImages.map((image, index) => (
-              <button
-                key={image}
-                type="button"
-                aria-label={`Go to slide ${index + 1}`}
-                onClick={() => setActiveSlide(index)}
-                className={`h-2 rounded-full transition-all ${
-                  activeSlide === index
-                    ? "w-7 bg-(--primary)"
-                    : "w-2 bg-(--border)"
-                }`}
-              />
+              <div key={image} className="h-full w-full shrink-0">
+                <ImageWithFallback
+                  src={image}
+                  alt={`NexoPod promotion ${index + 1}`}
+                  className="h-full w-full object-contain lg:object-cover"
+                />
+              </div>
             ))}
           </div>
-        </section>
+        </div>
 
+        <div className="mt-4 flex justify-center gap-2">
+          {carouselImages.map((image, index) => (
+            <button
+              key={image}
+              type="button"
+              aria-label={`Go to slide ${index + 1}`}
+              onClick={() => setActiveSlide(index)}
+              className={`h-2 rounded-full transition-all ${
+                activeSlide === index
+                  ? "w-7 bg-(--primary)"
+                  : "w-2 bg-(--border)"
+              }`}
+            />
+          ))}
+        </div>
+      </section>
 
       {/* Service filter modal */}
       {filterVisible &&

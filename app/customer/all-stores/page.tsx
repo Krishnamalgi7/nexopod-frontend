@@ -27,6 +27,8 @@ interface StoreItem {
   image?: StoreImage;
   images?: StoreImage[];
   distanceInMeters?: number;
+roadDistanceInMeters?: number | null;
+roadDurationInSeconds?: number | null;
 }
 
 type NearbyRadius = 5 | 10 | 15;
@@ -316,12 +318,12 @@ export default function AllStoresPage() {
                         {store.name}
                       </h3>
 
-                      {typeof store.distanceInMeters === "number" && (
+                      {typeof (store.roadDistanceInMeters ?? store.distanceInMeters) === "number" && (
                         <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-(--primary)">
                           <MapPin size={14} />
-                          {store.distanceInMeters < 1000
-                            ? `${Math.round(store.distanceInMeters)} m away`
-                            : `${(store.distanceInMeters / 1000).toFixed(1)} km away`}
+                          {(store.roadDistanceInMeters ?? store.distanceInMeters)! < 1000
+  ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
+  : `${((store.roadDistanceInMeters ?? store.distanceInMeters!) / 1000).toFixed(1)} km away`}
                         </p>
                       )}
 

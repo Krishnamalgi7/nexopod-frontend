@@ -550,7 +550,7 @@ export default function OlaStoreMap({
                   Finding nearby stores
                 </p>
                 <p className="mt-1 text-xs text-(--text-secondary)">
-                  Locating NexoPod stores around you...
+                  Please wait while we locate NexoPod stores around you...
                 </p>
               </div>
             </div>
@@ -558,10 +558,7 @@ export default function OlaStoreMap({
         </div>
       )}
 
-      <div className="flex items-center gap-2 border-t border-(--border) px-5 py-3 text-xs text-(--text-secondary) sm:px-6">
-        <span className="h-3 w-3 rounded-full bg-teal-600" />
-        NexoPod stores
-      </div>
+      
     </section>
   );
 }

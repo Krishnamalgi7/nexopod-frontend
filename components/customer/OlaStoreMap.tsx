@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useCustomerTheme } from "@/components/customer/CustomerThemeProvider";
 import { useRouter } from "next/navigation";
 import API_BASE_URL from "@/services/common/api";
@@ -65,19 +66,35 @@ export default function OlaStoreMap({
 }: OlaStoreMapProps) {
   const { theme } = useCustomerTheme();
   const router = useRouter();
+  const pathname = usePathname();
   // Ola Maps SDK expects a style URL string.
   const currentMapStyle = MAP_STYLES[theme];
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
+  const distanceTextRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const storeLabelRefs = useRef<Map<string, HTMLElement>>(new Map());
   const customerMarkerRef = useRef<any>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState("");
   const cleanStyleRef = useRef<any>(null);
+  const appliedStyleUrlRef = useRef("");
+
+  const storesSignature = JSON.stringify(
+    stores.map((store) => ({
+      id: store._id,
+      coordinates: store.location?.coordinates,
+    })),
+  );
+
+  const storesRef = useRef(stores);
+  storesRef.current = stores;
 
   // Initialize Ola Maps.
   useEffect(() => {
+    if (pathname !== "/customer/home") return;
+    setMapReady(false);
     let cancelled = false;
 
     const initializeMap = async () => {
@@ -132,7 +149,7 @@ export default function OlaStoreMap({
         }
 
         map.setStyle(cleanStyle);
-
+        appliedStyleUrlRef.current = currentMapStyle;
         setMapReady(true);
         setMapError("");
       } catch (error) {
@@ -153,12 +170,12 @@ export default function OlaStoreMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [pathname]);
 
   // Change map style when the customer switches themes.
   useEffect(() => {
     if (!mapRef.current || !mapReady) return;
-
+    if (appliedStyleUrlRef.current === currentMapStyle) return;
     const apiKey = process.env.NEXT_PUBLIC_OLAMAPS_API_KEY;
 
     if (!apiKey) return;
@@ -173,6 +190,7 @@ export default function OlaStoreMap({
 
         cleanStyleRef.current = cleanStyle;
         mapRef.current.setStyle(cleanStyle);
+        appliedStyleUrlRef.current = currentMapStyle;
       } catch (error) {
         console.error("Unable to change Ola Maps theme:", error);
       }
@@ -298,8 +316,9 @@ export default function OlaStoreMap({
 
         markersRef.current.forEach((marker) => marker.remove());
         markersRef.current = [];
-
-        stores.forEach((store) => {
+        distanceTextRefs.current.clear();
+        storeLabelRefs.current.clear();
+        storesRef.current.forEach((store) => {
           const coordinates = store.location?.coordinates;
 
           if (
@@ -376,6 +395,7 @@ export default function OlaStoreMap({
           const distanceText = document.createElement("p");
           distanceText.textContent = distance;
           distanceText.className = "text-[10px] text-gray-500";
+          distanceTextRefs.current.set(store._id, distanceText);
 
           const servicesText = document.createElement("p");
           servicesText.textContent = (store.services || []).join(" · ");
@@ -440,6 +460,7 @@ export default function OlaStoreMap({
           // Store name label.
           const nameLabel = document.createElement("div");
           nameLabel.textContent = store.name;
+          storeLabelRefs.current.set(store._id, nameLabel);
           nameLabel.style.color = theme === "dark" ? "#ffffff" : "#111827";
           nameLabel.style.fontSize = "12px";
           nameLabel.style.fontWeight = "700";
@@ -484,8 +505,41 @@ export default function OlaStoreMap({
 
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
+      distanceTextRefs.current.clear();
+      storeLabelRefs.current.clear();
     };
-  }, [mapReady, stores]);
+  }, [mapReady, storesSignature]);
+
+  // Update store label colors without rebuilding markers.
+  useEffect(() => {
+    storeLabelRefs.current.forEach((label) => {
+      label.style.color = theme === "dark" ? "#ffffff" : "#111827";
+
+      label.style.textShadow =
+        theme === "dark"
+          ? "0 1px 4px rgba(0,0,0,0.9)"
+          : "0 1px 4px rgba(255,255,255,0.9)";
+    });
+  }, [theme]);
+
+  // Update popup distances without rebuilding store markers.
+  useEffect(() => {
+    stores.forEach((store) => {
+      const distanceText = distanceTextRefs.current.get(store._id);
+
+      if (!distanceText) return;
+
+      const distance = store.roadDistanceInMeters ?? store.distanceInMeters;
+
+      if (distance === undefined || distance === null) {
+        distanceText.textContent = "";
+      } else if (distance < 1000) {
+        distanceText.textContent = `${Math.round(distance)} m away`;
+      } else {
+        distanceText.textContent = `${(distance / 1000).toFixed(1)} km away`;
+      }
+    });
+  }, [stores]);
 
   return (
     <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">

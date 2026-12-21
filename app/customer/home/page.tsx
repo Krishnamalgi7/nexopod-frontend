@@ -150,7 +150,64 @@ export default function UserHomePage() {
             throw new Error(result.message || "Unable to fetch nearby stores.");
           }
 
-          setNearbyStores(result.data || []);
+          const nearbyData: StoreItem[] = result.data || [];
+
+          // Show stores immediately using straight-line distances.
+          setNearbyStores(nearbyData);
+
+          // Calculate road distances separately in the background.
+          if (nearbyData.length > 0) {
+            fetch(`${API_BASE_URL}/api/public/stores/nearby/road-distances`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                storeIds: nearbyData.map((store) => store._id),
+              }),
+            })
+              .then(async (response) => {
+                const roadResult = await response.json();
+
+                if (!response.ok || !roadResult.success) {
+                  throw new Error(
+                    roadResult.message || "Unable to calculate road distances.",
+                  );
+                }
+
+                type RoadDistanceItem = {
+                  _id: string;
+                  roadDistanceInMeters: number | null;
+                  roadDurationInSeconds: number | null;
+                };
+
+                const roadDistances = new Map<string, RoadDistanceItem>(
+                  (roadResult.data as RoadDistanceItem[]).map((item) => [
+                    item._id,
+                    item,
+                  ]),
+                );
+
+                setNearbyStores((currentStores) =>
+                  currentStores.map((store) => {
+                    const road = roadDistances.get(store._id);
+
+                    return road
+                      ? {
+                          ...store,
+                          roadDistanceInMeters: road.roadDistanceInMeters,
+                          roadDurationInSeconds: road.roadDurationInSeconds,
+                        }
+                      : store;
+                  }),
+                );
+              })
+              .catch((error) => {
+                console.error("Road distance calculation failed:", error);
+              });
+          }
         } catch (error) {
           console.error("Failed to fetch nearby stores:", error);
           setNearbyStores([]);

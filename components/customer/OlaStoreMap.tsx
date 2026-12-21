@@ -93,7 +93,6 @@ export default function OlaStoreMap({
 
   // Initialize Ola Maps.
   useEffect(() => {
-    if (pathname !== "/customer/home") return;
     setMapReady(false);
     let cancelled = false;
 
@@ -139,19 +138,16 @@ export default function OlaStoreMap({
         }
 
         mapRef.current = map;
-        // Replace the provider style with a version that excludes
-        // the invalid 3D model layer.
-        const cleanStyle = await getCleanMapStyle(currentMapStyle, apiKey);
 
-        if (cancelled) {
-          map.remove();
-          return;
-        }
+        // Use the style already loaded by Ola Maps.
+        // The invalid 3D layer was confirmed absent.
+        map.on("load", () => {
+          if (cancelled) return;
 
-        map.setStyle(cleanStyle);
-        appliedStyleUrlRef.current = currentMapStyle;
-        setMapReady(true);
-        setMapError("");
+          appliedStyleUrlRef.current = currentMapStyle;
+          setMapReady(true);
+          setMapError("");
+        });
       } catch (error) {
         console.error("Ola Maps initialization failed:", error);
         setMapError("Unable to load the map. Please try again later.");
@@ -170,7 +166,20 @@ export default function OlaStoreMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [pathname]);
+  }, []);
+
+  // Recalculate map dimensions when returning to the Home page.
+  useEffect(() => {
+    if (pathname !== "/customer/home" || !mapReady || !mapRef.current) {
+      return;
+    }
+
+    const frameId = requestAnimationFrame(() => {
+      mapRef.current?.resize();
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [pathname, mapReady]);
 
   // Change map style when the customer switches themes.
   useEffect(() => {

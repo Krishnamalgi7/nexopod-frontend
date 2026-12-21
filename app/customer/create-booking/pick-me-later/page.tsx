@@ -42,16 +42,6 @@ interface StoreData {
   timings?: string;
 }
 
-interface ChargingSlot {
-  slotNumber: number;
-  isOccupied: boolean;
-  isAvailable: boolean;
-  bookedRanges: {
-    startAt: string;
-    serviceEndAt: string;
-  }[];
-}
-
 interface TimePickerProps {
   label: string;
   value: string;
@@ -238,47 +228,56 @@ function CreateBookingContent() {
   const [pickupPin, setPickupPin] = useState("");
   const [confirmPickupPin, setConfirmPickupPin] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [items, setItems] = useState([{ name: "" }]);
-  const [itemPhotos, setItemPhotos] = useState<File[]>([]);
-  const [itemPhotoPreviews, setItemPhotoPreviews] = useState<string[]>([]);
+
+  const [items, setItems] = useState<{ name: string; photo: File | null }[]>([
+    { name: "", photo: null },
+  ]);
+
+  const [itemPhotoPreviews, setItemPhotoPreviews] = useState<(string | null)[]>(
+    [],
+  );
 
   const handleItemPhotoChange = (
     event: React.ChangeEvent<HTMLInputElement>,
+    itemIndex: number,
   ) => {
-    const selectedFiles = Array.from(event.target.files || []);
+    const file = event.target.files?.[0];
+
+    if (!file) return;
 
     if (
-      selectedFiles.some(
-        (file) =>
-          !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-          file.size > 5 * 1024 * 1024,
-      )
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
     ) {
       setError("Use JPEG, PNG, or WEBP photos up to 5MB each.");
       event.target.value = "";
       return;
     }
 
-    if (itemPhotos.length + selectedFiles.length > 3) {
-      setError("You can upload a maximum of 3 photos.");
-      event.target.value = "";
-      return;
-    }
+    setItems((current) =>
+      current.map((item, index) =>
+        index === itemIndex ? { ...item, photo: file } : item,
+      ),
+    );
 
-    setItemPhotos((current) => [...current, ...selectedFiles]);
     setError("");
     event.target.value = "";
   };
 
   useEffect(() => {
-    const previews = itemPhotos.map((photo) => URL.createObjectURL(photo));
+    const previews = items.map((item) =>
+      item.photo ? URL.createObjectURL(item.photo) : null,
+    );
 
     setItemPhotoPreviews(previews);
 
     return () => {
-      previews.forEach((preview) => URL.revokeObjectURL(preview));
+      previews.forEach((preview) => {
+        if (preview) URL.revokeObjectURL(preview);
+      });
     };
-  }, [itemPhotos]);
+  }, [items]);
+
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
   const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
@@ -475,8 +474,8 @@ function CreateBookingContent() {
       return;
     }
 
-    if (itemPhotos.length < 1 || itemPhotos.length > 3) {
-      setError("Please upload at least 1 and at most 3 item photos.");
+    if (items.some((item) => !item.photo)) {
+      setError("Please upload one photo for every item.");
       return;
     }
 
@@ -600,8 +599,10 @@ function CreateBookingContent() {
       formData.append("pickupPin", pickupPin);
       formData.append("termsAccepted", String(termsAccepted));
 
-      itemPhotos.forEach((photo) => {
-        formData.append("itemPhotos", photo);
+      items.forEach((item) => {
+        if (item.photo) {
+          formData.append("itemPhotos", item.photo);
+        }
       });
 
       const response = await fetch(
@@ -1123,9 +1124,9 @@ function CreateBookingContent() {
                           <button
                             type="button"
                             onClick={() =>
-                              setItems((current) =>
-                                current.filter((_, i) => i !== index),
-                              )
+                                                          setItems((current) =>
+                              current.filter((_, i) => i !== index),
+                            )
                             }
                             className="flex h-9 w-9 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50"
                             aria-label={`Remove item ${index + 1}`}
@@ -1143,7 +1144,10 @@ function CreateBookingContent() {
                     type="button"
                     disabled={items.length >= 20}
                     onClick={() =>
-                      setItems((current) => [...current, { name: "" }])
+                                            setItems((current) => [
+                        ...current,
+                        { name: "", photo: null },
+                      ])
                     }
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-(--primary) bg-(--surface-secondary) px-4 py-3 text-sm font-semibold text-(--primary) transition hover:bg-(--background) disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -1154,68 +1158,76 @@ function CreateBookingContent() {
 
                 <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
                   {/* Item photos */}
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <ImagePlus size={22} className="text-(--primary)" />
-                      <h3 className="text-base font-bold text-(--text-primary)">
-                        Item Photos <span className="text-red-500">*</span>
-                      </h3>
-                    </div>
-                    <p className="mt-1 mb-3 text-xs text-(--text-secondary)">
-                      Upload 1 to 3 photos of all your items. Maximum 5MB each.
-                    </p>
-
-                    <div className="grid max-w-md grid-cols-3 gap-3">
-                      {itemPhotoPreviews.map((preview, index) => (
-                        <div
-                          key={preview}
-                          className="relative aspect-square overflow-hidden rounded-xl border border-(--border)"
-                        >
-                          <ImageWithFallback
-                            src={preview}
-                            alt={`Item photo ${index + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setItemPhotos((current) =>
-                                current.filter((_, i) => i !== index),
-                              )
-                            }
-                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-sm font-bold text-white"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-
-                      {itemPhotos.length < 3 && (
-                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-(--border) bg-(--surface-secondary) p-3 transition hover:bg-(--surface-secondary)">
-                          <ImagePlus size={25} className="text-(--primary)" />
-                          <span className="text-sm font-semibold text-(--primary)">
-                            Add Photo
-                          </span>
-                          <span className="text-center text-[10px] text-(--text-secondary)">
-                            Camera or gallery
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            multiple
-                            className="hidden"
-                            onChange={handleItemPhotoChange}
-                          />
-                        </label>
-                      )}
-                    </div>
-
-                    <p className="mt-2 text-xs text-(--text-secondary)">
-                      {itemPhotos.length}/3 photos selected
-                      {itemPhotos.length === 0 &&
-                        " · At least one photo is required"}
-                    </p>
+                                  <div className="rounded-xl border border-(--border) bg-(--surface) p-4">
+                  <div className="flex items-center gap-2">
+                    <ImagePlus size={22} className="text-(--primary)" />
+                    <h3 className="text-base font-bold text-(--text-primary)">
+                      Item Photos <span className="text-red-500">*</span>
+                    </h3>
                   </div>
+
+                  <p className="mt-1 mb-4 text-xs text-(--text-secondary)">
+                    Upload exactly one photo for each item. Maximum 5MB per photo.
+                  </p>
+
+                  <div className="space-y-3">
+                    {items.map((item, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) p-3"
+                      >
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-(--border) bg-(--surface)">
+                          {itemPhotoPreviews[index] ? (
+                            <ImageWithFallback
+                              src={itemPhotoPreviews[index]!}
+                              alt={`Photo of ${item.name || `item ${index + 1}`}`}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-(--text-secondary)">
+                              <ImagePlus size={22} />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-(--text-primary)">
+                            {item.name.trim() || `Item ${index + 1}`}
+                          </p>
+
+                          <p className="mt-1 text-xs text-(--text-secondary)">
+                            {item.photo ? item.photo.name : "Photo required"}
+                          </p>
+
+                          <label className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--primary)">
+                            <ImagePlus size={14} />
+                            {item.photo ? "Change photo" : "Upload photo"}
+
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              onChange={(event) =>
+                                handleItemPhotoChange(event, index)
+                              }
+                            />
+                          </label>
+                        </div>
+
+                        {item.photo && (
+                          <CheckCircle2
+                            size={20}
+                            className="shrink-0 text-green-600"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-3 text-xs text-(--text-secondary)">
+                    {items.filter((item) => item.photo).length}/{items.length} photos uploaded
+                  </p>
+                </div>
                 </div>
 
                 {/* Picker assignment */}

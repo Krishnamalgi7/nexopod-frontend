@@ -43,7 +43,8 @@ interface Booking {
   }[];
 
   estimatedPayableAmount?: number;
-
+  remainingItems?: number | null;
+  remainingAmount?: number | null;
   itemPhotos?: {
     path: string;
     filename: string;
@@ -574,13 +575,14 @@ export default function ShopOwnerBookingsPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="hidden min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-3 text-xs font-semibold text-(--text-secondary) md:grid">
+            <div className="hidden min-w-[1200px] grid-cols-[1.35fr_1fr_1.1fr_1.1fr_0.7fr_0.55fr_0.7fr_0.7fr_32px] items-center gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-3 text-xs font-semibold text-(--text-secondary) md:grid">
               <span>Ref. & Service</span>
               <span>Customer</span>
               <span>Booking Date & Time</span>
               <span>Collection Date & Time</span>
               <span>Items / Slot</span>
-              <span>Amount</span>
+              <span>Total</span>
+              <span>Remaining</span>
               <span>Status</span>
               <span />
             </div>
@@ -693,6 +695,18 @@ export default function ShopOwnerBookingsPage() {
 
                       <div>
                         <p className="text-xs text-(--text-secondary)">
+                          Remaining Amount
+                        </p>
+                        <p className="mt-1 text-sm font-extrabold text-(--primary)">
+                          {booking.service === "Pick Me Later" &&
+                          booking.remainingAmount != null
+                            ? `₹${booking.remainingAmount}`
+                            : "—"}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-(--text-secondary)">
                           Collection Method
                         </p>
                         <p className="mt-1 text-sm font-semibold text-(--text-primary)">
@@ -723,7 +737,7 @@ export default function ShopOwnerBookingsPage() {
                       )
                     }
                     aria-expanded={expandedBookingId === booking._id}
-                    className="hidden w-full min-w-[1050px] grid-cols-[1.45fr_1fr_1.1fr_1.1fr_0.8fr_0.65fr_0.8fr_32px] items-center gap-3 p-4 text-left transition hover:bg-(--surface-secondary) md:grid"
+                    className="hidden w-full min-w-[1200px] grid-cols-[1.35fr_1fr_1.1fr_1.1fr_0.7fr_0.55fr_0.7fr_0.7fr_32px] items-center gap-3 p-4 text-left transition hover:bg-(--surface-secondary) md:grid"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-(--text-primary)">
@@ -774,6 +788,15 @@ export default function ShopOwnerBookingsPage() {
                         {booking.service === "Pick Me Later" &&
                         booking.estimatedPayableAmount != null
                           ? `₹${booking.estimatedPayableAmount}`
+                          : "—"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-extrabold text-(--primary)">
+                        {booking.service === "Pick Me Later" &&
+                        booking.remainingAmount != null
+                          ? `₹${booking.remainingAmount}`
                           : "—"}
                       </p>
                     </div>
@@ -910,6 +933,15 @@ export default function ShopOwnerBookingsPage() {
                                   </p>
                                   <p className="text-lg font-extrabold text-(--primary)">
                                     ₹{booking.estimatedPayableAmount ?? 0}
+                                  </p>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm text-(--text-secondary)">
+                                    Remaining Amount
+                                  </p>
+                                  <p className="text-lg font-extrabold text-(--primary)">
+                                    ₹{booking.remainingAmount ?? 0}
                                   </p>
                                 </div>
                               </div>

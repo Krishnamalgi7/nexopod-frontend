@@ -224,22 +224,6 @@ export default function Navbar() {
             <ClipboardList size={17} />
             <span>Review Requests</span>
           </Link>
-
-          <button
-            type="button"
-            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
-          >
-            <Zap size={17} />
-            <span className="hidden md:inline">Phone Charging</span>
-          </button>
-
-          <button
-            type="button"
-            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-(--text-secondary) transition hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
-          >
-            <Clock3 size={17} />
-            <span className="hidden md:inline">Pick Me Later</span>
-          </button>
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">

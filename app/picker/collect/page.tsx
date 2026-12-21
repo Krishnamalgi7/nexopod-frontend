@@ -8,6 +8,7 @@ import {
   LoaderCircle,
   AlertCircle,
   LogOut,
+  X,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
@@ -16,6 +17,7 @@ interface PickupItem {
   _id: string;
   name: string;
   collectionStatus: "available" | "collected";
+  photo?: PickupPhoto | null;
 }
 
 interface PickupPhoto {
@@ -38,6 +40,8 @@ type CollectionSummary = {
   itemCount: number;
   pricePerBox: number;
   amount: number;
+  items: PickupItem[];
+  bookingStatus: "confirmed" | "completed";
 };
 
 export default function PickerCollectionPage() {
@@ -56,6 +60,11 @@ export default function PickerCollectionPage() {
   const [collecting, setCollecting] = useState(false);
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const [previewImage, setPreviewImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
+
   const [error, setError] = useState("");
   const [collectionResult, setCollectionResult] =
     useState<CollectionResult | null>(null);
@@ -128,6 +137,14 @@ export default function PickerCollectionPage() {
         }
 
         setCollectionSummary(result.data);
+
+        // Always use the latest item statuses from the database.
+        setItems(result.data.items);
+
+        sessionStorage.setItem(
+          "pickMeLaterItems",
+          JSON.stringify(result.data.items),
+        );
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
 
@@ -154,6 +171,8 @@ export default function PickerCollectionPage() {
   );
 
   const toggleItem = (itemId: string) => {
+    if (bookingCompleted) return;
+
     setSelectedIds((current) =>
       current.includes(itemId)
         ? current.filter((id) => id !== itemId)
@@ -162,6 +181,8 @@ export default function PickerCollectionPage() {
   };
 
   const toggleAll = () => {
+    if (bookingCompleted) return;
+
     if (selectedIds.length === availableItems.length) {
       setSelectedIds([]);
     } else {
@@ -170,13 +191,13 @@ export default function PickerCollectionPage() {
   };
 
   const handleCollect = () => {
-    if (!selectedIds.length || collecting) return;
+    if (bookingCompleted || !selectedIds.length || collecting) return;
 
     setShowConfirmPopup(true);
   };
 
   const handleConfirmCollection = async () => {
-    if (!selectedIds.length || collecting) return;
+    if (bookingCompleted || !selectedIds.length || collecting) return;
 
     setShowConfirmPopup(false);
     setCollecting(true);
@@ -263,7 +284,12 @@ export default function PickerCollectionPage() {
     );
   }
 
-  const allCollected = items.length > 0 && availableItems.length === 0;
+  const bookingCompleted =
+    collectionSummary?.bookingStatus === "completed" ||
+    collectionResult?.bookingStatus === "completed";
+
+  const allCollected =
+    bookingCompleted || (items.length > 0 && availableItems.length === 0);
 
   return (
     <main className="min-h-screen bg-[#F5F8FA] px-4 py-6 sm:px-6">
@@ -308,19 +334,31 @@ export default function PickerCollectionPage() {
               <ImageIcon size={19} />
               Booking Photos
             </h2>
+
             <div className="grid grid-cols-3 gap-3">
-              {photos.map((photo, index) => (
-                <div
-                  key={`${photo.filename}-${index}`}
-                  className="aspect-square overflow-hidden rounded-xl border border-[#E7EDF1] bg-white"
-                >
-                  <ImageWithFallback
-                    src={`${API_BASE_URL}${photo.path}`}
-                    alt={`Booking item ${index + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ))}
+              {photos.map((photo, index) => {
+                const imageUrl = `${API_BASE_URL}${photo.path}`;
+
+                return (
+                  <button
+                    key={`${photo.filename}-${index}`}
+                    type="button"
+                    onClick={() =>
+                      setPreviewImage({
+                        src: imageUrl,
+                        alt: `Booking item ${index + 1}`,
+                      })
+                    }
+                    className="aspect-square overflow-hidden rounded-xl border border-[#E7EDF1] bg-white"
+                  >
+                    <ImageWithFallback
+                      src={imageUrl}
+                      alt={`Booking item ${index + 1}`}
+                      className="h-full w-full object-cover transition duration-200 hover:scale-105"
+                    />
+                  </button>
+                );
+              })}
             </div>
           </section>
         )}
@@ -346,16 +384,32 @@ export default function PickerCollectionPage() {
           </div>
 
           <div className="mt-4 space-y-3">
-            {items.map((item) => {
+            {items.map((item, index) => {
               const isAvailable = item.collectionStatus === "available";
               const isSelected = selectedIds.includes(item._id);
+              const itemPhoto = item.photo || photos[index] || null;
 
               return (
                 <button
                   key={item._id}
                   type="button"
                   disabled={!isAvailable || collecting}
-                  onClick={() => toggleItem(item._id)}
+                  onClick={(event) => {
+                    const target = event.target as HTMLElement;
+
+                    if (
+                      target.closest("[data-image-preview]") &&
+                      itemPhoto?.path
+                    ) {
+                      setPreviewImage({
+                        src: `${API_BASE_URL}${itemPhoto.path}`,
+                        alt: item.name,
+                      });
+                      return;
+                    }
+
+                    toggleItem(item._id);
+                  }}
                   className={`flex w-full items-center justify-between rounded-2xl border p-4 text-left transition ${
                     !isAvailable
                       ? "border-[#E7EDF1] bg-[#F0F3F5] opacity-70"
@@ -364,18 +418,28 @@ export default function PickerCollectionPage() {
                         : "border-[#E7EDF1] bg-white hover:border-[#9BDDCF]"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                        !isAvailable
-                          ? "bg-[#E1E7EB] text-[#82909B]"
-                          : "bg-[#E4F7F3] text-[#00A990]"
-                      }`}
+                      data-image-preview
+                      className="h-16 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-xl border border-[#E7EDF1] bg-white"
                     >
-                      <Package size={20} />
+                      {itemPhoto?.path ? (
+                        <ImageWithFallback
+                          src={`${API_BASE_URL}${itemPhoto.path}`}
+                          alt={item.name}
+                          className="h-full w-full object-cover transition duration-200 hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center bg-[#E4F7F3] text-[#00A990]">
+                          <Package size={24} />
+                        </div>
+                      )}
                     </div>
-                    <div>
-                      <p className="font-bold text-[#142D46]">{item.name}</p>
+
+                    <div className="min-w-0">
+                      <p className="break-words font-bold text-[#142D46]">
+                        {item.name}
+                      </p>
                     </div>
                   </div>
 
@@ -475,7 +539,7 @@ export default function PickerCollectionPage() {
 
         {allCollected && !collectionResult && (
           <div className="mt-6 rounded-2xl bg-[#E4F7F3] p-5 text-center text-sm font-semibold text-[#16836F]">
-            All items have already been collected.
+            All items have already been collected please exit.
           </div>
         )}
 
@@ -511,6 +575,37 @@ export default function PickerCollectionPage() {
             confirmLoadingLabel="Processing..."
           />
         )}
+
+        {previewImage && (
+          <div
+            className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            onClick={() => setPreviewImage(null)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Image preview"
+              className="relative flex max-h-[90vh] w-full max-w-3xl items-center justify-center"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setPreviewImage(null)}
+                aria-label="Close image preview"
+                className="absolute -right-2 -top-12 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#142D46] shadow-lg transition hover:bg-gray-200 sm:right-0"
+              >
+                <X size={22} />
+              </button>
+
+              <ImageWithFallback
+                src={previewImage.src}
+                alt={previewImage.alt}
+                className="max-h-[85vh] w-full rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        )}
+
         {showSuccessPopup && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
             <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
@@ -523,7 +618,8 @@ export default function PickerCollectionPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-[#718096]">
-                Dear store owner please confirm the payment is successfull and handover the item showed by the user for the selected item/s.
+                Dear store owner please confirm the payment is successfull and
+                handover the item showed by the user for the selected item/s.
               </p>
 
               <button

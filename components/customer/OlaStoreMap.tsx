@@ -565,10 +565,19 @@ export default function OlaStoreMap({
             />
 
             {/* Map zoom controls */}
-            <div className="absolute right-4 top-28 z-10 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg sm:top-4">
+            <div className="absolute right-4 top-36 z-[100] flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg pointer-events-auto">
               <button
                 type="button"
-                onClick={() => mapRef.current?.zoomIn({ duration: 300 })}
+                onClick={() => {
+                  console.log("ZOOM IN BUTTON CLICKED");
+                  const map = mapRef.current;
+                  if (!map) return;
+
+                  map.easeTo({
+                    zoom: map.getZoom() + 1,
+                    duration: 300,
+                  });
+                }}
                 className="flex h-10 w-10 items-center justify-center text-xl font-semibold text-gray-700 transition hover:bg-gray-100"
                 aria-label="Zoom in"
               >

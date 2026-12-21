@@ -32,8 +32,6 @@ interface StoreItem {
   roadDurationInSeconds?: number | null;
 }
 
-type NearbyRadius = 5 | 10 | 15;
-
 interface Pagination {
   totalStores: number;
   totalPages: number;
@@ -71,7 +69,7 @@ export default function AllStoresPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [locationLoading, setLocationLoading] = useState(true);
+
   const [locationError, setLocationError] = useState("");
   const [locationAttempt, setLocationAttempt] = useState(0);
   const [customerLocation, setCustomerLocation] = useState<{
@@ -84,7 +82,7 @@ export default function AllStoresPage() {
     if (!navigator.geolocation) {
       setLocationError("Geolocation is not supported by your browser.");
       setLoading(false);
-      setLocationLoading(false);
+
       return;
     }
 
@@ -94,7 +92,7 @@ export default function AllStoresPage() {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
-        setLocationLoading(false);
+
       },
       (error) => {
         const message =
@@ -106,7 +104,7 @@ export default function AllStoresPage() {
 
         setLocationError(message);
         setLoading(false);
-        setLocationLoading(false);
+   
       },
       {
         enableHighAccuracy: true,
@@ -144,8 +142,62 @@ export default function AllStoresPage() {
         }
 
         if (!cancelled) {
-          setNearbyStores(result.data || []);
+  const nearbyData: StoreItem[] = result.data || [];
+
+  // Display stores immediately with initial distances.
+  setNearbyStores(nearbyData);
+
+  // Update distances using actual road routes in the background.
+  if (nearbyData.length > 0) {
+    fetch(`${API_BASE_URL}/api/public/stores/nearby/road-distances`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        latitude: customerLocation.latitude,
+        longitude: customerLocation.longitude,
+        storeIds: nearbyData.map((store) => store._id),
+      }),
+    })
+      .then(async (response) => {
+        const roadResult = await response.json();
+
+        if (!response.ok || !roadResult.success) {
+          throw new Error(
+            roadResult.message || "Unable to calculate road distances.",
+          );
         }
+
+        if (cancelled) return;
+
+        const roadDistances = new Map(
+          (roadResult.data as {
+            _id: string;
+            roadDistanceInMeters: number | null;
+            roadDurationInSeconds: number | null;
+          }[]).map((item) => [item._id, item]),
+        );
+
+        setNearbyStores((currentStores) =>
+          currentStores.map((store) => {
+            const road = roadDistances.get(store._id);
+
+            return road
+              ? {
+                  ...store,
+                  roadDistanceInMeters: road.roadDistanceInMeters,
+                  roadDurationInSeconds: road.roadDurationInSeconds,
+                }
+              : store;
+          }),
+        );
+      })
+      .catch((err) => {
+        console.error("Road distance calculation failed:", err);
+      });
+  }
+}
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -327,7 +379,7 @@ export default function AllStoresPage() {
                   setLocationError("");
                   setError("");
                   setLoading(true);
-                  setLocationLoading(true);
+              
                   setCustomerLocation(null);
                   setLocationAttempt((current) => current + 1);
                 }}

@@ -117,6 +117,9 @@ export default function UserHomePage() {
     longitude: number;
   } | null>(null);
 
+  const [locationResolved, setLocationResolved] = useState(false);
+const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
+  useState(false);
   const hasFetchedStores = useRef(false);
   const fetchStores = useCallback(async () => {
     setStoresLoading(true);
@@ -124,6 +127,7 @@ export default function UserHomePage() {
     if (!navigator.geolocation) {
       console.error("Geolocation is not supported by this browser.");
       setStoresLoading(false);
+      setLocationResolved(true);
       return;
     }
 
@@ -133,7 +137,7 @@ export default function UserHomePage() {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
-
+        setLocationResolved(true);
         try {
           const params = new URLSearchParams({
             latitude: String(position.coords.latitude),
@@ -217,10 +221,16 @@ export default function UserHomePage() {
         }
       },
       (error) => {
-        console.error("Location permission/error:", error.message);
-        setNearbyStores([]);
-        setStoresLoading(false);
-      },
+  console.error("Location permission/error:", error.message);
+
+  if (error.code === error.PERMISSION_DENIED) {
+    setShowLocationPermissionPopup(true);
+  }
+
+  setNearbyStores([]);
+  setStoresLoading(false);
+  setLocationResolved(true);
+},
       {
         enableHighAccuracy: true,
         timeout: 15000,
@@ -334,7 +344,7 @@ export default function UserHomePage() {
         <div className="pointer-events-none absolute inset-x-0 top-0 bottom-[63px] sm:bottom-[72px] overflow-hidden bg-[#006c6b] bg-[url('/city_bg.png')] bg-cover bg-[position:center_45%]">
           <div className="absolute inset-0 bg-gradient-to-r from-[#005c5b]/40 via-transparent to-[#003f42]/20" />
 
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent via-(--background)/70 to-(--background)" />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-(--background)" />
         </div>
 
         <div className="relative z-10">
@@ -407,10 +417,46 @@ export default function UserHomePage() {
 
       {/* Interactive map with draggable Nearby Stores panel */}
       <div className="relative z-10 isolate -mt-6">
-        <OlaStoreMap
-          stores={filteredStores}
-          customerLocation={customerLocation}
-        />
+        {locationResolved ? (
+          <OlaStoreMap
+            stores={filteredStores}
+            customerLocation={customerLocation}
+          />
+        ) : (
+          <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">
+            <div className="relative">
+              <div className="h-[560px] w-full sm:h-[590px] lg:h-[620px]" />
+
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-(--surface-secondary)">
+                {/* Location pulse animation */}
+                <div className="relative flex h-28 w-28 items-center justify-center">
+                  <div className="absolute h-24 w-24 animate-[ping_2.4s_ease-out_infinite] rounded-full border border-teal-500/30" />
+
+                  <div className="absolute h-16 w-16 animate-[ping_2.4s_ease-out_infinite] rounded-full border-2 border-teal-500/40 [animation-delay:0.6s]" />
+
+                  <div className="absolute h-14 w-14 rounded-full bg-teal-500/15 shadow-[0_0_35px_rgba(20,184,166,0.25)]" />
+
+                  <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-teal-600 shadow-[0_0_25px_rgba(20,184,166,0.55)]">
+                    <MapPin
+                      size={27}
+                      strokeWidth={2.2}
+                      className="text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="text-center">
+                  <p className="text-sm font-semibold text-(--text-primary)">
+                    Finding nearby stores
+                  </p>
+                  <p className="mt-1 text-xs text-(--text-secondary)">
+                    Please wait while we locate NexoPod stores around you...
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         <section
           style={{ transform: `translateY(${sheetOffsetY}px)` }}
@@ -463,8 +509,21 @@ export default function UserHomePage() {
           {/* All stores remain visible */}
           <div className="flex flex-col gap-3 pb-24">
             {(searchQuery.trim() ? searchLoading : storesLoading) ? (
-              <div className="flex min-h-40 items-center justify-center rounded-2xl border border-(--border) bg-(--surface)">
-                <LoadingState size={100} />
+              <div className="space-y-3">
+                {[1, 2].map((item) => (
+                  <div
+                    key={item}
+                    className="flex animate-pulse items-center gap-4 rounded-2xl border border-(--border) bg-(--surface) p-4"
+                  >
+                    <div className="h-20 w-20 shrink-0 rounded-xl bg-(--surface-secondary)" />
+
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div className="h-4 w-2/3 rounded-full bg-(--surface-secondary)" />
+                      <div className="h-3 w-full rounded-full bg-(--surface-secondary)" />
+                      <div className="h-3 w-1/2 rounded-full bg-(--surface-secondary)" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : filteredStores.length === 0 ? (
               <div className="rounded-2xl border border-(--border) bg-(--surface) py-12 text-center text-sm text-(--text-secondary)">
@@ -600,6 +659,48 @@ export default function UserHomePage() {
         </div>
       </section>
 
+{/* Location permission popup */}
+{showLocationPermissionPopup &&
+  typeof document !== "undefined" &&
+  createPortal(
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-3xl bg-(--surface) p-6 text-center shadow-2xl">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-teal-500/10">
+          <MapPin size={30} className="text-teal-600" />
+        </div>
+
+        <h2 className="text-xl font-bold text-(--text-primary)">
+          Location Access Required
+        </h2>
+
+        <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
+          Allow location access to discover NexoPod stores near you.
+          Please enable location permission in your browser's site settings.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            setShowLocationPermissionPopup(false);
+            fetchStores();
+          }}
+          className="mt-6 w-full rounded-xl bg-(--primary) px-5 py-3 text-sm font-bold text-white transition hover:bg-(--primary-hover)"
+        >
+          Try Again
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowLocationPermissionPopup(false)}
+          className="mt-2 w-full rounded-xl border border-(--border) px-5 py-3 text-sm font-semibold text-(--text-secondary)"
+        >
+          Maybe Later
+        </button>
+      </div>
+    </div>,
+    document.body,
+  )}
+  
       {/* Service filter modal */}
       {filterVisible &&
         typeof document !== "undefined" &&

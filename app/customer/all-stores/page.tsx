@@ -69,7 +69,6 @@ export default function AllStoresPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-
   const [locationError, setLocationError] = useState("");
   const [locationAttempt, setLocationAttempt] = useState(0);
   const [customerLocation, setCustomerLocation] = useState<{
@@ -92,7 +91,6 @@ export default function AllStoresPage() {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
-
       },
       (error) => {
         const message =
@@ -104,7 +102,6 @@ export default function AllStoresPage() {
 
         setLocationError(message);
         setLoading(false);
-   
       },
       {
         enableHighAccuracy: true,
@@ -116,7 +113,7 @@ export default function AllStoresPage() {
 
   // Fetch stores within the fixed 5 km radius.
   useEffect(() => {
-    if (!customerLocation) return;
+    if (!customerLocation || searchQuery.trim()) return;
 
     let cancelled = false;
 
@@ -129,6 +126,9 @@ export default function AllStoresPage() {
           latitude: String(customerLocation.latitude),
           longitude: String(customerLocation.longitude),
           radius: "5",
+          service: selectedService,
+          page: String(page),
+          limit: "10",
         });
 
         const response = await fetch(
@@ -142,62 +142,81 @@ export default function AllStoresPage() {
         }
 
         if (!cancelled) {
-  const nearbyData: StoreItem[] = result.data || [];
+          const nearbyData: StoreItem[] = result.data || [];
 
-  // Display stores immediately with initial distances.
-  setNearbyStores(nearbyData);
+          // Display stores immediately with initial distances.
+          setNearbyStores(nearbyData);
+          setStores(nearbyData);
+          setPagination(result.pagination || null);
 
-  // Update distances using actual road routes in the background.
-  if (nearbyData.length > 0) {
-    fetch(`${API_BASE_URL}/api/public/stores/nearby/road-distances`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        latitude: customerLocation.latitude,
-        longitude: customerLocation.longitude,
-        storeIds: nearbyData.map((store) => store._id),
-      }),
-    })
-      .then(async (response) => {
-        const roadResult = await response.json();
+          // Update distances using actual road routes in the background.
+          if (nearbyData.length > 0) {
+            fetch(`${API_BASE_URL}/api/public/stores/nearby/road-distances`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                latitude: customerLocation.latitude,
+                longitude: customerLocation.longitude,
+                storeIds: nearbyData.map((store) => store._id),
+              }),
+            })
+              .then(async (response) => {
+                const roadResult = await response.json();
 
-        if (!response.ok || !roadResult.success) {
-          throw new Error(
-            roadResult.message || "Unable to calculate road distances.",
-          );
-        }
-
-        if (cancelled) return;
-
-        const roadDistances = new Map(
-          (roadResult.data as {
-            _id: string;
-            roadDistanceInMeters: number | null;
-            roadDurationInSeconds: number | null;
-          }[]).map((item) => [item._id, item]),
-        );
-
-        setNearbyStores((currentStores) =>
-          currentStores.map((store) => {
-            const road = roadDistances.get(store._id);
-
-            return road
-              ? {
-                  ...store,
-                  roadDistanceInMeters: road.roadDistanceInMeters,
-                  roadDurationInSeconds: road.roadDurationInSeconds,
+                if (!response.ok || !roadResult.success) {
+                  throw new Error(
+                    roadResult.message || "Unable to calculate road distances.",
+                  );
                 }
-              : store;
-          }),
-        );
-      })
-      .catch((err) => {
-        console.error("Road distance calculation failed:", err);
-      });
-  }
-}
+
+                if (cancelled) return;
+
+                const roadDistances = new Map(
+                  (
+                    roadResult.data as {
+                      _id: string;
+                      roadDistanceInMeters: number | null;
+                      roadDurationInSeconds: number | null;
+                    }[]
+                  ).map((item) => [item._id, item]),
+                );
+
+                setNearbyStores((currentStores) =>
+                  currentStores.map((store) => {
+                    const road = roadDistances.get(store._id);
+
+                    return road
+                      ? {
+                          ...store,
+                          roadDistanceInMeters: road.roadDistanceInMeters,
+                          roadDurationInSeconds: road.roadDurationInSeconds,
+                        }
+                      : store;
+                  }),
+                );
+
+                setStores((currentStores) =>
+                  currentStores.map((store) => {
+                    const road = roadDistances.get(store._id);
+
+                    return road
+                      ? {
+                          ...store,
+                          roadDistanceInMeters: road.roadDistanceInMeters,
+                          roadDurationInSeconds: road.roadDurationInSeconds,
+                        }
+                      : store;
+                  }),
+                );
+              })
+
+              .catch((err) => {
+                console.error("Road distance calculation failed:", err);
+              });
+          }
+        }
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -217,7 +236,7 @@ export default function AllStoresPage() {
     return () => {
       cancelled = true;
     };
-  }, [customerLocation]);
+  }, [customerLocation, selectedService, page, searchQuery]);
 
   // Search stores by name or physical address.
   useEffect(() => {
@@ -226,7 +245,6 @@ export default function AllStoresPage() {
     // Restore nearby stores when search is cleared.
     if (!query) {
       setStores(nearbyStores);
-      setPagination(null);
       setSearchLoading(false);
       setError("");
       return;
@@ -358,7 +376,7 @@ export default function AllStoresPage() {
             <h2 className="text-xl font-bold sm:text-2xl">Explore Stores</h2>
 
             <span className="text-sm font-medium text-(--text-secondary)">
-              {stores.length} Stores
+              {pagination?.totalStores ?? stores.length} Stores
             </span>
           </div>
 
@@ -379,7 +397,7 @@ export default function AllStoresPage() {
                   setLocationError("");
                   setError("");
                   setLoading(true);
-              
+
                   setCustomerLocation(null);
                   setLocationAttempt((current) => current + 1);
                 }}
@@ -398,76 +416,76 @@ export default function AllStoresPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-  {stores.map((store) => (
-    <button
-      key={store._id}
-      type="button"
-      onClick={() =>
-        router.push(`/customer/store-details?storeId=${store._id}`)
-      }
-      className="group flex w-full items-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-3 text-left shadow-sm transition hover:shadow-md sm:gap-5 sm:p-4"
-    >
-      {/* Store Image */}
-      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl sm:h-32 sm:w-32">
-        <ImageWithFallback
-          src={getImageUrl(store.image)}
-          alt={store.name}
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-        />
-      </div>
+              {stores.map((store) => (
+                <button
+                  key={store._id}
+                  type="button"
+                  onClick={() =>
+                    router.push(`/customer/store-details?storeId=${store._id}`)
+                  }
+                  className="group flex w-full items-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-3 text-left shadow-sm transition hover:shadow-md sm:gap-5 sm:p-4"
+                >
+                  {/* Store Image */}
+                  <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl sm:h-32 sm:w-32">
+                    <ImageWithFallback
+                      src={getImageUrl(store.image)}
+                      alt={store.name}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  </div>
 
-      {/* Store Information */}
-      <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
-          {store.name}
-        </h3>
+                  {/* Store Information */}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-bold text-(--text-primary) sm:text-lg">
+                      {store.name}
+                    </h3>
 
-        {store.address && (
-          <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
-            <MapPin size={15} className="mt-0.5 shrink-0" />
-            <span className="line-clamp-2">{store.address}</span>
-          </p>
-        )}
+                    {store.address && (
+                      <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
+                        <MapPin size={15} className="mt-0.5 shrink-0" />
+                        <span className="line-clamp-2">{store.address}</span>
+                      </p>
+                    )}
 
-        {typeof (
-          store.roadDistanceInMeters ?? store.distanceInMeters
-        ) === "number" && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-(--primary) sm:text-sm">
-            <MapPin size={15} />
-            {(store.roadDistanceInMeters ??
-              store.distanceInMeters)! < 1000
-              ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
-              : `${(
-                  (store.roadDistanceInMeters ??
-                    store.distanceInMeters!) / 1000
-                ).toFixed(1)} km away`}
-          </p>
-        )}
+                    {typeof (
+                      store.roadDistanceInMeters ?? store.distanceInMeters
+                    ) === "number" && (
+                      <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-(--primary) sm:text-sm">
+                        <MapPin size={15} />
+                        {(store.roadDistanceInMeters ??
+                          store.distanceInMeters)! < 1000
+                          ? `${Math.round(store.roadDistanceInMeters ?? store.distanceInMeters!)} m away`
+                          : `${(
+                              (store.roadDistanceInMeters ??
+                                store.distanceInMeters!) / 1000
+                            ).toFixed(1)} km away`}
+                      </p>
+                    )}
 
-        <p className="mb-2 mt-2 text-xs font-medium text-(--text-secondary) sm:text-sm">
-          Available Services
-        </p>
+                    <p className="mb-2 mt-2 text-xs font-medium text-(--text-secondary) sm:text-sm">
+                      Available Services
+                    </p>
 
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-          {store.services?.map((service) => (
-            <span
-              key={service}
-              className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-3 sm:text-xs"
-            >
-              {service}
-            </span>
-          ))}
-        </div>
-      </div>
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                      {store.services?.map((service) => (
+                        <span
+                          key={service}
+                          className="rounded-full bg-(--surface-secondary) px-2.5 py-1.5 text-[10px] font-semibold text-(--text-primary) sm:px-3 sm:text-xs"
+                        >
+                          {service}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
 
-      {/* Navigation Arrow */}
-      <ChevronRight
-        size={22}
-        className="shrink-0 text-(--text-primary) transition group-hover:translate-x-1"
-      />
-    </button>
-  ))}
-</div>
+                  {/* Navigation Arrow */}
+                  <ChevronRight
+                    size={22}
+                    className="shrink-0 text-(--text-primary) transition group-hover:translate-x-1"
+                  />
+                </button>
+              ))}
+            </div>
           )}
 
           {/* Pagination */}

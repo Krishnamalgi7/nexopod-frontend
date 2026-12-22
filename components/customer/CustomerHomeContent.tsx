@@ -1,6 +1,6 @@
 "use client";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -66,6 +66,19 @@ export default function UserHomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [stores, setStores] = useState<StoreItem[]>([]);
   const [nearbyStores, setNearbyStores] = useState<StoreItem[]>([]);
+
+  interface StorePagination {
+    totalStores: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  }
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState<StorePagination | null>(null);
+
   const [storesLoading, setStoresLoading] = useState(true);
   const [nearbyStoresError, setNearbyStoresError] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -124,9 +137,9 @@ export default function UserHomePage() {
   const hasFetchedStores = useRef(false);
 
   // Fetch stores
-  const fetchStores = useCallback(async () => {
+  const fetchStores = useCallback(() => {
     setStoresLoading(true);
-    setNearbyStoresError(false);
+
     if (!navigator.geolocation) {
       console.error("Geolocation is not supported by this browser.");
       setStoresLoading(false);
@@ -135,117 +148,13 @@ export default function UserHomePage() {
     }
 
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
+      (position) => {
         setCustomerLocation({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
+
         setLocationResolved(true);
-        try {
-          const params = new URLSearchParams({
-            latitude: String(position.coords.latitude),
-            longitude: String(position.coords.longitude),
-            radius: "5",
-          });
-
-          let result: {
-            success: boolean;
-            message?: string;
-            data?: StoreItem[];
-          } | null = null;
-
-          for (let attempt = 0; attempt < 3; attempt++) {
-            try {
-              const response = await fetch(
-                `${API_BASE_URL}/api/public/stores/nearby?${params.toString()}`,
-              );
-
-              const data = await response.json();
-
-              if (!response.ok || !data.success) {
-                throw new Error(
-                  data.message || "Unable to fetch nearby stores.",
-                );
-              }
-
-              result = data;
-              break;
-            } catch (error) {
-              if (attempt === 2) {
-                throw error;
-              }
-
-              await new Promise((resolve) =>
-                setTimeout(resolve, 500 * (attempt + 1)),
-              );
-            }
-          }
-
-          const nearbyData: StoreItem[] = result?.data || [];
-
-          // Show stores immediately using straight-line distances.
-          setNearbyStores(nearbyData);
-
-          // Calculate road distances separately in the background.
-          if (nearbyData.length > 0) {
-            fetch(`${API_BASE_URL}/api/public/stores/nearby/road-distances`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                storeIds: nearbyData.map((store) => store._id),
-              }),
-            })
-              .then(async (response) => {
-                const roadResult = await response.json();
-
-                if (!response.ok || !roadResult.success) {
-                  throw new Error(
-                    roadResult.message || "Unable to calculate road distances.",
-                  );
-                }
-
-                type RoadDistanceItem = {
-                  _id: string;
-                  roadDistanceInMeters: number | null;
-                  roadDurationInSeconds: number | null;
-                };
-
-                const roadDistances = new Map<string, RoadDistanceItem>(
-                  (roadResult.data as RoadDistanceItem[]).map((item) => [
-                    item._id,
-                    item,
-                  ]),
-                );
-
-                setNearbyStores((currentStores) =>
-                  currentStores.map((store) => {
-                    const road = roadDistances.get(store._id);
-
-                    return road
-                      ? {
-                          ...store,
-                          roadDistanceInMeters: road.roadDistanceInMeters,
-                          roadDurationInSeconds: road.roadDurationInSeconds,
-                        }
-                      : store;
-                  }),
-                );
-              })
-              .catch((error) => {
-                console.error("Road distance calculation failed:", error);
-              });
-          }
-        } catch (error) {
-          console.error("Failed to fetch nearby stores:", error);
-          setNearbyStores([]);
-          setNearbyStoresError(true);
-        } finally {
-          setStoresLoading(false);
-        }
       },
       (error) => {
         console.error("Location permission/error:", error.message);
@@ -259,9 +168,9 @@ export default function UserHomePage() {
         setLocationResolved(true);
       },
       {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 300000,
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000,
       },
     );
   }, []);
@@ -273,6 +182,118 @@ export default function UserHomePage() {
     fetchStores();
   }, [fetchStores]);
 
+  // Fetch nearby stores whenever the service or page changes.
+  useEffect(() => {
+    if (!customerLocation || searchQuery.trim()) return;
+
+    const controller = new AbortController();
+
+    const fetchNearbyStores = async () => {
+      setStoresLoading(true);
+
+      try {
+        const params = new URLSearchParams({
+          latitude: String(customerLocation.latitude),
+          longitude: String(customerLocation.longitude),
+          radius: "5",
+          service: selectedService === "All Services" ? "all" : selectedService,
+          page: String(currentPage),
+          limit: "10",
+        });
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/public/stores/nearby?${params.toString()}`,
+          { signal: controller.signal },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to fetch nearby stores.");
+        }
+
+        const nearbyData: StoreItem[] = result.data || [];
+        setNearbyStoresError(false);
+        setNearbyStores(nearbyData);
+        setPagination(result.pagination || null);
+
+        if (nearbyData.length > 0) {
+          try {
+            const roadResponse = await fetch(
+              `${API_BASE_URL}/api/public/stores/nearby/road-distances`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  latitude: customerLocation.latitude,
+                  longitude: customerLocation.longitude,
+                  storeIds: nearbyData.map((store) => store._id),
+                }),
+                signal: controller.signal,
+              },
+            );
+
+            const roadResult = await roadResponse.json();
+
+            if (!roadResponse.ok || !roadResult.success) {
+              throw new Error(
+                roadResult.message || "Unable to calculate road distances.",
+              );
+            }
+
+            type RoadDistanceItem = {
+              _id: string;
+              roadDistanceInMeters: number | null;
+              roadDurationInSeconds: number | null;
+            };
+
+            const roadDistances = new Map<string, RoadDistanceItem>(
+              (roadResult.data as RoadDistanceItem[]).map((item) => [
+                item._id,
+                item,
+              ]),
+            );
+
+            setNearbyStores((currentStores) =>
+              currentStores.map((store) => {
+                const road = roadDistances.get(store._id);
+
+                return road
+                  ? {
+                      ...store,
+                      roadDistanceInMeters: road.roadDistanceInMeters,
+                      roadDurationInSeconds: road.roadDurationInSeconds,
+                    }
+                  : store;
+              }),
+            );
+          } catch (roadError) {
+            if (roadError instanceof Error && roadError.name !== "AbortError") {
+              console.error("Failed to calculate road distances:", roadError);
+            }
+          }
+        }
+      } catch (error) {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error("Failed to fetch nearby stores:", error);
+          setNearbyStores([]);
+          setPagination(null);
+          setNearbyStoresError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setStoresLoading(false);
+        }
+      }
+    };
+
+    fetchNearbyStores();
+
+    return () => controller.abort();
+  }, [customerLocation, selectedService, currentPage, searchQuery]);
+
   // Search stores by name or physical address.
   useEffect(() => {
     const query = searchQuery.trim();
@@ -280,6 +301,7 @@ export default function UserHomePage() {
     // Empty search uses the existing nearby-store results.
     if (!query) {
       setStores([]);
+      setPagination(null);
       setSearchLoading(false);
       return;
     }
@@ -293,8 +315,8 @@ export default function UserHomePage() {
         const params = new URLSearchParams({
           search: query,
           service: selectedService === "All Services" ? "all" : selectedService,
-          page: "1",
-          limit: "50",
+          page: String(currentPage),
+          limit: "10",
         });
 
         const response = await fetch(
@@ -309,10 +331,12 @@ export default function UserHomePage() {
         }
 
         setStores(result.data || []);
+        setPagination(result.pagination || null);
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           console.error("Store search failed:", error);
           setStores([]);
+setPagination(null);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -325,7 +349,7 @@ export default function UserHomePage() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, selectedService]);
+  }, [searchQuery, selectedService, currentPage]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -335,17 +359,7 @@ export default function UserHomePage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const filteredStores = useMemo(() => {
-    const sourceStores = searchQuery.trim() ? stores : nearbyStores;
-
-    return sourceStores.filter((store) => {
-      const matchesService =
-        selectedService === "All Services" ||
-        store.services?.includes(selectedService);
-
-      return matchesService;
-    });
-  }, [stores, nearbyStores, searchQuery, selectedService]);
+  const filteredStores = searchQuery.trim() ? stores : nearbyStores;
 
   const goToAllStores = () => {
     router.push("/customer/all-stores");
@@ -397,7 +411,10 @@ export default function UserHomePage() {
             <section className="flex w-full items-center gap-2 sm:gap-3">
               <SearchBar
                 value={searchQuery}
-                onChange={setSearchQuery}
+                onChange={(value) => {
+                  setSearchQuery(value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Search by store name, area, street or PIN code..."
                 inputType="text"
                 iconSize={21}
@@ -409,6 +426,7 @@ export default function UserHomePage() {
                     ? () => {
                         setSearchQuery("");
                         setSelectedService("All Services");
+                        setCurrentPage(1);
                       }
                     : undefined
                 }
@@ -429,6 +447,7 @@ export default function UserHomePage() {
                   onClick={() => {
                     setSearchQuery("");
                     setSelectedService("All Services");
+                    setCurrentPage(1);
                   }}
                   aria-label="Reset search and filters"
                   title="Reset search and filters"
@@ -446,10 +465,10 @@ export default function UserHomePage() {
       <div className="relative z-10 isolate -mt-6">
         {locationResolved ? (
           <OlaStoreMap
-  stores={filteredStores}
-  customerLocation={customerLocation}
-  searchActive={Boolean(searchQuery.trim())}
-/>
+            stores={filteredStores}
+            customerLocation={customerLocation}
+            searchActive={Boolean(searchQuery.trim())}
+          />
         ) : (
           <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">
             <div className="relative">
@@ -520,7 +539,7 @@ export default function UserHomePage() {
 
             <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
               <span className="rounded-full bg-(--surface-secondary) px-4 py-2 text-xs font-semibold text-(--primary) sm:text-sm">
-                {filteredStores.length} stores
+                {pagination?.totalStores ?? filteredStores.length} stores
               </span>
 
               <button
@@ -638,6 +657,35 @@ export default function UserHomePage() {
               </div>
             )}
           </div>
+
+          {/* Store Pagination */}
+          {pagination && pagination.totalPages > 1 && (
+            <div className="mb-6 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                disabled={!pagination.hasPrevPage}
+                onClick={() => setCurrentPage((page) => page - 1)}
+                className="flex items-center gap-1 rounded-full border border-(--border) px-4 py-2 text-sm font-semibold text-(--primary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={17} />
+                Previous
+              </button>
+
+              <span className="text-sm font-semibold text-(--text-secondary)">
+                Page {pagination.currentPage} of {pagination.totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={!pagination.hasNextPage}
+                onClick={() => setCurrentPage((page) => page + 1)}
+                className="flex items-center gap-1 rounded-full border border-(--border) px-4 py-2 text-sm font-semibold text-(--primary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+                <ChevronRight size={17} />
+              </button>
+            </div>
+          )}
 
           {/* Bottom View All Stores button */}
           <div className="mt-4 flex flex-col items-center gap-2">
@@ -778,7 +826,10 @@ export default function UserHomePage() {
                     <button
                       key={service}
                       type="button"
-                      onClick={() => setSelectedService(service)}
+                      onClick={() => {
+                        setSelectedService(service);
+                        setCurrentPage(1);
+                      }}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left transition ${
                         active
                           ? "border-[#00BFA5] bg-(--surface-secondary)"
@@ -817,6 +868,7 @@ export default function UserHomePage() {
                   onClick={() => {
                     setSearchQuery("");
                     setSelectedService("All Services");
+                    setCurrentPage(1);
                   }}
                   className="h-12 min-w-0 flex-1 rounded-xl border border-(--border) font-bold text-(--text-secondary) transition hover:bg-(--background)"
                 >

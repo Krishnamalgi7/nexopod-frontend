@@ -119,14 +119,14 @@ export default function UserHomePage() {
   } | null>(null);
 
   const [locationResolved, setLocationResolved] = useState(false);
-const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
-  useState(false);
+  const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
+    useState(false);
   const hasFetchedStores = useRef(false);
 
   // Fetch stores
   const fetchStores = useCallback(async () => {
     setStoresLoading(true);
-setNearbyStoresError(false);
+    setNearbyStoresError(false);
     if (!navigator.geolocation) {
       console.error("Geolocation is not supported by this browser.");
       setStoresLoading(false);
@@ -148,7 +148,7 @@ setNearbyStoresError(false);
             radius: "5",
           });
 
-                    let result: {
+          let result: {
             success: boolean;
             message?: string;
             data?: StoreItem[];
@@ -240,29 +240,29 @@ setNearbyStoresError(false);
               });
           }
         } catch (error) {
-  console.error("Failed to fetch nearby stores:", error);
-  setNearbyStores([]);
-  setNearbyStoresError(true);
-} finally {
+          console.error("Failed to fetch nearby stores:", error);
+          setNearbyStores([]);
+          setNearbyStoresError(true);
+        } finally {
           setStoresLoading(false);
         }
       },
       (error) => {
-  console.error("Location permission/error:", error.message);
+        console.error("Location permission/error:", error.message);
 
-  if (error.code === error.PERMISSION_DENIED) {
-    setShowLocationPermissionPopup(true);
-  }
+        if (error.code === error.PERMISSION_DENIED) {
+          setShowLocationPermissionPopup(true);
+        }
 
-  setNearbyStores([]);
-  setStoresLoading(false);
-  setLocationResolved(true);
-},
+        setNearbyStores([]);
+        setStoresLoading(false);
+        setLocationResolved(true);
+      },
       {
-  enableHighAccuracy: false,
-  timeout: 10000,
-  maximumAge: 300000,
-},
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 300000,
+      },
     );
   }, []);
 
@@ -553,11 +553,11 @@ setNearbyStoresError(false);
                 ))}
               </div>
             ) : filteredStores.length === 0 ? (
-  <div className="rounded-2xl border border-(--border) bg-(--surface) py-12 text-center text-sm text-(--text-secondary)">
-    {nearbyStoresError
-      ? "Unable to load nearby stores. Please try again."
-      : "No stores found."}
-  </div>
+              <div className="rounded-2xl border border-(--border) bg-(--surface) py-12 text-center text-sm text-(--text-secondary)">
+                {nearbyStoresError
+                  ? "Unable to load nearby stores. Please try again."
+                  : "No stores found."}
+              </div>
             ) : (
               <div className="flex flex-col gap-3">
                 {filteredStores.map((store) => {
@@ -688,48 +688,49 @@ setNearbyStoresError(false);
         </div>
       </section>
 
-{/* Location permission popup */}
-{showLocationPermissionPopup &&
-  typeof document !== "undefined" &&
-  createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl bg-(--surface) p-6 text-center shadow-2xl">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-teal-500/10">
-          <MapPin size={30} className="text-teal-600" />
-        </div>
+      {/* Location permission popup */}
+      {showLocationPermissionPopup &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-3xl bg-(--surface) p-6 text-center shadow-2xl">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-teal-500/10">
+                <MapPin size={30} className="text-teal-600" />
+              </div>
 
-        <h2 className="text-xl font-bold text-(--text-primary)">
-          Location Access Required
-        </h2>
+              <h2 className="text-xl font-bold text-(--text-primary)">
+                Location Access Required
+              </h2>
 
-        <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
-          Allow location access to discover NexoPod stores near you.
-          Please enable location permission in your browser's site settings.
-        </p>
+              <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
+                Allow location access to discover NexoPod stores near you.
+                Please enable location permission in your browser's site
+                settings.
+              </p>
 
-        <button
-          type="button"
-          onClick={() => {
-            setShowLocationPermissionPopup(false);
-            fetchStores();
-          }}
-          className="mt-6 w-full rounded-xl bg-(--primary) px-5 py-3 text-sm font-bold text-white transition hover:bg-(--primary-hover)"
-        >
-          Try Again
-        </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLocationPermissionPopup(false);
+                  fetchStores();
+                }}
+                className="mt-6 w-full rounded-xl bg-(--primary) px-5 py-3 text-sm font-bold text-white transition hover:bg-(--primary-hover)"
+              >
+                Try Again
+              </button>
 
-        <button
-          type="button"
-          onClick={() => setShowLocationPermissionPopup(false)}
-          className="mt-2 w-full rounded-xl border border-(--border) px-5 py-3 text-sm font-semibold text-(--text-secondary)"
-        >
-          Maybe Later
-        </button>
-      </div>
-    </div>,
-    document.body,
-  )}
-  
+              <button
+                type="button"
+                onClick={() => setShowLocationPermissionPopup(false)}
+                className="mt-2 w-full rounded-xl border border-(--border) px-5 py-3 text-sm font-semibold text-(--text-secondary)"
+              >
+                Maybe Later
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
+
       {/* Service filter modal */}
       {filterVisible &&
         typeof document !== "undefined" &&

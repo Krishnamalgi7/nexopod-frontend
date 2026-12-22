@@ -139,9 +139,7 @@ export default function OlaStoreMap({
 
         mapRef.current = map;
 
-        // Use the style already loaded by Ola Maps.
-        // The invalid 3D layer was confirmed absent.
-                // Handle both cases: map loads before or after listener registration.
+        // Handle both cases: map loads before or after listener registration.
         let readyHandled = false;
 
         const handleMapReady = () => {

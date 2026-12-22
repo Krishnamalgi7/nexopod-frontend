@@ -190,8 +190,20 @@ export default function Navbar() {
           </Link>
 
           <Link
+            href="/superadmin/dashboard/all-stores"
+            className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
+              pathname.startsWith("/superadmin/dashboard/all-stores")
+                ? "bg-(--primary) text-white"
+                : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
+            }`}
+          >
+            <Store size={17} />
+            <span>All Stores</span>
+          </Link>
+
+          <Link
             href="/superadmin/dashboard/add-store"
-            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+            className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
               isAddStoreActive
                 ? "bg-(--primary) text-white"
                 : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
@@ -210,10 +222,10 @@ export default function Navbar() {
             }`}
           >
             <MapPinned size={17} />
-            <span>Stores</span>
+            <span>Edit Stores</span>
           </Link>
 
-          <Link
+          {/* <Link
             href="/superadmin/dashboard/store-requests"
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
               isStoreRequestsActive
@@ -223,7 +235,7 @@ export default function Navbar() {
           >
             <ClipboardList size={17} />
             <span>Review Requests</span>
-          </Link>
+          </Link> */}
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">

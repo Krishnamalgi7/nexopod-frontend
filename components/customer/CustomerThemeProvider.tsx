@@ -43,7 +43,7 @@ export default function CustomerThemeProvider({
     setThemeLoaded(true);
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     if (!themeLoaded) return;
 
     document.documentElement.setAttribute("data-theme", theme);

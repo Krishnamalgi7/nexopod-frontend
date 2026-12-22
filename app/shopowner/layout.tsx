@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,9 +6,7 @@ import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import BottomNavigation from "@/components/shopowner/BottomNavigation";
 import Navbar from "@/components/shopowner/Navbar";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
-import {
-  ShopOwnerThemeProvider,
-} from "@/components/shopowner/ShopOwnerThemeProvider";
+import { ShopOwnerThemeProvider } from "@/components/shopowner/ShopOwnerThemeProvider";
 import {
   connectShopOwnerSocket,
   disconnectShopOwnerSocket,

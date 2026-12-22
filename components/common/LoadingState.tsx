@@ -1,4 +1,3 @@
-
 interface LoadingStateProps {
   size?: number;
   className?: string;
@@ -47,18 +46,9 @@ export default function LoadingState({
 
         {/* Pulsing 3D cube */}
         <g className="origin-center animate-[pulse_2s_ease-in-out_infinite]">
-          <path
-            d="M50 25 L76 39 L50 53 L24 39 Z"
-            fill="url(#loader-light)"
-          />
-          <path
-            d="M24 39 L50 53 L50 82 L24 68 Z"
-            fill="#00BFA5"
-          />
-          <path
-            d="M76 39 L50 53 L50 82 L76 68 Z"
-            fill="#00C99A"
-          />
+          <path d="M50 25 L76 39 L50 53 L24 39 Z" fill="url(#loader-light)" />
+          <path d="M24 39 L50 53 L50 82 L24 68 Z" fill="#00BFA5" />
+          <path d="M76 39 L50 53 L50 82 L76 68 Z" fill="#00C99A" />
           <path
             d="M50 25 L76 39 L50 53 L24 39 Z"
             stroke="#00BFA5"

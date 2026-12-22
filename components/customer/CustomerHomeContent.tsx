@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
-import LoadingState from "@/components/common/LoadingState";
 import SearchBar from "@/components/common/SearchBar";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import Navbar from "@/components/customer/Navbar";

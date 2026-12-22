@@ -13,49 +13,47 @@ const handleUnauthorized = () => {
 };
 
 export interface ResolveStoreCoordinatesResponse {
-    success: boolean;
-    message: string;
-    data: {
-        latitude: number;
-        longitude: number;
-    };
+  success: boolean;
+  message: string;
+  data: {
+    latitude: number;
+    longitude: number;
+  };
 }
 
 export const resolveStoreCoordinates = async (
-    addressLink: string
+  addressLink: string,
 ): Promise<ResolveStoreCoordinatesResponse> => {
-    const token = sessionStorage.getItem("nexopodToken");
+  const token = sessionStorage.getItem("nexopodToken");
 
-    if (!token) {
-        handleUnauthorized();
-        throw new Error("Your session has expired. Please log in again.");
+  if (!token) {
+    handleUnauthorized();
+    throw new Error("Your session has expired. Please log in again.");
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/stores/resolve-coordinates`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ addressLink }),
+    },
+  );
+
+  const result: ResolveStoreCoordinatesResponse = await response.json();
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      handleUnauthorized();
     }
 
-    const response = await fetch(
-        `${API_BASE_URL}/api/stores/resolve-coordinates`,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ addressLink }),
-        }
-    );
+    throw new Error(result.message || "Unable to resolve store coordinates.");
+  }
 
-    const result: ResolveStoreCoordinatesResponse = await response.json();
-
-    if (!response.ok) {
-        if (response.status === 401) {
-            handleUnauthorized();
-        }
-
-        throw new Error(
-            result.message || "Unable to resolve store coordinates."
-        );
-    }
-
-    return result;
+  return result;
 };
 
 export interface CreateStoreData {

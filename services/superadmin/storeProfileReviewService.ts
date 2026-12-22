@@ -1,4 +1,3 @@
-
 import API_BASE_URL from "@/services/common/api";
 import { useAuthStore } from "@/stores/superadmin/authStore";
 
@@ -73,14 +72,14 @@ const getAuthHeaders = () => {
 };
 
 export const getStoreProfileReview = async (
-  requestId: string
+  requestId: string,
 ): Promise<StoreProfileReviewRequest> => {
   const response = await fetch(
     `${API_BASE_URL}/api/stores/profile-change-requests/${requestId}`,
     {
       headers: getAuthHeaders(),
       cache: "no-store",
-    }
+    },
   );
 
   const result = await response.json();
@@ -96,15 +95,13 @@ export const getStoreProfileReview = async (
   return result.data.request;
 };
 
-export const approveStoreProfileReview = async (
-  requestId: string
-) => {
+export const approveStoreProfileReview = async (requestId: string) => {
   const response = await fetch(
     `${API_BASE_URL}/api/stores/profile-change-requests/${requestId}/approve`,
     {
       method: "PATCH",
       headers: getAuthHeaders(),
-    }
+    },
   );
 
   const result = await response.json();
@@ -122,7 +119,7 @@ export const approveStoreProfileReview = async (
 
 export const rejectStoreProfileReview = async (
   requestId: string,
-  reason: string
+  reason: string,
 ) => {
   const response = await fetch(
     `${API_BASE_URL}/api/stores/profile-change-requests/${requestId}/reject`,
@@ -133,7 +130,7 @@ export const rejectStoreProfileReview = async (
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ reason }),
-    }
+    },
   );
 
   const result = await response.json();
@@ -152,7 +149,7 @@ export const rejectStoreProfileReview = async (
 export const getPendingStoreProfileImage = async (
   requestId: string,
   imageType: "main" | "gallery",
-  imageIndex?: number
+  imageIndex?: number,
 ): Promise<Blob> => {
   const imagePath =
     imageType === "main"
@@ -184,7 +181,6 @@ export const getPendingStoreProfileImage = async (
 
   return response.blob();
 };
-
 
 export interface StoreProfileReviewListResponse {
   requests: StoreProfileReviewRequest[];
@@ -224,7 +220,7 @@ export const getStoreProfileReviewRequests = async ({
       method: "GET",
       headers: getAuthHeaders(),
       cache: "no-store",
-    }
+    },
   );
 
   const result = await response.json();
@@ -235,7 +231,7 @@ export const getStoreProfileReviewRequests = async ({
     }
 
     throw new Error(
-      result.message || "Failed to fetch store-profile requests."
+      result.message || "Failed to fetch store-profile requests.",
     );
   }
 

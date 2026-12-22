@@ -1,4 +1,3 @@
-
 import API_BASE_URL from "@/services/common/api";
 
 interface ApiResponse<T> {
@@ -26,16 +25,13 @@ const readResponse = async <T>(response: Response): Promise<ApiResponse<T>> => {
 };
 
 export const sendShopOwnerOtp = async (phone: string) => {
-  const response = await fetch(
-    `${API_BASE_URL}/api/shop-owners/send-otp`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ phone }),
+  const response = await fetch(`${API_BASE_URL}/api/shop-owners/send-otp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ phone }),
+  });
 
   const result = await readResponse<{ expiresIn?: number }>(response);
 
@@ -44,17 +40,14 @@ export const sendShopOwnerOtp = async (phone: string) => {
 
 // Check whether a previously requested OTP is still active.
 export const getShopOwnerOtpStatus = async (phone: string) => {
-  const response = await fetch(
-    `${API_BASE_URL}/api/shop-owners/otp-status`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ phone }),
-      cache: "no-store",
+  const response = await fetch(`${API_BASE_URL}/api/shop-owners/otp-status`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ phone }),
+    cache: "no-store",
+  });
 
   const result = await readResponse<{
     otpActive: boolean;
@@ -68,16 +61,13 @@ export const verifyShopOwnerOtp = async (
   phone: string,
   otp: string,
 ): Promise<ShopOwnerAuthData> => {
-  const response = await fetch(
-    `${API_BASE_URL}/api/shop-owners/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ phone, otp }),
+  const response = await fetch(`${API_BASE_URL}/api/shop-owners/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ phone, otp }),
+  });
 
   const result = await readResponse<ShopOwnerAuthData>(response);
 

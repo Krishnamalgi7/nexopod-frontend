@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -104,9 +103,7 @@ export default function ShopOwnerDashboardPage() {
       setDashboard(result.data);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to connect to the server.",
+        err instanceof Error ? err.message : "Unable to connect to the server.",
       );
     } finally {
       setLoading(false);
@@ -141,12 +138,12 @@ export default function ShopOwnerDashboardPage() {
   };
 
   if (!authReady || loading) {
-  return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-(--background)">
-      <LoadingState size={120} />
-    </div>
-  );
-}
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-(--background)">
+        <LoadingState size={120} />
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -168,7 +165,6 @@ export default function ShopOwnerDashboardPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 pb-6">
       {/* Dashboard heading */}
-      
 
       {/* Store overview */}
       <section className="overflow-hidden rounded-4xl bg-gradient-to-br from-[#164653] to-[#006B63] p-5 text-white shadow-sm sm:p-6">
@@ -208,12 +204,10 @@ export default function ShopOwnerDashboardPage() {
       {/* Inactive store notice */}
       {!dashboard.store.isActive && (
         <section className="rounded-2xl border border-red-200 bg-red-50 p-4">
-          <h3 className="font-bold text-red-700">
-            Store Currently Inactive
-          </h3>
+          <h3 className="font-bold text-red-700">Store Currently Inactive</h3>
           <p className="mt-1 text-sm leading-5 text-red-600">
-            Your store is not accepting new bookings or providing services.
-            You can still access your dashboard.
+            Your store is not accepting new bookings or providing services. You
+            can still access your dashboard.
           </p>
           <button
             onClick={() => router.push("/shopowner/profile")}

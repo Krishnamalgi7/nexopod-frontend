@@ -994,16 +994,15 @@ export default function ShopOwnerProfilePage() {
             {store.storeCode}
           </p>
 
-            <button
-              type="button"
-              onClick={handleDownloadQrPdf}
-              disabled={!store.qrImage}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 text-sm font-semibold text-(--primary) transition hover:bg-(--surface) disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Download size={18} />
-              Download PDF
-            </button>
-         
+          <button
+            type="button"
+            onClick={handleDownloadQrPdf}
+            disabled={!store.qrImage}
+            className="flex h-12 items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-4 text-sm font-semibold text-(--primary) transition hover:bg-(--surface) disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download size={18} />
+            Download PDF
+          </button>
         </div>
       </section>
 

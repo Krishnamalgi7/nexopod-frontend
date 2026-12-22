@@ -46,12 +46,12 @@ function PickerVerificationForm() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-  ...(isCustomer
-    ? { bookingReference, customerPhone: pickerPhone }
-    : { pickerPhone }),
-  pin,
-  ...(storeId && !token && !isCustomer ? { storeId } : {}),
-}),
+          ...(isCustomer
+            ? { bookingReference, customerPhone: pickerPhone }
+            : { pickerPhone }),
+          pin,
+          ...(storeId && !token && !isCustomer ? { storeId } : {}),
+        }),
       });
 
       const result = await response.json();
@@ -71,9 +71,9 @@ function PickerVerificationForm() {
 
       sessionStorage.setItem("pickMeLaterSessionToken", sessionToken);
       sessionStorage.setItem(
-  "pickMeLaterCollectorType",
-  result.data.collectorType || (isCustomer ? "customer" : "picker"),
-);
+        "pickMeLaterCollectorType",
+        result.data.collectorType || (isCustomer ? "customer" : "picker"),
+      );
       sessionStorage.setItem("pickMeLaterBookingId", bookingId);
       sessionStorage.setItem("pickMeLaterItems", JSON.stringify(items || []));
       sessionStorage.setItem(
@@ -85,9 +85,9 @@ function PickerVerificationForm() {
         pickerName || result.data.customerName || "Customer",
       );
       sessionStorage.setItem(
-  "pickMeLaterCollectorType",
-  isCustomer ? "customer" : "picker",
-);
+        "pickMeLaterCollectorType",
+        isCustomer ? "customer" : "picker",
+      );
       sessionStorage.setItem(
         "pickMeLaterPickerSerialNumber",
         String(pickerSerialNumber ?? ""),
@@ -117,12 +117,12 @@ function PickerVerificationForm() {
             Verify Your Pickup
           </h1>
           <p className="mt-2 text-sm leading-6 text-[#7B8798]">
-  {storeId && !token
-    ? "Enter your registered mobile number and the four-digit pickup PIN to find your booking."
-    : isCustomer
-      ? "Enter your registered mobile number and the four-digit pickup PIN to continue."
-      : "Enter the mobile number assigned by the customer and the four-digit pickup PIN to continue."}
-</p>
+            {storeId && !token
+              ? "Enter your registered mobile number and the four-digit pickup PIN to find your booking."
+              : isCustomer
+                ? "Enter your registered mobile number and the four-digit pickup PIN to continue."
+                : "Enter the mobile number assigned by the customer and the four-digit pickup PIN to continue."}
+          </p>
         </div>
 
         {!token && !storeId && !bookingReference ? (
@@ -138,10 +138,10 @@ function PickerVerificationForm() {
                 className="mb-2 block text-sm font-semibold text-[#142D46]"
               >
                 {isCustomer
-  ? "Customer Registered Mobile Number"
-  : storeId && !token
-    ? "Registered Customer / Assigned Picker Mobile Number"
-    : "Assigned Picker Mobile Number"}
+                  ? "Customer Registered Mobile Number"
+                  : storeId && !token
+                    ? "Registered Customer / Assigned Picker Mobile Number"
+                    : "Assigned Picker Mobile Number"}
               </label>
               <input
                 id="picker-phone"

@@ -38,7 +38,7 @@ export default function SearchBar({
         }
       />
 
-            <input
+      <input
         type={inputType}
         value={value}
         onChange={(event) => onChange(event.target.value)}

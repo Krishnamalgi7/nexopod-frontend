@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Bell, Sun, Moon } from "lucide-react";
@@ -8,7 +7,7 @@ export default function Navbar() {
   const { theme, toggleTheme } = useCustomerTheme();
 
   return (
-   <header className="relative mx-auto mt-0 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-(--border) bg-(--navbar) shadow-sm backdrop-blur-md">
+    <header className="relative mx-auto mt-0 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-(--border) bg-(--navbar) shadow-sm backdrop-blur-md">
       <div className="flex h-[70px] items-center justify-between px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col">
           <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary)">

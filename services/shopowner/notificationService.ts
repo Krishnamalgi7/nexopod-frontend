@@ -1,4 +1,3 @@
-
 import API_BASE_URL from "@/services/common/api";
 
 export interface ShopOwnerNotification {
@@ -65,7 +64,6 @@ export const markShopOwnerNotificationRead = async (
 
   return result;
 };
-
 
 export const markAllShopOwnerNotificationsRead = async (token: string) => {
   const response = await fetch(

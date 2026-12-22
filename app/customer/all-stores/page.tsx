@@ -357,7 +357,7 @@ export default function AllStoresPage() {
         <SearchBar
           value={searchQuery}
           onChange={handleSearch}
-          placeholder="Search by store name, area, street or PIN code..."
+          placeholder="Search by store name, area or PIN code..."
           inputType="text"
           iconSize={23}
           iconPosition="inline"

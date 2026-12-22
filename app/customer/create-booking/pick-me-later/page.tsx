@@ -47,6 +47,7 @@ interface TimePickerProps {
   value: string;
   openTime: string;
   closeTime: string;
+  minimumTime?: number;
   onChange: (value: string) => void;
 }
 
@@ -55,6 +56,7 @@ function CustomTimePicker({
   value,
   openTime,
   closeTime,
+  minimumTime,
   onChange,
 }: TimePickerProps) {
   const toMinutes = (time: string) => {
@@ -89,7 +91,9 @@ function CustomTimePicker({
     minutes <= lastAvailableMinutes;
     minutes += 5
   ) {
-    availableTimes.push(minutes);
+    if (minimumTime === undefined || minutes >= minimumTime) {
+      availableTimes.push(minutes);
+    }
   }
 
   const selectedMinutes = value ? toMinutes(value) : availableTimes[0];
@@ -292,6 +296,22 @@ function CreateBookingContent() {
 
   const todayDate = formatDate(new Date(currentTime));
 
+  const currentCollectionTimeParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(currentTime));
+
+  const minimumCollectionMinutes =
+    Number(
+      currentCollectionTimeParts.find((part) => part.type === "hour")?.value,
+    ) *
+      60 +
+    Number(
+      currentCollectionTimeParts.find((part) => part.type === "minute")?.value,
+    );
+
   const selectedCollectionDay = collectionDate
     ? new Intl.DateTimeFormat("en-US", {
         weekday: "long",
@@ -323,24 +343,36 @@ function CreateBookingContent() {
 
     const openingMinutes = toMinutes(selectedCollectionTiming.openTime);
     const closingMinutes = toMinutes(selectedCollectionTiming.closeTime);
+
     const firstAvailableMinutes = Math.ceil(openingMinutes / 5) * 5;
+
+    const minimumAllowedMinutes =
+      collectionDate === todayDate
+        ? Math.ceil(minimumCollectionMinutes / 5) * 5
+        : firstAvailableMinutes;
+
+    const firstValidMinutes = Math.max(
+      firstAvailableMinutes,
+      minimumAllowedMinutes,
+    );
+
     const lastAvailableMinutes = closingMinutes - 5;
 
-    if (firstAvailableMinutes > lastAvailableMinutes) {
+    if (firstValidMinutes > lastAvailableMinutes) {
       setCollectionTime("");
       return;
     }
 
-    const currentMinutes = collectionTime ? toMinutes(collectionTime) : -1;
+    const selectedMinutes = collectionTime ? toMinutes(collectionTime) : -1;
 
     if (
-      currentMinutes < firstAvailableMinutes ||
-      currentMinutes > lastAvailableMinutes ||
-      currentMinutes % 5 !== 0
+      selectedMinutes < firstValidMinutes ||
+      selectedMinutes > lastAvailableMinutes ||
+      selectedMinutes % 5 !== 0
     ) {
       setCollectionTime(
-        `${String(Math.floor(firstAvailableMinutes / 60)).padStart(2, "0")}:${String(
-          firstAvailableMinutes % 60,
+        `${String(Math.floor(firstValidMinutes / 60)).padStart(2, "0")}:${String(
+          firstValidMinutes % 60,
         ).padStart(2, "0")}`,
       );
     }
@@ -349,6 +381,9 @@ function CreateBookingContent() {
     selectedCollectionTiming?.openTime,
     selectedCollectionTiming?.closeTime,
     collectionTime,
+    collectionDate,
+    todayDate,
+    minimumCollectionMinutes,
   ]);
 
   const calendarDays = (() => {
@@ -818,6 +853,11 @@ function CreateBookingContent() {
                       value={collectionTime}
                       openTime={selectedCollectionTiming?.openTime || ""}
                       closeTime={selectedCollectionTiming?.closeTime || ""}
+                      minimumTime={
+                        collectionDate === todayDate
+                          ? minimumCollectionMinutes
+                          : undefined
+                      }
                       onChange={setCollectionTime}
                     />
                   </div>

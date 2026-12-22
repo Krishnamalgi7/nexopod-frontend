@@ -16,13 +16,6 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-2xl text-(--text-primary) transition hover:bg-(--surface-secondary) hover:text-(--primary)"
-          >
-            <Bell size={21} strokeWidth={2} />
-          </button>
 
           {/* Theme Toggle */}
           <button

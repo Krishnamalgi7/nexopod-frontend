@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 /* ==============================
@@ -6,22 +7,22 @@
 
 :root,
 [data-theme="light"] {
-  color-scheme: light;
+    color-scheme: light;
 
-  --background: #f4f9f8;
-  --foreground: #123d4a;
+    --background: #f4f9f8;
+    --foreground: #123d4a;
 
-  --surface: #ffffff;
-  --surface-secondary: #eaf8f6;
+    --surface: #ffffff;
+    --surface-secondary: #eaf8f6;
 
-  --primary: #079d98;
-  --primary-hover: #078b86;
+    --primary: #079d98;
+    --primary-hover: #078b86;
 
-  --text-primary: #123d4a;
-  --text-secondary: #70858a;
+    --text-primary: #123d4a;
+    --text-secondary: #70858a;
 
-  --border: #e3edeb;
-  --navbar: rgba(255, 255, 255, 0.95);
+    --border: #e3edeb;
+    --navbar: rgba(255, 255, 255, 0.95);
 }
 
 /* ==============================
@@ -29,22 +30,22 @@
 ================================ */
 
 [data-theme="dark"] {
-  color-scheme: dark;
+    color-scheme: dark;
 
-  --background: #050505;
-  --foreground: #f8fafc;
+    --background: #050505;
+    --foreground: #F8FAFC;
 
-  --surface: #111111;
-  --surface-secondary: #191919;
+    --surface: #111111;
+    --surface-secondary: #191919;
 
-  --primary: #18c7a9;
-  --primary-hover: #13a98f;
+    --primary: #18C7A9;
+    --primary-hover: #13A98F;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #a1a1aa;
+    --text-primary: #F8FAFC;
+    --text-secondary: #A1A1AA;
 
-  --border: #063935;
-  --navbar: rgba(15, 15, 15, 0.96);
+    --border: #063935;
+    --navbar: rgba(15, 15, 15, 0.96);
 }
 
 /* ==============================
@@ -52,10 +53,10 @@
 ================================ */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
 /* ==============================
@@ -63,26 +64,24 @@
 ================================ */
 
 html {
-  min-height: 100%;
-  background: var(--background);
+    min-height: 100%;
+    background: var(--background);
 }
 
 body {
-  min-height: 100vh;
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  transition:
-    background-color 200ms ease,
-    color 200ms ease;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Arial, Helvetica, sans-serif;
+    transition: background-color 200ms ease, color 200ms ease;
 }
 
 button,
 input,
 textarea,
 select {
-  font: inherit;
+    font: inherit;
 }
 
 /* =====================================

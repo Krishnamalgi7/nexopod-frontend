@@ -329,6 +329,10 @@ export default function UserHomePage() {
           service: selectedService === "All Services" ? "all" : selectedService,
           page: String(currentPage),
           limit: "10",
+          ...(customerLocation && {
+            latitude: String(customerLocation.latitude),
+            longitude: String(customerLocation.longitude),
+          }),
         });
 
         const response = await fetch(

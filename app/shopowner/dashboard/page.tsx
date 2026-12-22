@@ -10,6 +10,8 @@ import {
   Clock3,
   Store,
   RefreshCw,
+  Package,
+  Zap,
 } from "lucide-react";
 
 import API_BASE_URL from "@/services/common/api";
@@ -218,8 +220,62 @@ export default function ShopOwnerDashboardPage() {
         </section>
       )}
 
+      {/* Create Booking */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-(--text-primary)">
+          Create Booking for customer
+        </h2>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() =>
+              router.push("/shopowner/create-booking/phone-charging")
+            }
+            className="flex items-center gap-4 rounded-3xl border border-(--border) bg-(--surface) p-4 text-left shadow-sm transition hover:border-(--primary) hover:bg-(--surface-secondary)"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
+              <Zap size={23} />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold text-(--text-primary)">
+                Phone Charging
+              </h3>
+              <p className="mt-1 text-xs text-(--text-secondary)">
+                Create a charging booking
+              </p>
+            </div>
+
+            <ChevronRight size={20} className="text-(--text-secondary)" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              router.push("/shopowner/create-booking/pick-me-later")
+            }
+            className="flex items-center gap-4 rounded-3xl border border-(--border) bg-(--surface) p-4 text-left shadow-sm transition hover:border-(--primary) hover:bg-(--surface-secondary)"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary)">
+              <Package size={23} />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold text-(--text-primary)">Pick Me Later</h3>
+              <p className="mt-1 text-xs text-(--text-secondary)">
+                Create an item storage booking
+              </p>
+            </div>
+
+            <ChevronRight size={20} className="text-(--text-secondary)" />
+          </button>
+        </div>
+      </section>
+
       {/* Manage bookings */}
       <button
+        type="button"
         onClick={() => router.push("/shopowner/bookings")}
         className="flex w-full items-center gap-4 rounded-3xl border border-(--border) bg-(--surface) p-4 text-left shadow-sm transition hover:border-(--primary) hover:bg-(--surface-secondary)"
       >

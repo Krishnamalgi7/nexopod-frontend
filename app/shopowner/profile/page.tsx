@@ -660,7 +660,7 @@ export default function ShopOwnerProfilePage() {
             </span>
           </div>
 
-          <button
+          {/* <button
             type="button"
             disabled={!store.isActive || profileRequest?.status === "pending"}
             onClick={openEditModal}
@@ -672,10 +672,10 @@ export default function ShopOwnerProfilePage() {
             }`}
           >
             <Pencil size={18} />
-          </button>
+          </button> */}
         </div>
 
-        {!store.isActive && (
+        {/* {!store.isActive && (
           <div className="mt-5">
             <p className="mb-3 text-sm leading-5 text-red-600">
               Your store is currently inactive. Submit a reactivation request to
@@ -735,11 +735,12 @@ export default function ShopOwnerProfilePage() {
               </button>
             )}
           </div>
-        )}
+        )} */}
       </section>
 
-      {/* Store Deactivation Request */}
-      {store.isActive && (
+
+      {/* The backend supports this but in frontend currently hided*/}
+      {/* {store.isActive && (
         <div className="rounded-2xl border border-red-100 bg-(--surface) p-4 shadow-sm">
           <p className="text-sm text-(--text-secondary)">
             Want to temporarily deactivate your store? Submit a request to the
@@ -763,10 +764,10 @@ export default function ShopOwnerProfilePage() {
             </button>
           )}
         </div>
-      )}
+      )} */}
 
       {/* Store Deactivation Confirmation Modal */}
-      {deactivationConfirmOpen && (
+      {/* {deactivationConfirmOpen && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-[#123d4a]/40 p-4 backdrop-blur-sm"
           onClick={() => setDeactivationConfirmOpen(false)}
@@ -859,7 +860,7 @@ export default function ShopOwnerProfilePage() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Store Information */}
       <section className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">

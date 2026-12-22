@@ -268,7 +268,7 @@ export default function AllStoresPage() {
 
                         <td className="px-6 py-4 text-right">
                           <span className="font-semibold text-(--primary)">
-                            View Bookings →
+                            Booking history →
                           </span>
                         </td>
                       </tr>

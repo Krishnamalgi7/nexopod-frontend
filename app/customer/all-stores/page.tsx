@@ -111,13 +111,13 @@ export default function AllStoresPage() {
     );
   }, [locationAttempt]);
 
-  // Fetch stores within the fixed 5 km radius.
+  // Fetch all stores sorted by straight-line distance.
   useEffect(() => {
     if (!customerLocation || searchQuery.trim()) return;
 
     let cancelled = false;
 
-    const fetchNearbyStores = async () => {
+    const fetchStores = async () => {
       setLoading(true);
       setError("");
 
@@ -125,14 +125,13 @@ export default function AllStoresPage() {
         const params = new URLSearchParams({
           latitude: String(customerLocation.latitude),
           longitude: String(customerLocation.longitude),
-          radius: "5",
           service: selectedService,
           page: String(page),
           limit: "10",
         });
 
         const response = await fetch(
-          `${API_BASE_URL}/api/public/stores/nearby?${params.toString()}`,
+          `${API_BASE_URL}/api/public/stores?${params.toString()}`,
         );
 
         const result = await response.json();
@@ -145,77 +144,53 @@ export default function AllStoresPage() {
           const nearbyData: StoreItem[] = result.data || [];
 
           // Display stores immediately with initial distances.
-          setNearbyStores(nearbyData);
-          setStores(nearbyData);
-          setPagination(result.pagination || null);
+          const cachedData = sessionStorage.getItem(
+            "nexopod-nearby-road-distances",
+          );
 
-          // Update distances using actual road routes in the background.
-          if (nearbyData.length > 0) {
-            fetch(`${API_BASE_URL}/api/public/stores/nearby/road-distances`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                latitude: customerLocation.latitude,
-                longitude: customerLocation.longitude,
-                storeIds: nearbyData.map((store) => store._id),
-              }),
-            })
-              .then(async (response) => {
-                const roadResult = await response.json();
+          let updatedStores = nearbyData;
 
-                if (!response.ok || !roadResult.success) {
-                  throw new Error(
-                    roadResult.message || "Unable to calculate road distances.",
-                  );
-                }
+          if (cachedData) {
+            try {
+              const cached = JSON.parse(cachedData);
 
-                if (cancelled) return;
+              const sameLocation =
+                Math.abs(cached.latitude - customerLocation.latitude) < 0.001 &&
+                Math.abs(cached.longitude - customerLocation.longitude) < 0.001;
 
-                const roadDistances = new Map(
-                  (
-                    roadResult.data as {
-                      _id: string;
-                      roadDistanceInMeters: number | null;
-                      roadDurationInSeconds: number | null;
-                    }[]
-                  ).map((item) => [item._id, item]),
+              if (sameLocation && Array.isArray(cached.stores)) {
+                type CachedRoadDistance = {
+                  _id: string;
+                  roadDistanceInMeters: number | null;
+                  roadDurationInSeconds: number | null;
+                };
+
+                const roadDistances = new Map<string, CachedRoadDistance>(
+                  (cached.stores as CachedRoadDistance[]).map(
+                    (store) => [store._id, store] as const,
+                  ),
                 );
 
-                setNearbyStores((currentStores) =>
-                  currentStores.map((store) => {
-                    const road = roadDistances.get(store._id);
+                updatedStores = nearbyData.map((store) => {
+                  const road = roadDistances.get(store._id);
 
-                    return road
-                      ? {
-                          ...store,
-                          roadDistanceInMeters: road.roadDistanceInMeters,
-                          roadDurationInSeconds: road.roadDurationInSeconds,
-                        }
-                      : store;
-                  }),
-                );
-
-                setStores((currentStores) =>
-                  currentStores.map((store) => {
-                    const road = roadDistances.get(store._id);
-
-                    return road
-                      ? {
-                          ...store,
-                          roadDistanceInMeters: road.roadDistanceInMeters,
-                          roadDurationInSeconds: road.roadDurationInSeconds,
-                        }
-                      : store;
-                  }),
-                );
-              })
-
-              .catch((err) => {
-                console.error("Road distance calculation failed:", err);
-              });
+                  return road
+                    ? {
+                        ...store,
+                        roadDistanceInMeters: road.roadDistanceInMeters,
+                        roadDurationInSeconds: road.roadDurationInSeconds,
+                      }
+                    : store;
+                });
+              }
+            } catch (error) {
+              console.error("Failed to read cached road distances:", error);
+            }
           }
+
+          setNearbyStores(updatedStores);
+          setStores(updatedStores);
+          setPagination(result.pagination || null);
         }
       } catch (err) {
         if (!cancelled) {
@@ -231,7 +206,7 @@ export default function AllStoresPage() {
       }
     };
 
-    fetchNearbyStores();
+    fetchStores();
 
     return () => {
       cancelled = true;
@@ -262,6 +237,10 @@ export default function AllStoresPage() {
           service: selectedService,
           page: String(page),
           limit: "10",
+          ...(customerLocation && {
+            latitude: String(customerLocation.latitude),
+            longitude: String(customerLocation.longitude),
+          }),
         });
 
         const response = await fetch(
@@ -275,7 +254,53 @@ export default function AllStoresPage() {
           throw new Error(result.message || "Unable to search stores.");
         }
 
-        setStores(result.data || []);
+        const searchData: StoreItem[] = result.data || [];
+        let updatedStores = searchData;
+
+        const cachedData = sessionStorage.getItem(
+          "nexopod-nearby-road-distances",
+        );
+
+        if (cachedData && customerLocation) {
+          try {
+            const cached = JSON.parse(cachedData);
+
+            const sameLocation =
+              Math.abs(cached.latitude - customerLocation.latitude) < 0.001 &&
+              Math.abs(cached.longitude - customerLocation.longitude) < 0.001;
+
+            if (sameLocation && Array.isArray(cached.stores)) {
+              type CachedRoadDistance = {
+                _id: string;
+                roadDistanceInMeters: number | null;
+                roadDurationInSeconds: number | null;
+              };
+
+              const roadDistances = new Map<string, CachedRoadDistance>(
+                (cached.stores as CachedRoadDistance[]).map((store) => [
+                  store._id,
+                  store,
+                ]),
+              );
+
+              updatedStores = searchData.map((store) => {
+                const road = roadDistances.get(store._id);
+
+                return road
+                  ? {
+                      ...store,
+                      roadDistanceInMeters: road.roadDistanceInMeters,
+                      roadDurationInSeconds: road.roadDurationInSeconds,
+                    }
+                  : store;
+              });
+            }
+          } catch (error) {
+            console.error("Failed to read cached road distances:", error);
+          }
+        }
+
+        setStores(updatedStores);
         setPagination(result.pagination || null);
       } catch (err) {
         if (err instanceof Error && err.name !== "AbortError") {
@@ -294,7 +319,7 @@ export default function AllStoresPage() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, selectedService, page, nearbyStores]);
+  }, [searchQuery, selectedService, page, customerLocation]);
 
   const handleSearch = (value: string) => {
     setSearchQuery(value);

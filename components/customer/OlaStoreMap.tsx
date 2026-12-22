@@ -514,7 +514,7 @@ export default function OlaStoreMap({
           markersRef.current.push(marker);
         });
 
-                // Fit the map to all searched store locations.
+        // Fit the map to all searched store locations.
         if (searchActive) {
           const searchedCoordinates = storesRef.current
             .map((store) => store.location?.coordinates)
@@ -553,7 +553,6 @@ export default function OlaStoreMap({
           ]);
           mapRef.current.setZoom(13);
         }
-
       } catch (error) {
         console.error("Unable to add store markers:", error);
       }

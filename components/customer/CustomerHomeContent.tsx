@@ -256,17 +256,30 @@ export default function UserHomePage() {
               ]),
             );
 
-            setNearbyStores((currentStores) =>
-              currentStores.map((store) => {
-                const road = roadDistances.get(store._id);
+            const updatedStores = nearbyData.map((store) => {
+              const road = roadDistances.get(store._id);
 
-                return road
-                  ? {
-                      ...store,
-                      roadDistanceInMeters: road.roadDistanceInMeters,
-                      roadDurationInSeconds: road.roadDurationInSeconds,
-                    }
-                  : store;
+              return road
+                ? {
+                    ...store,
+                    roadDistanceInMeters: road.roadDistanceInMeters,
+                    roadDurationInSeconds: road.roadDurationInSeconds,
+                  }
+                : store;
+            });
+
+            setNearbyStores(updatedStores);
+
+            sessionStorage.setItem(
+              "nexopod-nearby-road-distances",
+              JSON.stringify({
+                latitude: customerLocation.latitude,
+                longitude: customerLocation.longitude,
+                stores: updatedStores.map((store) => ({
+                  _id: store._id,
+                  roadDistanceInMeters: store.roadDistanceInMeters,
+                  roadDurationInSeconds: store.roadDurationInSeconds,
+                })),
               }),
             );
           } catch (roadError) {
@@ -336,7 +349,7 @@ export default function UserHomePage() {
         if (error instanceof Error && error.name !== "AbortError") {
           console.error("Store search failed:", error);
           setStores([]);
-setPagination(null);
+          setPagination(null);
         }
       } finally {
         if (!controller.signal.aborted) {

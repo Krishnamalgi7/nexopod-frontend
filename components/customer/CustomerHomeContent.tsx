@@ -446,9 +446,10 @@ export default function UserHomePage() {
       <div className="relative z-10 isolate -mt-6">
         {locationResolved ? (
           <OlaStoreMap
-            stores={filteredStores}
-            customerLocation={customerLocation}
-          />
+  stores={filteredStores}
+  customerLocation={customerLocation}
+  searchActive={Boolean(searchQuery.trim())}
+/>
         ) : (
           <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">
             <div className="relative">
@@ -534,7 +535,7 @@ export default function UserHomePage() {
           </div>
 
           {/* All stores remain visible */}
-          <div className="flex flex-col gap-3 pb-24">
+          <div className="flex flex-col gap-3 pb-3">
             {(searchQuery.trim() ? searchLoading : storesLoading) ? (
               <div className="space-y-3">
                 {[1, 2].map((item) => (
@@ -639,19 +640,25 @@ export default function UserHomePage() {
           </div>
 
           {/* Bottom View All Stores button */}
-          <button
-            type="button"
-            onClick={goToAllStores}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-(--primary) px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-(--primary-hover)"
-          >
-            View All Stores
-            <ChevronRight size={18} />
-          </button>
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <p className="text-center text-xs text-(--text-secondary) sm:text-sm">
+              Click View All to browse more stores
+            </p>
+
+            <button
+              type="button"
+              onClick={goToAllStores}
+              className="flex w-full max-w-md items-center justify-center gap-2 rounded-full bg-(--primary) px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-(--primary-hover)"
+            >
+              View All Stores
+              <ChevronRight size={18} />
+            </button>
+          </div>
         </section>
       </div>
 
       {/* Promotional carousel */}
-      <section className="relative mt-8 mb-12 overflow-hidden rounded-3xl">
+      <section className="relative mt-3 mb-12 overflow-hidden rounded-3xl">
         <div className="relative aspect-[2/1] w-full overflow-hidden rounded-3xl bg-(--surface-secondary) lg:mx-auto lg:aspect-[3/1] lg:max-w-4xl xl:max-w-5xl">
           <div
             className="flex h-full transition-transform duration-700 ease-in-out"
@@ -671,7 +678,7 @@ export default function UserHomePage() {
           </div>
         </div>
 
-        <div className="mt-4 flex justify-center gap-2">
+        <div className="flex justify-center gap-2">
           {carouselImages.map((image, index) => (
             <button
               key={image}

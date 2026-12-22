@@ -32,6 +32,7 @@ interface CustomerLocation {
 interface OlaStoreMapProps {
   stores: StoreItem[];
   customerLocation: CustomerLocation | null;
+  searchActive: boolean;
 }
 
 const MAP_STYLES = {
@@ -63,6 +64,7 @@ async function getCleanMapStyle(styleUrl: string, apiKey: string) {
 export default function OlaStoreMap({
   stores,
   customerLocation,
+  searchActive,
 }: OlaStoreMapProps) {
   const { theme } = useCustomerTheme();
   const router = useRouter();
@@ -511,6 +513,47 @@ export default function OlaStoreMap({
 
           markersRef.current.push(marker);
         });
+
+                // Fit the map to all searched store locations.
+        if (searchActive) {
+          const searchedCoordinates = storesRef.current
+            .map((store) => store.location?.coordinates)
+            .filter(
+              (coordinates): coordinates is [number, number] =>
+                !!coordinates &&
+                coordinates.length === 2 &&
+                coordinates.every(Number.isFinite),
+            );
+
+          if (searchedCoordinates.length === 1) {
+            mapRef.current.setCenter(searchedCoordinates[0]);
+            mapRef.current.setZoom(15);
+          } else if (searchedCoordinates.length > 1) {
+            const bounds = searchedCoordinates.reduce(
+              (bounds, coordinates) => bounds.extend(coordinates),
+              new OlaMaps.LngLatBounds(
+                searchedCoordinates[0],
+                searchedCoordinates[0],
+              ),
+            );
+
+            mapRef.current.fitBounds(bounds, {
+              padding: 60,
+              maxZoom: 15,
+              duration: 800,
+            });
+          }
+        }
+
+        // Return to the customer's location when search is cleared.
+        else if (customerLocation) {
+          mapRef.current.setCenter([
+            customerLocation.longitude,
+            customerLocation.latitude,
+          ]);
+          mapRef.current.setZoom(13);
+        }
+
       } catch (error) {
         console.error("Unable to add store markers:", error);
       }
@@ -526,7 +569,7 @@ export default function OlaStoreMap({
       distanceTextRefs.current.clear();
       storeLabelRefs.current.clear();
     };
-  }, [mapReady, storesSignature]);
+  }, [mapReady, storesSignature, searchActive]);
 
   // Update store label colors without rebuilding markers.
   useEffect(() => {

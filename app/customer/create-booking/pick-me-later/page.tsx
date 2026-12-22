@@ -1458,6 +1458,25 @@ function CreateBookingContent() {
                     </div>
                   </div>
 
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-(--surface-secondary) px-4 py-3">
+                    <div>
+                      <p className="text-sm font-semibold text-(--text-primary)">
+                        Amount
+                      </p>
+                      <p className="mt-1 text-xs text-(--text-secondary)">
+                        ₹15 ×{" "}
+                        {items.filter((item) => item.name.trim() !== "").length}{" "}
+                        items
+                      </p>
+                    </div>
+
+                    <p className="text-lg font-extrabold text-(--primary)">
+                      ₹
+                      {items.filter((item) => item.name.trim() !== "").length *
+                        15}
+                    </p>
+                  </div>
+
                   <div className="flex items-center gap-3 lg:px-3 lg:last:pr-0">
                     <UserRound
                       size={22}

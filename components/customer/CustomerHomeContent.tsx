@@ -67,6 +67,7 @@ export default function UserHomePage() {
   const [stores, setStores] = useState<StoreItem[]>([]);
   const [nearbyStores, setNearbyStores] = useState<StoreItem[]>([]);
   const [storesLoading, setStoresLoading] = useState(true);
+  const [nearbyStoresError, setNearbyStoresError] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
   const [selectedService, setSelectedService] = useState("All Services");
@@ -121,9 +122,11 @@ export default function UserHomePage() {
 const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
   useState(false);
   const hasFetchedStores = useRef(false);
+
+  // Fetch stores
   const fetchStores = useCallback(async () => {
     setStoresLoading(true);
-
+setNearbyStoresError(false);
     if (!navigator.geolocation) {
       console.error("Geolocation is not supported by this browser.");
       setStoresLoading(false);
@@ -145,17 +148,40 @@ const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
             radius: "5",
           });
 
-          const response = await fetch(
-            `${API_BASE_URL}/api/public/stores/nearby?${params.toString()}`,
-          );
+                    let result: {
+            success: boolean;
+            message?: string;
+            data?: StoreItem[];
+          } | null = null;
 
-          const result = await response.json();
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const response = await fetch(
+                `${API_BASE_URL}/api/public/stores/nearby?${params.toString()}`,
+              );
 
-          if (!response.ok || !result.success) {
-            throw new Error(result.message || "Unable to fetch nearby stores.");
+              const data = await response.json();
+
+              if (!response.ok || !data.success) {
+                throw new Error(
+                  data.message || "Unable to fetch nearby stores.",
+                );
+              }
+
+              result = data;
+              break;
+            } catch (error) {
+              if (attempt === 2) {
+                throw error;
+              }
+
+              await new Promise((resolve) =>
+                setTimeout(resolve, 500 * (attempt + 1)),
+              );
+            }
           }
 
-          const nearbyData: StoreItem[] = result.data || [];
+          const nearbyData: StoreItem[] = result?.data || [];
 
           // Show stores immediately using straight-line distances.
           setNearbyStores(nearbyData);
@@ -214,9 +240,10 @@ const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
               });
           }
         } catch (error) {
-          console.error("Failed to fetch nearby stores:", error);
-          setNearbyStores([]);
-        } finally {
+  console.error("Failed to fetch nearby stores:", error);
+  setNearbyStores([]);
+  setNearbyStoresError(true);
+} finally {
           setStoresLoading(false);
         }
       },
@@ -232,10 +259,10 @@ const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
   setLocationResolved(true);
 },
       {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 60000,
-      },
+  enableHighAccuracy: false,
+  timeout: 10000,
+  maximumAge: 300000,
+},
     );
   }, []);
 
@@ -526,9 +553,11 @@ const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
                 ))}
               </div>
             ) : filteredStores.length === 0 ? (
-              <div className="rounded-2xl border border-(--border) bg-(--surface) py-12 text-center text-sm text-(--text-secondary)">
-                No stores found.
-              </div>
+  <div className="rounded-2xl border border-(--border) bg-(--surface) py-12 text-center text-sm text-(--text-secondary)">
+    {nearbyStoresError
+      ? "Unable to load nearby stores. Please try again."
+      : "No stores found."}
+  </div>
             ) : (
               <div className="flex flex-col gap-3">
                 {filteredStores.map((store) => {

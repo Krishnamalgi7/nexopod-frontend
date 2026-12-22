@@ -141,13 +141,24 @@ export default function OlaStoreMap({
 
         // Use the style already loaded by Ola Maps.
         // The invalid 3D layer was confirmed absent.
-        map.on("load", () => {
-          if (cancelled) return;
+                // Handle both cases: map loads before or after listener registration.
+        let readyHandled = false;
 
+        const handleMapReady = () => {
+          if (cancelled || readyHandled) return;
+
+          readyHandled = true;
           appliedStyleUrlRef.current = currentMapStyle;
           setMapReady(true);
           setMapError("");
-        });
+        };
+
+        map.once("load", handleMapReady);
+
+        // The load event may already have fired before the listener was added.
+        if (map.loaded()) {
+          handleMapReady();
+        }
       } catch (error) {
         console.error("Ola Maps initialization failed:", error);
         setMapError("Unable to load the map. Please try again later.");

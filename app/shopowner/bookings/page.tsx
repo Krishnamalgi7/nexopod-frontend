@@ -8,6 +8,8 @@ import {
   ArrowLeft,
   ChevronDown,
   RotateCcw,
+  ChevronRight,
+  ChevronLeft,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
@@ -93,10 +95,29 @@ export default function ShopOwnerBookingsPage() {
   const [selectedService, setSelectedService] = useState<ServiceFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>("all");
+
+  type DateFilter = "all" | "today" | "last7days" | "month" | "year";
+
+  const getISTDate = () =>
+    new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+
+  const [selectedDateFilter, setSelectedDateFilter] =
+    useState<DateFilter>("all");
+
+  const [selectedDate, setSelectedDate] = useState(getISTDate());
+
   const [expandedBookingId, setExpandedBookingId] = useState<string | null>(
     null,
   );
   const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
+  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
+
+  const dateDropdownRef = useClickOutside<HTMLDivElement>(() => {
+    setIsDateDropdownOpen(false);
+  });
+
   const statusDropdownRef = useClickOutside<HTMLDivElement>(() => {
     setIsStatusDropdownOpen(false);
   });
@@ -176,6 +197,8 @@ export default function ShopOwnerBookingsPage() {
       rememberCursor = false,
       service: ServiceFilter = selectedService,
       status: StatusFilter = selectedStatus,
+      dateFilter: DateFilter = selectedDateFilter,
+      date: string = selectedDate,
     ) => {
       if (!token) return null;
 
@@ -190,8 +213,10 @@ export default function ShopOwnerBookingsPage() {
           ? `&search=${encodeURIComponent(searchTerm.trim())}`
           : "";
 
+        const dateQuery = `&dateFilter=${dateFilter}&date=${encodeURIComponent(date)}`;
+
         const response = await fetch(
-          `${API_BASE_URL}/api/shop-owners/bookings?limit=20&service=${encodeURIComponent(service)}&status=${encodeURIComponent(status)}${searchQuery}${cursorQuery}`,
+          `${API_BASE_URL}/api/shop-owners/bookings?limit=20&service=${encodeURIComponent(service)}&status=${encodeURIComponent(status)}${dateQuery}${searchQuery}${cursorQuery}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -270,6 +295,8 @@ export default function ShopOwnerBookingsPage() {
       selectedService,
       selectedStatus,
       searchTerm,
+      selectedDateFilter,
+      selectedDate,
       handleUnauthorized,
       router,
     ],
@@ -373,6 +400,72 @@ export default function ShopOwnerBookingsPage() {
     return "In Progress";
   };
 
+  const handleDateNavigation = (direction: -1 | 1) => {
+    if (selectedDateFilter === "last7days") return;
+
+    if (direction === 1) {
+      const currentDate = getISTDate();
+
+      const currentPeriod =
+        selectedDateFilter === "today"
+          ? currentDate
+          : selectedDateFilter === "month"
+            ? currentDate.slice(0, 7)
+            : currentDate.slice(0, 4);
+
+      if (selectedDate >= currentPeriod) return;
+    }
+
+    const [year, month = 1, day = 1] = selectedDate.split("-").map(Number);
+
+    let nextDate = "";
+
+    if (selectedDateFilter === "today") {
+      const date = new Date(Date.UTC(year, month - 1, day + direction));
+      nextDate = date.toISOString().slice(0, 10);
+    } else if (selectedDateFilter === "month") {
+      const date = new Date(Date.UTC(year, month - 1 + direction, 1));
+      nextDate = `${date.getUTCFullYear()}-${String(
+        date.getUTCMonth() + 1,
+      ).padStart(2, "0")}`;
+    } else {
+      nextDate = String(year + direction);
+    }
+
+    setSelectedDate(nextDate);
+  };
+
+  const getDateFilterLabel = () => {
+    if (selectedDateFilter === "last7days") return "Past 7 Days";
+
+    const [year, month, day] = selectedDate.split("-").map(Number);
+
+    if (selectedDateFilter === "today") {
+      return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
+        "en-IN",
+        {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        },
+      );
+    }
+
+    if (selectedDateFilter === "month") {
+      return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(
+        "en-IN",
+        {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        },
+      );
+    }
+
+    return String(year);
+  };
+
   const bookings =
     selectedService === "Phone Charging"
       ? phoneBookings
@@ -417,7 +510,7 @@ export default function ShopOwnerBookingsPage() {
         </button>
       </div>
 
-      {/* Booking Search and Status Filter */}
+      {/* Booking Search and Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <SearchBar
@@ -430,7 +523,122 @@ export default function ShopOwnerBookingsPage() {
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div ref={dateDropdownRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsDateDropdownOpen((current) => !current)}
+              aria-expanded={isDateDropdownOpen}
+              aria-haspopup="listbox"
+              className="flex h-12 items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 text-sm font-semibold text-(--text-primary) shadow-sm transition hover:bg-(--surface-secondary)"
+            >
+              <CalendarDays size={18} className="text-(--primary)" />
+
+              <span>
+                {
+                  {
+                    all: "All Bookings",
+                    today: "Today",
+                    last7days: "Past 7 Days",
+                    month: "Month",
+                    year: "Year",
+                  }[selectedDateFilter]
+                }
+              </span>
+
+              <ChevronDown
+                size={16}
+                className={`transition-transform duration-200 ${
+                  isDateDropdownOpen ? "rotate-180" : "rotate-0"
+                }`}
+              />
+            </button>
+
+            {isDateDropdownOpen && (
+              <div
+                role="listbox"
+                aria-label="Filter bookings by date"
+                className="absolute left-0 z-30 mt-2 w-44 overflow-hidden rounded-xl border border-(--border) bg-(--surface) p-1 shadow-lg"
+              >
+                {[
+                  { label: "All Bookings", value: "all" },
+                  { label: "Today", value: "today" },
+                  { label: "Past 7 Days", value: "last7days" },
+                  { label: "Month", value: "month" },
+                  { label: "Year", value: "year" },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="option"
+                    aria-selected={selectedDateFilter === option.value}
+                    onClick={() => {
+                      const filter = option.value as DateFilter;
+
+                      setSelectedDateFilter(filter);
+
+                      if (filter === "today") {
+                        setSelectedDate(getISTDate());
+                      } else if (filter === "month") {
+                        setSelectedDate(getISTDate().slice(0, 7));
+                      } else if (filter === "year") {
+                        setSelectedDate(getISTDate().slice(0, 4));
+                      }
+
+                      setIsDateDropdownOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                      selectedDateFilter === option.value
+                        ? "bg-(--surface-secondary) font-bold text-(--primary)"
+                        : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                    }`}
+                  >
+                    {option.label}
+
+                    {selectedDateFilter === option.value && (
+                      <span className="text-(--primary)">✓</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {selectedDateFilter !== "all" &&
+            selectedDateFilter !== "last7days" && (
+              <div className="flex h-12 items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-2">
+                <button
+                  type="button"
+                  onClick={() => handleDateNavigation(-1)}
+                  aria-label="Previous period"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-(--text-secondary) transition hover:bg-(--surface-secondary)"
+                >
+                  <ChevronLeft size={19} />
+                </button>
+
+                <span className="min-w-28 text-center text-sm font-semibold text-(--text-primary)">
+                  {getDateFilterLabel()}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => handleDateNavigation(1)}
+                  disabled={
+                    selectedDate >=
+                    (selectedDateFilter === "today"
+                      ? getISTDate()
+                      : selectedDateFilter === "month"
+                        ? getISTDate().slice(0, 7)
+                        : getISTDate().slice(0, 4))
+                  }
+                  aria-label="Next period"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-(--text-secondary) transition hover:bg-(--surface-secondary)"
+                >
+                  <ChevronRight size={19} />
+                </button>
+              </div>
+            )}
+
           <div ref={statusDropdownRef} className="relative">
             <button
               type="button"
@@ -459,7 +667,7 @@ export default function ShopOwnerBookingsPage() {
               <div
                 role="listbox"
                 aria-label="Filter bookings by status"
-                className="absolute left-0 z-30 mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-(--border) bg-(--surface) p-1 shadow-lg"
+                className="absolute right-0 z-30 mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-(--border) bg-(--surface) p-1 shadow-lg"
               >
                 {[
                   { label: "All Status", value: "all" },
@@ -494,10 +702,16 @@ export default function ShopOwnerBookingsPage() {
 
           <button
             type="button"
-            onClick={() => setSelectedStatus("all")}
-            disabled={selectedStatus === "all"}
-            aria-label="Reset status filter"
-            title="Reset status filter"
+            onClick={() => {
+              setSelectedStatus("all");
+              setSelectedDateFilter("all");
+              setSelectedDate(getISTDate());
+              setIsDateDropdownOpen(false);
+              setIsStatusDropdownOpen(false);
+            }}
+            disabled={selectedStatus === "all" && selectedDateFilter === "all"}
+            aria-label="Reset all booking filters"
+            title="Reset all filters"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface) text-(--primary) transition hover:bg-(--surface-secondary) disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw size={17} />

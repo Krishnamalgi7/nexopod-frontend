@@ -67,7 +67,7 @@ function CreateBookingContent({
   const [error, setError] = useState("");
 
   const [slots, setSlots] = useState<ChargingSlot[]>([]);
-
+  const [prices, setPrices] = useState<Record<number, number>>({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
 
@@ -234,6 +234,7 @@ function CreateBookingContent({
         }
 
         setSlots(result.data.slots || []);
+        setPrices(result.data.prices || {});
         setSelectedSlot((current) => {
           const stillAvailable = result.data.slots?.some(
             (slot: ChargingSlot) =>
@@ -788,6 +789,15 @@ function CreateBookingContent({
                     <div className="flex items-center justify-between gap-3 border-b border-(--border) pb-3">
                       <span className="text-(--text-secondary)">Duration</span>
                       <span className="font-semibold">{duration} min</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 border-b border-(--border) pb-3">
+                      <span className="text-(--text-secondary)">Amount</span>
+                      <span className="font-bold text-(--primary)">
+                        {prices[duration] !== undefined
+                          ? `₹${prices[duration]}`
+                          : "Loading..."}
+                      </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 rounded-xl bg-(--surface-secondary) px-4 py-3">

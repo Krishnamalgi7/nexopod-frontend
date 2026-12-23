@@ -160,7 +160,7 @@ export default function BookingHistory({ role, storeId }: BookingHistoryProps) {
   useEffect(() => {
     if (role !== "shopowner") return;
 
-    const savedToken = localStorage.getItem("shopOwnerToken");
+    const savedToken = sessionStorage.getItem("shopOwnerToken");
 
     if (savedToken && !shopOwnerToken) {
       setShopOwnerToken(savedToken);

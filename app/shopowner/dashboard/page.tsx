@@ -54,7 +54,7 @@ export default function ShopOwnerDashboardPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("shopOwnerToken");
+    const savedToken = sessionStorage.getItem("shopOwnerToken");
 
     if (savedToken && !token) {
       setToken(savedToken);

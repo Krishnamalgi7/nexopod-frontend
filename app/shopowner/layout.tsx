@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import BottomNavigation from "@/components/shopowner/BottomNavigation";
 import Navbar from "@/components/shopowner/Navbar";
@@ -14,8 +14,24 @@ import {
 
 function ShopOwnerLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+
   const token = useShopOwnerAuthStore((state) => state.token);
   const logout = useShopOwnerAuthStore((state) => state.logout);
+
+  const [authReady, setAuthReady] = useState(false);
+
+  // Protect all Shopowner pages before rendering their content.
+  useEffect(() => {
+    if (!token) {
+      setAuthReady(false);
+      router.replace("/shopowner/login");
+      return;
+    }
+
+    setAuthReady(true);
+  }, [token, router]);
+
   const isBookingsPage = pathname === "/shopowner/bookings";
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
@@ -46,6 +62,10 @@ function ShopOwnerLayoutContent({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  if (!authReady || !token) {
+    return null;
+  }
+
   const handleLogout = () => {
     setLogoutConfirmOpen(true);
   };
@@ -53,7 +73,7 @@ function ShopOwnerLayoutContent({ children }: { children: React.ReactNode }) {
   const confirmLogout = () => {
     logout();
     disconnectShopOwnerSocket();
-    window.location.href = "/";
+    router.replace("/shopowner/login");
   };
 
   return (

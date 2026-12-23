@@ -28,6 +28,7 @@ interface Booking {
   endAt?: string;
   slotNumber?: number;
   durationMinutes?: number;
+  phoneChargingAmount?: number;
   serviceEndAt?: string;
   status: "confirmed" | "completed" | "cancelled";
 
@@ -950,10 +951,13 @@ export default function BookingHistory({ role, storeId }: BookingHistoryProps) {
                           Amount
                         </p>
                         <p className="mt-1 text-sm font-extrabold text-(--primary)">
-                          {booking.service === "Pick Me Later" &&
-                          booking.estimatedPayableAmount != null
-                            ? `₹${booking.estimatedPayableAmount}`
-                            : "—"}
+                          {booking.service === "Phone Charging"
+                            ? booking.phoneChargingAmount != null
+                              ? `₹${booking.phoneChargingAmount}`
+                              : "—"
+                            : booking.estimatedPayableAmount != null
+                              ? `₹${booking.estimatedPayableAmount}`
+                              : "—"}
                         </p>
                       </div>
 
@@ -1049,10 +1053,13 @@ export default function BookingHistory({ role, storeId }: BookingHistoryProps) {
 
                     <div>
                       <p className="text-sm font-extrabold text-(--primary)">
-                        {booking.service === "Pick Me Later" &&
-                        booking.estimatedPayableAmount != null
-                          ? `₹${booking.estimatedPayableAmount}`
-                          : "—"}
+                        {booking.service === "Phone Charging"
+                          ? booking.phoneChargingAmount != null
+                            ? `₹${booking.phoneChargingAmount}`
+                            : "—"
+                          : booking.estimatedPayableAmount != null
+                            ? `₹${booking.estimatedPayableAmount}`
+                            : "—"}
                       </p>
                     </div>
 
@@ -1153,6 +1160,17 @@ export default function BookingHistory({ role, storeId }: BookingHistoryProps) {
                                     {booking.durationMinutes
                                       ? `${booking.durationMinutes} minutes`
                                       : "Not available"}
+                                  </p>
+                                </div>
+
+                                <div>
+                                  <p className="text-xs text-(--text-secondary)">
+                                    TOTAL AMOUNT
+                                  </p>
+                                  <p className="mt-1 text-sm font-semibold text-(--text-primary)">
+                                    {booking.phoneChargingAmount != null
+                                      ? `₹${booking.phoneChargingAmount}`
+                                      : "—"}
                                   </p>
                                 </div>
                               </div>

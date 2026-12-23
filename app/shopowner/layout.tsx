@@ -62,7 +62,9 @@ function ShopOwnerLayoutContent({ children }: { children: React.ReactNode }) {
 
       <main
         className={`mx-auto min-h-[calc(100vh-150px)] w-full max-w-7xl px-4 sm:px-6 lg:px-10 ${
-          isBookingsPage ? "pb-32 pt-4 sm:pb-36 sm:pt-6" : "pb-28 pt-6 sm:pt-8"
+          isBookingsPage
+            ? "pb-[calc(8rem+var(--safe-area-bottom))] pt-4 sm:pb-36 sm:pt-6"
+            : "pb-[calc(7rem+var(--safe-area-bottom))] pt-6 sm:pt-8"
         }`}
       >
         {children}

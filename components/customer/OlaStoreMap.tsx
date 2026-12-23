@@ -80,6 +80,8 @@ export default function OlaStoreMap({
   const customerMarkerRef = useRef<any>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState("");
+  // Allows the customer to retry map initialization.
+  const [retryCount, setRetryCount] = useState(0);
   const cleanStyleRef = useRef<any>(null);
   const appliedStyleUrlRef = useRef("");
 
@@ -97,16 +99,28 @@ export default function OlaStoreMap({
   useEffect(() => {
     setMapReady(false);
     let cancelled = false;
+    let loadTimedOut = false;
+    let loadTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    // Start timeout before SDK initialization.
+    loadTimeout = setTimeout(() => {
+      loadTimedOut = true;
+      setMapError("The map is taking too long to load.");
+    }, 15000);
 
     const initializeMap = async () => {
       const apiKey = process.env.NEXT_PUBLIC_OLAMAPS_API_KEY;
 
       if (!apiKey) {
+        if (loadTimeout) clearTimeout(loadTimeout);
         setMapError("Ola Maps API key is missing.");
         return;
       }
 
-      if (!mapContainerRef.current) return;
+      if (!mapContainerRef.current) {
+        if (loadTimeout) clearTimeout(loadTimeout);
+        return;
+      }
 
       try {
         const { OlaMaps } = await import("olamaps-web-sdk");
@@ -145,9 +159,12 @@ export default function OlaStoreMap({
         let readyHandled = false;
 
         const handleMapReady = () => {
-          if (cancelled || readyHandled) return;
+          if (cancelled || readyHandled || loadTimedOut) return;
 
           readyHandled = true;
+
+          if (loadTimeout) clearTimeout(loadTimeout);
+
           appliedStyleUrlRef.current = currentMapStyle;
           setMapReady(true);
           setMapError("");
@@ -160,6 +177,8 @@ export default function OlaStoreMap({
           handleMapReady();
         }
       } catch (error) {
+        if (loadTimeout) clearTimeout(loadTimeout);
+
         console.error("Ola Maps initialization failed:", error);
         setMapError("Unable to load the map. Please try again later.");
       }
@@ -169,6 +188,9 @@ export default function OlaStoreMap({
 
     return () => {
       cancelled = true;
+
+      if (loadTimeout) clearTimeout(loadTimeout);
+
       customerMarkerRef.current?.remove();
       customerMarkerRef.current = null;
       markersRef.current.forEach((marker) => marker.remove());
@@ -177,7 +199,7 @@ export default function OlaStoreMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [retryCount]);
 
   // Recalculate map dimensions when returning to the Home page.
   useEffect(() => {
@@ -604,8 +626,24 @@ export default function OlaStoreMap({
   return (
     <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">
       {mapError ? (
-        <div className="flex h-[360px] items-center justify-center px-5 text-center text-sm text-red-500">
-          {mapError}
+        <div className="flex h-[360px] flex-col items-center justify-center gap-3 px-5 text-center">
+          <p className="text-sm text-red-500">{mapError}</p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMapError("");
+              setMapReady(false);
+              setRetryCount((current) => current + 1);
+            }}
+            className="rounded-xl bg-(--primary) px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Retry
+          </button>
+
+          <p className="text-xs text-(--text-secondary)">
+            Please check your internet connection and try again.
+          </p>
         </div>
       ) : (
         <div className="relative">

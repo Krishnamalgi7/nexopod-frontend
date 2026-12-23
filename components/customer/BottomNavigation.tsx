@@ -81,7 +81,7 @@ export default function BottomNavigation() {
       style={{
         position: "fixed",
         left: "50vw",
-        bottom: `${bottomOffset}px`,
+        bottom: `calc(${bottomOffset}px + var(--safe-area-bottom))`,
         width: "88vw",
         maxWidth: "672px",
         transform: "translateX(-50%)",

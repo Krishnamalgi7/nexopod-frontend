@@ -26,7 +26,7 @@ export default function BottomNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 rounded-full border border-(--border) bg-(--navbar) p-1.5 shadow-[0_8px_30px_rgba(20,45,70,0.12)] backdrop-blur-xl">
+    <nav className="fixed safe-area-bottom-nav left-1/2 z-40 w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 rounded-full border border-(--border) bg-(--navbar) p-1.5 shadow-[0_8px_30px_rgba(20,45,70,0.12)] backdrop-blur-xl">
       <div className="flex h-[62px] w-full items-center justify-around">
         {navigation.map((item) => {
           const active = pathname === item.href;

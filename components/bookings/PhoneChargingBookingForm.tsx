@@ -334,7 +334,19 @@ function CreateBookingContent({
       setShowBookingReview(false);
       await fetchAvailability(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Booking unsuccessful.");
+      setShowBookingReview(false);
+
+      const message =
+        err instanceof Error ? err.message : "Booking unsuccessful.";
+
+      if (message === "This charging slot is already occupied.") {
+        setError(
+          "Sorry, this slot was just booked by another customer. Please select another available slot.",
+        );
+        await fetchAvailability(true);
+      } else {
+        setError(message);
+      }
     } finally {
       setSubmitting(false);
     }

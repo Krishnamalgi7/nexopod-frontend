@@ -93,7 +93,10 @@ export default function OlaStoreMap({
   );
 
   const storesRef = useRef(stores);
-  storesRef.current = stores;
+
+  useEffect(() => {
+    storesRef.current = stores;
+  }, [stores]);
 
   // Initialize Ola Maps.
   useEffect(() => {
@@ -658,7 +661,6 @@ export default function OlaStoreMap({
               <button
                 type="button"
                 onClick={() => {
-                  console.log("ZOOM IN BUTTON CLICKED");
                   const map = mapRef.current;
                   if (!map) return;
 

@@ -132,9 +132,6 @@ export default function StoreProfileReviewPage() {
     let isMounted = true;
     const objectUrls: string[] = [];
 
-    console.log("Current store image:", request.storeId?.image);
-    console.log("Proposed store image:", request.proposedProfile.image);
-
     const loadRequestedImages = async () => {
       try {
         if (
@@ -152,9 +149,7 @@ export default function StoreProfileReviewPage() {
           objectUrls.push(url);
           setRequestedMainImage(url);
         }
-
-        console.log("Current gallery images:", request.storeId?.images);
-        console.log("Proposed gallery images:", request.proposedProfile.images);
+        
         const currentGallery = request.storeId?.images || [];
         const proposedGallery = request.proposedProfile.images || [];
 

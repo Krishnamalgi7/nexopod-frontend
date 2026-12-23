@@ -38,10 +38,6 @@ export default function DashboardAuthGuard({
 
     const socket = connectSuperAdminSocket(token);
 
-    socket.on("connect", () => {});
-
-    socket.on("connect_error", () => {});
-
     socket.on("store_profile_change_requested", () => {
       window.dispatchEvent(new Event("store-profile-notification-refresh"));
     });

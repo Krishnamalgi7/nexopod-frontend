@@ -130,6 +130,8 @@ export default function UserHomePage() {
     longitude: number;
   } | null>(null);
 
+  const [customerLocality, setCustomerLocality] = useState("Bengaluru");
+
   const [locationResolved, setLocationResolved] = useState(false);
   const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
     useState(false);
@@ -173,6 +175,41 @@ export default function UserHomePage() {
       },
     );
   }, []);
+
+  // Resolve the customer's locality from the existing GPS coordinates.
+  useEffect(() => {
+    if (!customerLocation) return;
+
+    const controller = new AbortController();
+
+    const fetchLocationName = async () => {
+      try {
+        const params = new URLSearchParams({
+          latitude: String(customerLocation.latitude),
+          longitude: String(customerLocation.longitude),
+        });
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/public/stores/location-name?${params.toString()}`,
+          { signal: controller.signal },
+        );
+
+        const result = await response.json();
+
+        if (response.ok && result.success && result.data?.locality) {
+          setCustomerLocality(result.data.locality);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Unable to resolve customer locality:", error);
+        }
+      }
+    };
+
+    fetchLocationName();
+
+    return () => controller.abort();
+  }, [customerLocation]);
 
   useEffect(() => {
     if (hasFetchedStores.current) return;
@@ -418,8 +455,15 @@ export default function UserHomePage() {
               </h1>
 
               <p className="mt-2 flex items-center gap-2 text-sm font-medium text-white/90 sm:text-base">
-                <MapPin size={18} className="text-[#19e3d0]" />
-                Discover stores around you.
+                <MapPin size={18} className="shrink-0 text-[#19e3d0]" />
+
+                <span>Your current location :</span>
+
+                {customerLocality && (
+                  <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-[#006c6b] shadow-sm sm:text-sm">
+                    {customerLocality}
+                  </span>
+                )}
               </p>
             </div>
 

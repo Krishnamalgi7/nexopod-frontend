@@ -69,7 +69,7 @@ export default function AllStoresPage() {
                 All Stores
               </h1>
               <p className="mt-1 text-sm text-(--text-secondary)">
-                Select a store to view its booking history.
+                See all active stores & view its booking history.
               </p>
             </div>
           </div>

@@ -436,7 +436,7 @@ export default function AllStoresPage() {
               <MapPin size={38} className="mx-auto text-(--primary)" />
               <h3 className="mt-4 text-lg font-bold">No stores found</h3>
               <p className="mt-2 text-sm text-(--text-secondary)">
-                Try another search or service filter.
+                Try another search or service filter
               </p>
             </div>
           ) : (

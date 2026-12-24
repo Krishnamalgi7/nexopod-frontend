@@ -347,7 +347,7 @@ export default function OlaStoreMap({
     };
   }, [customerLocation, mapReady]);
 
-  // Display only NexoPod store markers.
+  // Display only NexonPod store markers.
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
 
@@ -713,7 +713,7 @@ export default function OlaStoreMap({
                   Finding nearby stores
                 </p>
                 <p className="mt-1 text-xs text-(--text-secondary)">
-                  Please wait while we locate NexoPod stores around you...
+                  Please wait while we locate NexonPod stores around you...
                 </p>
               </div>
             </div>

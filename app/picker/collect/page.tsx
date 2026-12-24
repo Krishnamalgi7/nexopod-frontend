@@ -297,7 +297,7 @@ export default function PickerCollectionPage() {
         <header className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#00A990]">
-              NexoPod · Pick Me Later
+              NexonPod · Pick Me Later
             </p>
             <h1 className="mt-1 text-2xl font-extrabold text-[#142D46]">
               Pickup Details
@@ -633,7 +633,7 @@ export default function PickerCollectionPage() {
         )}
 
         <p className="mt-8 pb-5 text-center text-xs text-[#9AA6B2]">
-          NexoPod · Secure Item Collection
+          NexonPod · Secure Item Collection
         </p>
       </div>
     </main>

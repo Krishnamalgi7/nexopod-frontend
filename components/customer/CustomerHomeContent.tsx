@@ -451,7 +451,7 @@ export default function UserHomePage() {
               <h1 className="text-3xl font-extrabold leading-tight text-white sm:text-4xl">
                 Welcome to
                 <br />
-                <span className="text-[#19e3d0]">NexoPod</span>
+                <span className="text-[#19e3d0]">NexonPod</span>
               </h1>
 
               <p className="mt-2 flex items-center gap-2 text-sm font-medium text-white/90 sm:text-base">
@@ -557,7 +557,7 @@ export default function UserHomePage() {
                     Finding nearby stores
                   </p>
                   <p className="mt-1 text-xs text-(--text-secondary)">
-                    Please wait while we locate NexoPod stores around you...
+                    Please wait while we locate NexonPod stores around you...
                   </p>
                 </div>
               </div>

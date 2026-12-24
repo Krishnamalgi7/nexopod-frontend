@@ -260,8 +260,8 @@ export default function ShopOwnerLoginPage() {
         >
           <div className="w-full max-w-[560px]">
             <Image
-              src="/nexopod-store-hero.png"
-              alt="NexoPod shop illustration"
+              src="/nexonpodlanding.png"
+              alt="NexonPod shop illustration"
               width={1200}
               height={1200}
               priority

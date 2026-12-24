@@ -46,7 +46,7 @@ export default function DashboardPageClient() {
               Your workspace
             </p>
             <h2 className="text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
-              Welcome to NexoPod
+              Welcome to NexonPod
             </h2>
             <p className="mt-3 text-sm text-(--text-secondary) sm:text-base">
               Manage your stores and keep everything organised.
@@ -124,7 +124,7 @@ export default function DashboardPageClient() {
 
         {/* Footer */}
         <footer className="mt-16 flex flex-col items-center justify-between gap-2 border-t border-(--border) py-6 text-xs text-(--text-secondary) sm:flex-row">
-          <span className="font-semibold text-(--primary)">NexoPod</span>
+          <span className="font-semibold text-(--primary)">NexonPod</span>
           <span>Manage your business in one place.</span>
         </footer>
       </div>

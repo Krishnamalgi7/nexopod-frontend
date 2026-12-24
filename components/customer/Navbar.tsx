@@ -1,6 +1,6 @@
 "use client";
-
-import { Bell, Sun, Moon } from "lucide-react";
+import Image from "next/image";
+import { Sun, Moon } from "lucide-react";
 import { useCustomerTheme } from "@/components/customer/CustomerThemeProvider";
 
 export default function Navbar() {
@@ -9,14 +9,22 @@ export default function Navbar() {
   return (
     <header className="relative mx-auto mt-0 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-(--border) bg-(--navbar) shadow-sm backdrop-blur-md">
       <div className="flex h-[70px] items-center justify-between px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col">
+        <div className="flex items-center gap-3">
+          <Image
+            src="/nexonpod-notextlogo.png"
+            alt="NexonPod Logo"
+            width={120}
+            height={80}
+            priority
+            className="h-14 w-20 object-contain"
+          />
+
           <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary)">
-            Nexo<span className="text-(--primary)">Pod</span>
+            Nexon<span className="text-(--primary)">Pod</span>
           </h1>
         </div>
 
         <div className="flex items-center gap-3">
-
           {/* Theme Toggle */}
           <button
             type="button"

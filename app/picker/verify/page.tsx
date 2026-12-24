@@ -214,7 +214,7 @@ function PickerVerificationForm() {
         )}
 
         <p className="mt-7 text-center text-xs text-[#9AA6B2]">
-          NexoPod · Secure Pickup Verification
+          NexonPod · Secure Pickup Verification
         </p>
       </section>
     </main>

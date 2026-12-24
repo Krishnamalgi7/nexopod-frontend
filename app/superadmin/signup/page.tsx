@@ -170,7 +170,7 @@ export default function SignupPage() {
           </h2>
 
           <p className="mt-4 text-sm leading-7 text-[#788078]">
-            The NexoPod Store Creator account has already been registered. New
+            The NexonPod Store Creator account has already been registered. New
             account creation is not available.
           </p>
 
@@ -209,7 +209,7 @@ export default function SignupPage() {
           </h2>
 
           <p className="mt-3 text-sm leading-6 text-[#838b82]">
-            Set up your NexoPod Store Creator account.
+            Set up your NexonPod Store Creator account.
           </p>
         </div>
 

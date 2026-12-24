@@ -14,8 +14,8 @@ export default function AuthLayout({ children, mode }: AuthLayoutProps) {
         <section className="flex items-center justify-center">
           <div className="relative w-full max-w-[430px]">
             <Image
-              src="/admin-auth.png"
-              alt="NexoPod Super Admin Portal"
+              src="/adminpagelogo.png"
+              alt="NexonPod Super Admin Portal"
               width={1240}
               height={1240}
               priority

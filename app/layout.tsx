@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NexoPod | Nearby Stores & Convenient Services",
+  title: "NexonPod",
   description:
-    "Discover nearby stores, charge your phone, and use Pick Me Later with NexoPod.",
+    "Discover nearby stores, charge your phone, and use Pick Me Later with NexonPod.",
 };
 
 export const viewport: Viewport = {

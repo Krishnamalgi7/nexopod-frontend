@@ -277,7 +277,7 @@ export default function ShopOwnerProfilePage() {
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(24);
       pdf.setTextColor(20, 45, 70);
-      pdf.text("NexoPod", 105, 35, { align: "center" });
+      pdf.text("NexonPod", 105, 35, { align: "center" });
 
       pdf.setFontSize(19);
       pdf.text(store.name, 105, 55, { align: "center" });

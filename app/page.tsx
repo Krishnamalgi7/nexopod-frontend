@@ -70,11 +70,19 @@ export default function HomePage() {
       <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-(--surface-secondary) blur-3xl" />
 
       {/* Header */}
-      <header className="relative z-10 mx-auto mb-2 flex w-full max-w-[1440px] flex-row items-center justify-between gap-3 px-5 py-6 sm:px-10 lg:mb-7 lg:px-16">
-        <Link href="/" className="flex items-center gap-4">
-          <Waypoints size={43} strokeWidth={3} className="text-(--primary)" />
+      <header className="relative z-10 mx-auto mb-0 flex w-full max-w-[1440px] flex-row items-center justify-between gap-3 px-5 py-4 sm:px-10 lg:px-16">
+        <Link href="/" className="flex items-center">
+          <Image
+            src="/nexonpod-notextlogo.png"
+            alt="NexonPod Logo"
+            width={120}
+            height={100}
+            priority
+            className="h-20 w-22 object-contain sm:h-24 sm:w-40"
+          />
+
           <span className="text-3xl font-extrabold tracking-tight">
-            Nexo<span className="text-(--primary)">Pod</span>
+            Nexon<span className="text-(--primary)">Pod</span>
           </span>
         </Link>
 
@@ -116,7 +124,7 @@ export default function HomePage() {
           <h1 className="text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[64px]">
             Book Services
             <br />
-            Easily with <span className="text-(--primary)">NexoPod</span>
+            Easily with <span className="text-(--primary)">NexonPod</span>
           </h1>
 
           <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-(--text-secondary) sm:text-xl">
@@ -137,8 +145,8 @@ export default function HomePage() {
         <div className="relative mx-auto flex w-full max-w-[590px] items-center justify-center">
           <div className="absolute aspect-square w-[80%] rounded-full bg-(--surface-secondary)" />
           <Image
-            src="/nexopod-store-hero.png"
-            alt="NexoPod local store illustration"
+            src="/nexonpodlanding.png"
+            alt="NexonPod local store illustration"
             width={1000}
             height={1000}
             priority

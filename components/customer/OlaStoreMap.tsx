@@ -37,8 +37,8 @@ interface OlaStoreMapProps {
 
 const MAP_STYLES = {
   light:
-    "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/224b755c-c401-4470-ae6c-5e5795dfd9a7/Nexo%20style%20white",
-  dark: "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/224b755c-c401-4470-ae6c-5e5795dfd9a7/testing%20allpoi",
+    "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/169f21ed-ea37-43ed-aa7c-01d1e09b9a18/Nexo%20style%20white",
+  dark: "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/169f21ed-ea37-43ed-aa7c-01d1e09b9a18/Nexo%20style%20Dark",
 };
 
 async function getCleanMapStyle(styleUrl: string, apiKey: string) {

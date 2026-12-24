@@ -34,7 +34,16 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <div className="w-full bg-amber-600 px-4 py-2 text-center text-sm font-semibold text-black">
+          <span className="font-bold">TESTING ENVIRONMENT</span>
+          {" — "}
+          This website is currently under testing. Some features may not work as
+          expected.
+        </div>
+
+        {children}
+      </body>
     </html>
   );
 }

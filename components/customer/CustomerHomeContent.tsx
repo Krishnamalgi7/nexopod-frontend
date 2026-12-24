@@ -36,10 +36,10 @@ interface StoreItem {
 const serviceFilters = ["All Services", "Phone Charging", "Pick Me Later"];
 
 const carouselImages = [
-  "/caresoul1.png",
-  "/caresoul2.png",
-  "/caresoul3.png",
-  "/caresoul4.png",
+  "/caresoulv11.png",
+  "/caresoulv12.png",
+  "/caresoulv13.png",
+  "/caresoulv14.png",
 ];
 
 const getImageUri = (image: unknown): string | undefined => {

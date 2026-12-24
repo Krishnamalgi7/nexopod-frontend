@@ -71,20 +71,20 @@ export default function HomePage() {
 
       {/* Header */}
       <header className="relative z-10 mx-auto mb-0 flex w-full max-w-[1440px] flex-row items-center justify-between gap-3 px-5 py-4 sm:px-10 lg:px-16">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="/nexonpod-notextlogo.png"
-            alt="NexonPod Logo"
-            width={120}
-            height={100}
-            priority
-            className="h-20 w-22 object-contain sm:h-24 sm:w-40"
-          />
+        <Link href="/" className="flex items-center gap-0">
+  <Image
+    src="/nexonpod-notextlogo.png"
+    alt="NexonPod Logo"
+    width={120}
+    height={100}
+    priority
+    className="h-20 w-20 object-contain sm:h-24 sm:w-24"
+  />
 
-          <span className="text-3xl font-extrabold tracking-tight">
-            Nexon<span className="text-(--primary)">Pod</span>
-          </span>
-        </Link>
+  <span className="text-3xl font-extrabold tracking-tight">
+    Nexon<span className="text-(--primary)">Pod</span>
+  </span>
+</Link>
 
         <button
           type="button"

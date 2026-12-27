@@ -83,6 +83,7 @@ function StoreDetailsContent() {
 
   const storeId = searchParams.get("storeId");
   const initialService = searchParams.get("service");
+const isQrEntry = searchParams.get("source") === "qr";
 
   const [store, setStore] = useState<StoreItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -333,6 +334,7 @@ function StoreDetailsContent() {
         )}
 
         {/* Choose a Service */}
+      {isQrEntry ? (
         <section className="mt-8">
           <div className="border-l-4 border-(--primary) pl-4">
             <h2 className="text-2xl font-bold text-(--text-primary) sm:text-2xl">
@@ -415,8 +417,30 @@ function StoreDetailsContent() {
             You can select only one service at a time
           </p>
         </section>
+        ) : (
+  <section className="mt-8 rounded-2xl border border-(--border) bg-(--surface) p-6 text-center shadow-sm">
+    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-(--surface-secondary) text-(--primary)">
+      <CircleExclamationPoint size={28} />
+    </div>
 
-        {/* Store Information Card */}
+    <h2 className="mt-4 text-lg font-bold text-(--text-primary)">
+      Please Scan the QR to book services
+    </h2>
+
+    <p className="mt-2 text-sm text-(--text-secondary)">
+      Scan this store's QR code to access its booking services.
+    </p>
+
+    <button
+      type="button"
+      onClick={() => router.push("/customer/qr-scanner")}
+      className="mt-5 rounded-full bg-(--primary) px-6 py-3 text-sm font-bold text-white transition hover:bg-(--primary-hover)"
+    >
+      Scan QR Code
+    </button>
+  </section>
+)}
+
 
         {/* Store Details Card */}
         <section className="mt-8 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">

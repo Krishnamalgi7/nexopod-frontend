@@ -87,7 +87,7 @@ export default function CustomerQRScannerPage() {
 
               if (!cancelled) {
                 router.replace(
-                  `/customer/store-details?storeId=${encodeURIComponent(result.data._id)}`,
+                  `/customer/store-details?storeId=${encodeURIComponent(result.data._id)}&source=qr`,
                 );
               }
             } catch (err) {

@@ -17,6 +17,7 @@ import {
 import API_BASE_URL from "@/services/common/api";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import LoadingState from "@/components/common/LoadingState";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 interface DashboardData {
   store: {
@@ -171,18 +172,15 @@ export default function ShopOwnerDashboardPage() {
       {/* Store overview */}
       <section className="overflow-hidden rounded-4xl bg-gradient-to-br from-[#164653] to-[#006B63] p-5 text-white shadow-sm sm:p-6">
         <div className="flex items-center gap-4">
-          {dashboard.store.image?.path ? (
-            <div
-              className="h-16 w-16 shrink-0 rounded-2xl border border-white/20 bg-cover bg-center"
-              style={{
-                backgroundImage: `url("${API_BASE_URL}${dashboard.store.image.path}")`,
-              }}
-            />
-          ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-              <Store size={30} />
-            </div>
-          )}
+          <ImageWithFallback
+            src={
+              dashboard.store.image?.path
+                ? `${API_BASE_URL}${dashboard.store.image.path}`
+                : null
+            }
+            alt={`${dashboard.store.name} store image`}
+            className="h-16 w-16 shrink-0 rounded-2xl border border-white/20 object-cover"
+          />
 
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-bold">

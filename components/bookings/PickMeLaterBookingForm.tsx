@@ -1267,7 +1267,8 @@ function CreateBookingContent({
 
                               <input
                                 type="file"
-                                accept="image/jpeg,image/png,image/webp"
+                                accept="image/*"
+                                capture="environment"
                                 className="hidden"
                                 onChange={(event) =>
                                   handleItemPhotoChange(event, index)

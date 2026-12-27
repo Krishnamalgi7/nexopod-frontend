@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -59,6 +59,29 @@ function CustomTimePicker({
   minimumTime,
   onChange,
 }: TimePickerProps) {
+  const [openPicker, setOpenPicker] = useState<"hour" | "minute" | null>(null);
+
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      if (
+        pickerRef.current &&
+        !pickerRef.current.contains(event.target as Node)
+      ) {
+        setOpenPicker(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+    };
+  }, []);
+
   const toMinutes = (time: string) => {
     const match = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
 
@@ -147,46 +170,91 @@ function CustomTimePicker({
         {label}
       </label>
 
-      <div className="flex min-h-[62px] items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2 transition focus-within:border-(--primary) sm:gap-3">
-        <select
-          value={hourValue}
-          onChange={(e) => {
-            const nextHour = Number(e.target.value);
+      <div
+        ref={pickerRef}
+        className="flex min-h-[62px] items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-3 py-2 sm:gap-3"
+      >
+        {/* Hour selector */}
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Select hour"
+            aria-expanded={openPicker === "hour"}
+            onClick={() => setOpenPicker(openPicker === "hour" ? null : "hour")}
+            className="flex h-11 min-w-[105px] items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-3 text-base font-bold text-(--primary) transition hover:border-(--primary)"
+          >
+            {String(hour12).padStart(2, "0")} {period}
+            <span className="text-xs">▾</span>
+          </button>
 
-            const nextMinute =
-              availableTimes.find(
-                (minutes) => Math.floor(minutes / 60) === nextHour,
-              )! % 60;
+          {openPicker === "hour" && (
+            <div className="absolute bottom-full left-0 z-50 mb-2 max-h-52 w-full overflow-y-auto rounded-xl border border-(--border) bg-(--surface) p-1 shadow-xl">
+              {availableHours.map((hour) => (
+                <button
+                  key={hour}
+                  type="button"
+                  onClick={() => {
+                    const nextMinute =
+                      availableTimes.find(
+                        (minutes) => Math.floor(minutes / 60) === hour,
+                      )! % 60;
 
-            updateTime(nextHour, nextMinute);
-          }}
-          aria-label={`${label} hour`}
-          className={`${selectClass} w-[100px]`}
-        >
-          {availableHours.map((hour) => (
-            <option key={hour} value={hour}>
-              {String(hour % 12 || 12).padStart(2, "0")}{" "}
-              {hour >= 12 ? "PM" : "AM"}
-            </option>
-          ))}
-        </select>
+                    updateTime(hour, nextMinute);
+                    setOpenPicker(null);
+                  }}
+                  className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition ${
+                    hour === hourValue
+                      ? "bg-(--primary) text-white"
+                      : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                  }`}
+                >
+                  {String(hour % 12 || 12).padStart(2, "0")}{" "}
+                  {hour >= 12 ? "PM" : "AM"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <span className="text-xl font-bold text-(--text-primary)">:</span>
 
-        <select
-          value={minuteValue}
-          onChange={(e) => updateTime(hourValue, Number(e.target.value))}
-          aria-label={`${label} minute`}
-          className={`${selectClass} w-[76px]`}
-        >
-          {availableMinutes.map((minute) => (
-            <option key={minute} value={minute}>
-              {String(minute).padStart(2, "0")}
-            </option>
-          ))}
-        </select>
+        {/* Minute selector */}
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Select minute"
+            aria-expanded={openPicker === "minute"}
+            onClick={() =>
+              setOpenPicker(openPicker === "minute" ? null : "minute")
+            }
+            className="flex h-11 min-w-[76px] items-center justify-center gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-3 text-base font-bold text-(--primary) transition hover:border-(--primary)"
+          >
+            {String(minuteValue).padStart(2, "0")}
+            <span className="text-xs">▾</span>
+          </button>
 
-        <span className="text-sm font-bold text-(--primary)">{period}</span>
+          {openPicker === "minute" && (
+            <div className="absolute bottom-full right-0 z-50 mb-2 max-h-52 w-full overflow-y-auto rounded-xl border border-(--border) bg-(--surface) p-1 shadow-xl">
+              {availableMinutes.map((minute) => (
+                <button
+                  key={minute}
+                  type="button"
+                  onClick={() => {
+                    updateTime(hourValue, minute);
+                    setOpenPicker(null);
+                  }}
+                  className={`w-full rounded-lg px-3 py-2.5 text-center text-sm font-semibold transition ${
+                    minute === minuteValue
+                      ? "bg-(--primary) text-white"
+                      : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                  }`}
+                >
+                  {String(minute).padStart(2, "0")}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1086,8 +1154,8 @@ function CreateBookingContent({
                   </h3>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
+                <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="min-w-0">
                     <label className="mb-2 block text-sm font-medium text-(--text-primary)">
                       Customer Name <span className="text-red-500">*</span>
                     </label>
@@ -1103,12 +1171,12 @@ function CreateBookingContent({
                         }
                         placeholder="Your full name"
                         maxLength={100}
-                        className="w-full rounded-xl border border-(--border) py-3 pl-11 pr-4 text-sm outline-none transition focus:border-(--primary)"
+                        className="box-border w-full min-w-0 max-w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 pl-11 text-sm text-(--text-primary) outline-none transition focus:border-(--primary)"
                       />
                     </div>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <label className="mb-2 block text-sm font-medium text-(--text-primary)">
                       Phone Number <span className="text-red-500">*</span>
                     </label>

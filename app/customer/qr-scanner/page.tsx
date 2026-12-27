@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Camera,
@@ -15,6 +15,8 @@ import LoadingState from "@/components/common/LoadingState";
 
 export default function CustomerQRScannerPage() {
   const router = useRouter();
+const searchParams = useSearchParams();
+const selectedService = searchParams.get("service");
 
   const scannerRef = useRef<any>(null);
   const processingRef = useRef(false);
@@ -86,10 +88,22 @@ export default function CustomerQRScannerPage() {
               }
 
               if (!cancelled) {
-                router.replace(
-                  `/customer/store-details?storeId=${encodeURIComponent(result.data._id)}&source=qr`,
-                );
-              }
+  const storeId = encodeURIComponent(result.data._id);
+
+  if (selectedService === "Phone Charging") {
+    router.replace(
+      `/customer/create-booking/phone-charging?storeId=${storeId}`,
+    );
+  } else if (selectedService === "Pick Me Later") {
+    router.replace(
+      `/customer/create-booking/pick-me-later/options?storeId=${storeId}`,
+    );
+  } else {
+    router.replace(
+      `/customer/store-details?storeId=${storeId}&source=qr`,
+    );
+  }
+}
             } catch (err) {
               if (!cancelled) {
                 setError(
@@ -171,7 +185,7 @@ export default function CustomerQRScannerPage() {
 
       scannerRef.current = null;
     };
-  }, [scannerKey, router]);
+}, [scannerKey, router, selectedService]);
 
   const handleRetry = useCallback(() => {
     setError("");

@@ -84,6 +84,8 @@ function CreateBookingContent({
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [bookingPin, setBookingPin] = useState("");
+  const [confirmBookingPin, setConfirmBookingPin] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
   const [showBookingConfirmation, setShowBookingConfirmation] = useState(false);
@@ -287,6 +289,16 @@ function CreateBookingContent({
       return;
     }
 
+    if (!/^\d{4}$/.test(bookingPin)) {
+      setError("Please enter a valid 4-digit PIN.");
+      return;
+    }
+
+    if (bookingPin !== confirmBookingPin) {
+      setError("PIN and Confirm PIN do not match.");
+      return;
+    }
+
     setSubmitting(true);
     setError("");
 
@@ -315,6 +327,7 @@ function CreateBookingContent({
             durationMinutes: duration,
             customerName: customerName.trim(),
             customerPhone,
+            pin: bookingPin,
           }),
         },
       );
@@ -719,7 +732,7 @@ function CreateBookingContent({
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <section className="rounded-2xl border border-(--border) bg-(--surface) p-4 sm:p-5">
-                  <h2 className="font-bold">Your Details</h2>
+                  <h2 className="font-bold">Enter your details and set PIN</h2>
 
                   <div className="mt-4 space-y-3">
                     <div>
@@ -763,6 +776,48 @@ function CreateBookingContent({
                           className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-(--text-primary) outline-none placeholder:text-(--text-secondary)"
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+                        Create 4-digit PIN{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="new-password"
+                        value={bookingPin}
+                        onChange={(event) =>
+                          setBookingPin(
+                            event.target.value.replace(/\D/g, "").slice(0, 4),
+                          )
+                        }
+                        placeholder="Enter 4-digit PIN"
+                        maxLength={4}
+                        className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-sm text-(--text-primary) outline-none placeholder:text-(--text-secondary) focus:border-(--primary)"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+                        Confirm 4-digit PIN{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="new-password"
+                        value={confirmBookingPin}
+                        onChange={(event) =>
+                          setConfirmBookingPin(
+                            event.target.value.replace(/\D/g, "").slice(0, 4),
+                          )
+                        }
+                        placeholder="Re-enter 4-digit PIN"
+                        maxLength={4}
+                        className="w-full rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-sm text-(--text-primary) outline-none placeholder:text-(--text-secondary) focus:border-(--primary)"
+                      />
                     </div>
                   </div>
                 </section>

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/superadmin/authStore";
 import ConfirmationModal from "@/components/common/ConfirmationModal";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Store,
   Plus,
@@ -163,16 +164,20 @@ export default function Navbar() {
 
   return (
     <header className="relative z-10 w-full px-4 pt-4">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full border border-(--border) bg-(--navbar) px-4 py-2 shadow-[0_5px_25px_rgba(18,61,74,0.08)] backdrop-blur-md sm:px-6">
+      <div className="mx-auto flex w-full max-w-7xl min-w-0 items-center justify-between gap-2 rounded-full border border-(--border) bg-(--navbar) px-2 py-2 shadow-[0_5px_25px_rgba(18,61,74,0.08)] backdrop-blur-md sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link
           href="/superadmin/dashboard"
-          className="flex shrink-0 items-center"
+          className="flex min-w-0 shrink items-center"
         >
-          <span className="text-xl font-extrabold tracking-tight">
-            <span className="text-(--text-primary)">Nexo</span>
-            <span className="text-(--primary)">Pod</span>
-          </span>
+          <Image
+            src="/landingpagelogo.png"
+            alt="Nexopod Logo"
+            width={180}
+            height={70}
+            priority
+            className="h-auto w-[115px] object-contain sm:w-[160px]"
+          />
         </Link>
 
         {/* Navigation */}
@@ -238,14 +243,14 @@ export default function Navbar() {
           </Link> */}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
             aria-pressed={theme === "dark"}
-            className={`relative flex h-9 w-[68px] shrink-0 items-center rounded-full p-1 transition-colors duration-300 ${
+            className={`relative flex h-9 w-[58px] shrink-0 items-center rounded-full p-1 transition-colors duration-300 sm:w-[68px] ${
               theme === "dark" ? "bg-(--border)" : "bg-(--surface-secondary)"
             }`}
           >
@@ -269,7 +274,9 @@ export default function Navbar() {
 
             <span
               className={`absolute left-1 top-1 h-7 w-7 rounded-full bg-(--surface) shadow-md transition-transform duration-300 ${
-                theme === "dark" ? "translate-x-7" : "translate-x-0"
+                theme === "dark"
+                  ? "translate-x-5"
+                  : "translate-x-0 sm:translate-x-0"
               }`}
             />
           </button>
@@ -286,7 +293,7 @@ export default function Navbar() {
 
                 setNotificationOpen(true);
               }}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-(--surface) text-(--primary) transition hover:bg-(--surface-secondary)"
+              className="relative flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-(--surface) text-(--primary) transition hover:bg-(--surface-secondary)"
               aria-label="Notifications"
               aria-expanded={notificationOpen}
             >
@@ -300,7 +307,7 @@ export default function Navbar() {
             </button>
 
             {notificationOpen && (
-              <div className="absolute right-0 top-full z-50 mt-3 w-[350px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-[0_12px_40px_rgba(18,61,74,0.16)]">
+              <div className="fixed left-1/2 top-[130px] z-50 w-[calc(100vw-2rem)] max-w-[350px] -translate-x-1/2 overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-[0_12px_40px_rgba(18,61,74,0.16)] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[350px] sm:translate-x-0">
                 <div className="flex items-center justify-between border-b border-(--border) px-4 py-3">
                   <div>
                     <h3 className="text-sm font-bold text-(--text-primary)">
@@ -422,7 +429,7 @@ export default function Navbar() {
               aria-label="Profile"
               aria-expanded={profileOpen}
               onClick={() => setProfileOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-(--border) text-(--primary) transition hover:bg-(--surface-secondary)"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-(--border) text-(--primary) transition hover:bg-(--surface-secondary)"
             >
               <UserRound size={19} />
             </button>
@@ -494,32 +501,45 @@ export default function Navbar() {
               </Link>
 
               <Link
-                href="/superadmin/dashboard/add-store"
+                href="/superadmin/dashboard/all-stores"
                 onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
-                  isAddStoreActive
+                  pathname === "/superadmin/dashboard/all-stores"
                     ? "bg-(--primary) text-white"
                     : "text-(--text-primary) hover:bg-(--surface-secondary)"
                 }`}
               >
                 <Plus size={19} />
-                Add Store
+                All Store
+              </Link>
+
+              <Link
+                href="/superadmin/dashboard/add-store"
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
+                  pathname === "/superadmin/dashboard/add-store"
+                    ? "bg-(--primary) text-white"
+                    : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                }`}
+              >
+                <MapPinned size={19} />
+                Add Stores
               </Link>
 
               <Link
                 href="/superadmin/dashboard/stores"
                 onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
-                  isStoresActive
+                  pathname === "/superadmin/dashboard/stores"
                     ? "bg-(--primary) text-white"
                     : "text-(--text-primary) hover:bg-(--surface-secondary)"
                 }`}
               >
                 <MapPinned size={19} />
-                Stores
+                Edit Stores
               </Link>
 
-              <Link
+              {/* <Link
                 href="/superadmin/dashboard/store-requests"
                 onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
@@ -530,7 +550,7 @@ export default function Navbar() {
               >
                 <ClipboardList size={19} />
                 Review Requests
-              </Link>
+              </Link> */}
             </nav>
           </aside>
         </div>

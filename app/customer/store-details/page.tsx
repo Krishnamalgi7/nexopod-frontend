@@ -83,7 +83,7 @@ function StoreDetailsContent() {
 
   const storeId = searchParams.get("storeId");
   const initialService = searchParams.get("service");
-const isQrEntry = searchParams.get("source") === "qr";
+  const isQrEntry = searchParams.get("source") === "qr";
 
   const [store, setStore] = useState<StoreItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -334,113 +334,165 @@ const isQrEntry = searchParams.get("source") === "qr";
         )}
 
         {/* Choose a Service */}
-      {isQrEntry ? (
-        <section className="mt-8">
-          <div className="border-l-4 border-(--primary) pl-4">
-            <h2 className="text-2xl font-bold text-(--text-primary) sm:text-2xl">
-              Choose a Service
-            </h2>
-            <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
-              Select one service to continue
+        {isQrEntry ? (
+          <section className="mt-8">
+            <div className="border-l-4 border-(--primary) pl-4">
+              <h2 className="text-2xl font-bold text-(--text-primary) sm:text-2xl">
+                Choose a Service
+              </h2>
+              <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
+                Select one service to continue
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {store.services?.map((item) => {
+                const isSelected = selectedService === item;
+                const isPhoneCharging = item === "Phone Charging";
+
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setSelectedService(item)}
+                    aria-pressed={isSelected}
+                    className={`flex min-h-[100px] w-full items-center gap-4 rounded-[22px] border bg-(--surface) p-4 text-left shadow-sm transition ${
+                      isSelected
+                        ? "border-2 border-(--primary)"
+                        : "border-(--border) hover:border-(--primary)"
+                    }`}
+                  >
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
+                      {isPhoneCharging ? (
+                        <Zap size={39} />
+                      ) : (
+                        <CalendarClock size={39} />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-base font-bold text-(--text-primary) sm:text-lg">
+                        {item}
+                      </h3>
+
+                      <p className="mt-1 text-sm leading-5 text-(--text-secondary)">
+                        {isPhoneCharging
+                          ? "Charge your phone while you relax"
+                          : "Store now and collect later at your convenience"}
+                      </p>
+                    </div>
+
+                    {isSelected ? (
+                      <CircleCheck
+                        size={27}
+                        className="shrink-0 text-(--primary)"
+                      />
+                    ) : (
+                      <Circle
+                        size={27}
+                        className="shrink-0 text-(--text-secondary)"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleContinue}
+              disabled={!selectedService}
+              className={`mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full text-base font-bold text-white transition ${
+                selectedService
+                  ? "bg-(--primary) hover:bg-(--primary-hover)"
+                  : "cursor-not-allowed bg-(--border)"
+              }`}
+            >
+              Continue
+              <ChevronRight size={23} />
+            </button>
+
+            <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-(--text-secondary)">
+              <CircleExclamationPoint size={16} />
+              You can select only one service at a time
+            </p>
+          </section>
+        ) : (
+         <section className="mt-8">
+  <div className="border-l-4 border-(--primary) pl-4">
+    <h2 className="text-2xl font-bold text-(--text-primary)">
+      Choose a Service
+    </h2>
+    <p className="mt-1 text-sm text-(--text-secondary)">
+      Select a service to see how the booking process works.
+    </p>
+  </div>
+
+  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {store.services?.map((item) => {
+      const isPhoneCharging = item === "Phone Charging";
+
+      return (
+        <button
+          key={item}
+          type="button"
+          onClick={() => {
+            if (!storeId) return;
+
+            const metaPath = isPhoneCharging
+              ? "/customer/booking-meta/phon-charging-meta"
+              : "/customer/booking-meta/pick-me-later-meta";
+
+            router.push(
+              `${metaPath}?storeId=${encodeURIComponent(storeId)}`,
+            );
+          }}
+          className="flex min-h-[100px] w-full items-center gap-4 rounded-[22px] border border-(--border) bg-(--surface) p-4 text-left shadow-sm transition hover:border-(--primary)"
+        >
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
+            {isPhoneCharging ? (
+              <Zap size={39} />
+            ) : (
+              <CalendarClock size={39} />
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-bold text-(--text-primary) sm:text-lg">
+              {item}
+            </h3>
+
+            <p className="mt-1 text-sm leading-5 text-(--text-secondary)">
+              {isPhoneCharging
+                ? "Charge your phone while you relax"
+                : "Store now and collect later at your convenience"}
             </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {store.services?.map((item) => {
-              const isSelected = selectedService === item;
-              const isPhoneCharging = item === "Phone Charging";
+          <ChevronRight
+            size={24}
+            className="shrink-0 text-(--text-secondary)"
+          />
+        </button>
+      );
+    })}
+  </div>
 
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setSelectedService(item)}
-                  aria-pressed={isSelected}
-                  className={`flex min-h-[100px] w-full items-center gap-4 rounded-[22px] border bg-(--surface) p-4 text-left shadow-sm transition ${
-                    isSelected
-                      ? "border-2 border-(--primary)"
-                      : "border-(--border) hover:border-(--primary)"
-                  }`}
-                >
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
-                    {isPhoneCharging ? (
-                      <Zap size={39} />
-                    ) : (
-                      <CalendarClock size={39} />
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-bold text-(--text-primary) sm:text-lg">
-                      {item}
-                    </h3>
-
-                    <p className="mt-1 text-sm leading-5 text-(--text-secondary)">
-                      {isPhoneCharging
-                        ? "Charge your phone while you relax"
-                        : "Store now and collect later at your convenience"}
-                    </p>
-                  </div>
-
-                  {isSelected ? (
-                    <CircleCheck
-                      size={27}
-                      className="shrink-0 text-(--primary)"
-                    />
-                  ) : (
-                    <Circle
-                      size={27}
-                      className="shrink-0 text-(--text-secondary)"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleContinue}
-            disabled={!selectedService}
-            className={`mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full text-base font-bold text-white transition ${
-              selectedService
-                ? "bg-(--primary) hover:bg-(--primary-hover)"
-                : "cursor-not-allowed bg-(--border)"
-            }`}
-          >
-            Continue
-            <ChevronRight size={23} />
-          </button>
-
-          <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-(--text-secondary)">
-            <CircleExclamationPoint size={16} />
-            You can select only one service at a time
-          </p>
-        </section>
-        ) : (
-  <section className="mt-8 rounded-2xl border border-(--border) bg-(--surface) p-6 text-center shadow-sm">
-    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-(--surface-secondary) text-(--primary)">
-      <CircleExclamationPoint size={28} />
-    </div>
-
-    <h2 className="mt-4 text-lg font-bold text-(--text-primary)">
-      Please Scan the QR to book services
-    </h2>
-
-    <p className="mt-2 text-sm text-(--text-secondary)">
-      Scan this store's QR code to access its booking services.
+  <div className="mt-6 rounded-2xl border border-(--border) bg-(--surface) p-5 text-center">
+    <p className="text-sm text-(--text-secondary)">
+      To book a service, scan the store QR code at the shop.
     </p>
 
     <button
       type="button"
       onClick={() => router.push("/customer/qr-scanner")}
-      className="mt-5 rounded-full bg-(--primary) px-6 py-3 text-sm font-bold text-white transition hover:bg-(--primary-hover)"
+      className="mt-4 rounded-full bg-(--primary) px-6 py-3 text-sm font-bold text-white transition hover:bg-(--primary-hover)"
     >
       Scan QR Code
     </button>
-  </section>
-)}
-
+  </div>
+</section>
+        )}
 
         {/* Store Details Card */}
         <section className="mt-8 rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-sm sm:p-6">

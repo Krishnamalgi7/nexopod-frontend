@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Bell,
   LogOut,
@@ -166,13 +167,18 @@ export default function Navbar({ onLogout }: { onLogout: () => void }) {
   return (
     <header className="sticky top-4 z-40 mx-auto mt-4 w-[calc(100%-2rem)] max-w-7xl rounded-full border border-(--border) bg-(--navbar) shadow-sm backdrop-blur-md">
       <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
-        <Link href="/shopowner/dashboard" className="flex flex-col">
-          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary)">
-            Nexo<span className="text-(--primary)">Pod</span>
-          </h1>
-          <p className="-mt-1 text-xs font-medium text-(--text-secondary)">
-            Shop Owner Portal
-          </p>
+        <Link
+          href="/shopowner/dashboard"
+          className="flex min-w-0 shrink items-center"
+        >
+          <Image
+            src="/landingpagelogo.png"
+            alt="Nexopod Logo"
+            width={180}
+            height={70}
+            priority
+            className="h-auto w-[115px] object-contain sm:w-[160px]"
+          />
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-4">

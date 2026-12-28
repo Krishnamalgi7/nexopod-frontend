@@ -170,8 +170,8 @@ export default function UserHomePage() {
       },
       {
         enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 120000,
+        timeout: 20000,
+        maximumAge: 0,
       },
     );
   }, []);

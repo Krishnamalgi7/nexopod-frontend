@@ -16,7 +16,7 @@ export default function CustomerLayout({
   return (
     <CustomerThemeProvider>
       <div className="min-h-screen bg-(--background) text-(--text-primary)">
-                <div className={isHome ? "block" : "hidden"}>
+        <div className={isHome ? "block" : "hidden"}>
           <CustomerHomeContent />
         </div>
 

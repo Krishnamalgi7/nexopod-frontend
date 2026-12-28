@@ -98,7 +98,7 @@ export default function ServiceGuide({ storeId, service, steps, notes, icons }: 
       <div className="mx-auto max-w-6xl space-y-5">
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-4 text-center text-sm text-amber-900">
           <p className="font-semibold">
-            Follow the steps below to understand how {service} works. To make an
+            To make an
             actual booking, you must be physically present at the store and scan
             the QR code displayed there.
           </p>

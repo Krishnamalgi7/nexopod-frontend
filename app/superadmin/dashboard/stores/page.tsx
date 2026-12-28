@@ -42,6 +42,7 @@ import useClickOutside from "@/hooks/common/useClickOutside";
 import Toast, { type ToastType } from "@/components/common/Toast";
 import LoadingState from "@/components/common/LoadingState";
 import SearchBar from "@/components/common/SearchBar";
+import Time12HourPicker from "@/components/common/Time12HourPicker";
 
 type DayKey =
   | "monday"
@@ -1246,6 +1247,14 @@ export default function StoresPage() {
                       />
                     </div>
 
+                    <p className="mt-2 text-xs leading-relaxed text-(--text-secondary)">
+                      <strong>How to copy the location link:</strong> Open the
+                      store location in Google Maps using a browser, then copy
+                      the full URL from the browser's address bar and paste it
+                      here. Please avoid using the short link shared directly
+                      from the Google Maps mobile app.
+                    </p>
+
                     <p className="mt-2 text-xs">
                       {coordinateLoading ? (
                         <span className="text-(--text-secondary)">
@@ -1457,32 +1466,20 @@ export default function StoresPage() {
                               {label}
                             </span>
 
-                            <input
-                              type="time"
+                            <Time12HourPicker
                               value={timing.openTime || ""}
                               disabled={timing.isClosed}
-                              onChange={(e) =>
-                                updateEditDayTiming(
-                                  key,
-                                  "openTime",
-                                  e.target.value,
-                                )
+                              onChange={(value) =>
+                                updateEditDayTiming(key, "openTime", value)
                               }
-                              className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:bg-gray-100 disabled:opacity-50"
                             />
 
-                            <input
-                              type="time"
+                            <Time12HourPicker
                               value={timing.closeTime || ""}
                               disabled={timing.isClosed}
-                              onChange={(e) =>
-                                updateEditDayTiming(
-                                  key,
-                                  "closeTime",
-                                  e.target.value,
-                                )
+                              onChange={(value) =>
+                                updateEditDayTiming(key, "closeTime", value)
                               }
-                              className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:bg-gray-100 disabled:opacity-50"
                             />
 
                             <button

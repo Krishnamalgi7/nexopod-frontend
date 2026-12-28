@@ -234,7 +234,7 @@ function CustomTimePicker({
           </button>
 
           {openPicker === "minute" && (
-            <div className="absolute bottom-full right-0 z-50 mb-2 max-h-52 w-full overflow-y-auto rounded-xl border border-(--border) bg-(--surface) p-1 shadow-xl">
+            <div className="absolute bottom-full right-0 z-50 mb-2 max-h-40 w-full overflow-y-auto overscroll-contain rounded-xl border border-(--border) bg-(--surface) p-1 shadow-xl touch-pan-y">
               {availableMinutes.map((minute) => (
                 <button
                   key={minute}
@@ -243,7 +243,7 @@ function CustomTimePicker({
                     updateTime(hourValue, minute);
                     setOpenPicker(null);
                   }}
-                  className={`w-full rounded-lg px-3 py-2.5 text-center text-sm font-semibold transition ${
+                  className={`w-full rounded-lg px-3 py-2 text-center text-sm font-semibold transition ${
                     minute === minuteValue
                       ? "bg-(--primary) text-white"
                       : "text-(--text-primary) hover:bg-(--surface-secondary)"

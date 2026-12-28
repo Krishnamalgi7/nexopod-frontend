@@ -28,6 +28,7 @@ import ImageWithFallback from "@/components/common/ImageWithFallback";
 import Toast, { type ToastType } from "@/components/common/Toast";
 import { createPortal } from "react-dom";
 import LoadingState from "@/components/common/LoadingState";
+import Time12HourPicker from "@/components/common/Time12HourPicker";
 
 type DayKey =
   | "monday"
@@ -334,22 +335,22 @@ export default function AddStorePage() {
     const longitudeValue = Number(longitude);
 
     if (coordinateLoading) {
-  setToast({
-    type: "warning",
-    title: "Please wait",
-    message: "Coordinates are still being fetched from Google Maps.",
-  });
-  return;
-}
+      setToast({
+        type: "warning",
+        title: "Please wait",
+        message: "Coordinates are still being fetched from Google Maps.",
+      });
+      return;
+    }
 
-if (coordinateError) {
-  setToast({
-    type: "warning",
-    title: "Location could not be resolved",
-    message: coordinateError,
-  });
-  return;
-}
+    if (coordinateError) {
+      setToast({
+        type: "warning",
+        title: "Location could not be resolved",
+        message: coordinateError,
+      });
+      return;
+    }
 
     if (
       !latitude.trim() ||
@@ -681,6 +682,14 @@ if (coordinateError) {
                     className="w-full bg-transparent px-3 py-3 text-sm text-(--text-primary) outline-none"
                   />
                 </div>
+
+                <p className="mt-2 text-xs leading-relaxed text-(--text-secondary)">
+                  <strong>How to copy the location link:</strong> Open the store
+                  location in Google Maps using a browser, then copy the full
+                  URL from the browser's address bar and paste it here. Please
+                  avoid using the short link shared directly from the Google
+                  Maps mobile app.
+                </p>
               </div>
 
               {/* Store Coordinates */}
@@ -892,24 +901,20 @@ if (coordinateError) {
                           {label}
                         </span>
 
-                        <input
-                          type="time"
+                        <Time12HourPicker
                           value={timing.openTime}
                           disabled={timing.isClosed}
-                          onChange={(e) =>
-                            updateDayTiming(key, "openTime", e.target.value)
+                          onChange={(value) =>
+                            updateDayTiming(key, "openTime", value)
                           }
-                          className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:border-(--surface-secondary) disabled:opacity-50"
                         />
 
-                        <input
-                          type="time"
+                        <Time12HourPicker
                           value={timing.closeTime}
                           disabled={timing.isClosed}
-                          onChange={(e) =>
-                            updateDayTiming(key, "closeTime", e.target.value)
+                          onChange={(value) =>
+                            updateDayTiming(key, "closeTime", value)
                           }
-                          className="w-full rounded-lg border border-(--border) bg-(--surface) px-2 py-2 text-xs text-(--text-primary) outline-none focus:border-(--primary) disabled:bg-gray-100 disabled:opacity-50"
                         />
 
                         <button

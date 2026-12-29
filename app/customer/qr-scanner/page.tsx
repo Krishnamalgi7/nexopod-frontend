@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -13,7 +13,7 @@ import {
 import API_BASE_URL from "@/services/common/api";
 import LoadingState from "@/components/common/LoadingState";
 
-export default function CustomerQRScannerPage() {
+function CustomerQRScannerContent() {
   const router = useRouter();
 const searchParams = useSearchParams();
 const selectedService = searchParams.get("service");
@@ -303,11 +303,25 @@ const selectedService = searchParams.get("service");
           )}
         </section>
 
-        <p className="mt-5 text-center text-xs leading-5 text-(--text-secondary)">
+                <p className="mt-5 text-center text-xs leading-5 text-(--text-secondary)">
           Camera access is required to scan the store QR code. Allow camera
           permission when your browser asks.
         </p>
       </div>
     </main>
+  );
+}
+
+export default function CustomerQRScannerPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-(--background)">
+          <LoadingState size={50} />
+        </main>
+      }
+    >
+      <CustomerQRScannerContent />
+    </Suspense>
   );
 }

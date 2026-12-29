@@ -15,6 +15,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
+import SupportPopup from "@/components/customer/SupportPopup";
 
 const features = [
   {
@@ -277,6 +278,7 @@ export default function HomePage() {
 
 
 
+      <SupportPopup />
 
     </main>
   );

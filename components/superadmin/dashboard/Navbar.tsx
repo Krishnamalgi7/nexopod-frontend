@@ -23,6 +23,7 @@ import {
   Sun,
   Menu,
   X,
+  LifeBuoy,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useSuperAdminTheme } from "@/components/superadmin/dashboard/SuperAdminThemeProvider";
@@ -31,6 +32,7 @@ import {
   markStoreProfileNotificationRead,
   type StoreProfileNotification,
 } from "@/services/superadmin/notificationService";
+import { getSupportStatus } from "@/services/common/supportService";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -46,7 +48,25 @@ export default function Navbar() {
   >([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationLoading, setNotificationLoading] = useState(false);
-  const [notificationError, setNotificationError] = useState("");
+    const [notificationError, setNotificationError] = useState("");
+  const [supportEnabled, setSupportEnabled] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getSupportStatus()
+      .then((enabled) => {
+        if (isMounted) setSupportEnabled(enabled);
+      })
+      .catch(() => {
+        if (isMounted) setSupportEnabled(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const closeProfile = () => setProfileOpen(false);
 
   const profileRef = useClickOutside<HTMLDivElement>(closeProfile);
@@ -218,7 +238,7 @@ export default function Navbar() {
             <span>Add Store</span>
           </Link>
 
-          <Link
+                    <Link
             href="/superadmin/dashboard/stores"
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
               isStoresActive
@@ -229,6 +249,20 @@ export default function Navbar() {
             <MapPinned size={17} />
             <span>Edit Stores</span>
           </Link>
+
+          {supportEnabled && (
+            <Link
+              href="/superadmin/dashboard/support"
+              className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition ${
+                pathname.startsWith("/superadmin/dashboard/support")
+                  ? "bg-(--primary) text-white"
+                  : "text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--primary-hover)"
+              }`}
+            >
+              <LifeBuoy size={17} />
+              <span>Support</span>
+            </Link>
+          )}
 
           {/* <Link
             href="/superadmin/dashboard/store-requests"
@@ -526,7 +560,7 @@ export default function Navbar() {
                 Add Stores
               </Link>
 
-              <Link
+                            <Link
                 href="/superadmin/dashboard/stores"
                 onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
@@ -538,6 +572,21 @@ export default function Navbar() {
                 <MapPinned size={19} />
                 Edit Stores
               </Link>
+
+              {supportEnabled && (
+                <Link
+                  href="/superadmin/dashboard/support"
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${
+                    pathname.startsWith("/superadmin/dashboard/support")
+                      ? "bg-(--primary) text-white"
+                      : "text-(--text-primary) hover:bg-(--surface-secondary)"
+                  }`}
+                >
+                  <LifeBuoy size={19} />
+                  Support
+                </Link>
+              )}
 
               {/* <Link
                 href="/superadmin/dashboard/store-requests"

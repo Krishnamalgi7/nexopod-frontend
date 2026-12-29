@@ -13,6 +13,14 @@ interface StoreItem {
   address?: string;
   addressLink?: string;
   services: string[];
+  weeklyTimings?: Record<
+    string,
+    {
+      isClosed: boolean;
+      openTime?: string;
+      closeTime?: string;
+    }
+  >;
   image?: unknown;
   images?: unknown[];
   location?: {
@@ -40,6 +48,23 @@ const MAP_STYLES = {
     "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/169f21ed-ea37-43ed-aa7c-01d1e09b9a18/Nexo%20style%20white",
   dark: "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/169f21ed-ea37-43ed-aa7c-01d1e09b9a18/Nexo%20style%20Dark",
 };
+
+function getStoreOpenStatus(
+  weeklyTimings?: StoreItem["weeklyTimings"],
+): boolean | null {
+  if (!weeklyTimings) return null;
+
+  const today = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
+  })
+    .format(new Date())
+    .toLowerCase();
+
+  const timing = weeklyTimings[today];
+
+  return timing ? !timing.isClosed : null;
+}
 
 async function getCleanMapStyle(styleUrl: string, apiKey: string) {
   const url = new URL(styleUrl);
@@ -447,7 +472,31 @@ export default function OlaStoreMap({
           servicesText.className =
             "mt-0.5 truncate text-[9px] font-medium text-teal-700";
 
-          information.append(storeName, distanceText, servicesText);
+          const statusText = document.createElement("p");
+          const isOpen = getStoreOpenStatus(store.weeklyTimings);
+
+          statusText.textContent =
+            isOpen === null
+              ? "Hours unavailable"
+              : isOpen
+                ? "● Open"
+                : "● Closed";
+
+          statusText.style.fontSize = "10px";
+          statusText.style.fontWeight = "700";
+          statusText.style.color =
+            isOpen === null
+              ? "#6B7280"
+              : isOpen
+                ? "#059669"
+                : "#DC2626";
+
+          information.append(
+            storeName,
+            statusText,
+            distanceText,
+            servicesText,
+          );
 
           // Right chevron.
           const chevron = document.createElement("span");

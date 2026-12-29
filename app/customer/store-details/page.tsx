@@ -48,6 +48,48 @@ interface StoreImage {
   secure_url?: string;
 }
 
+function parseStoreTime(value?: string): number | null {
+  if (!value) return null;
+
+  const match = value.trim().match(
+    /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i,
+  );
+
+  if (!match) return null;
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const period = match[3]?.toUpperCase();
+
+  if (hours > 23 || minutes > 59) return null;
+
+  if (period) {
+    if (hours < 1 || hours > 12) return null;
+    hours = (hours % 12) + (period === "PM" ? 12 : 0);
+  }
+
+  return hours * 60 + minutes;
+}
+
+function getStoreOpenStatus(
+  weeklyTimings?: StoreItem["weeklyTimings"],
+): boolean | null {
+  if (!weeklyTimings) return null;
+
+  const today = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
+  })
+    .format(new Date())
+    .toLowerCase();
+
+  const todayTiming = weeklyTimings[today];
+
+  if (!todayTiming) return null;
+
+  return !todayTiming.isClosed;
+}
+
 interface StoreItem {
   _id: string;
   name: string;
@@ -88,6 +130,15 @@ function StoreDetailsContent() {
   const [store, setStore] = useState<StoreItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+const [currentTime, setCurrentTime] = useState(() => new Date());
+
+useEffect(() => {
+  const timer = window.setInterval(() => {
+    setCurrentTime(new Date());
+  }, 30000);
+
+  return () => window.clearInterval(timer);
+}, []);
 
   const [activeImage, setActiveImage] = useState(0);
   const [scheduleVisible, setScheduleVisible] = useState(false);
@@ -139,21 +190,20 @@ function StoreDetailsContent() {
     };
   }, [storeId]);
 
-  const todayWeekday = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: "Asia/Kolkata",
-  })
-    .format(new Date())
-    .toLowerCase();
+    const storeOpenStatus = store
+  ? (() => {
+      const today = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        timeZone: "Asia/Kolkata",
+      })
+        .format(new Date())
+        .toLowerCase();
 
-  const todayTiming = store?.weeklyTimings?.[todayWeekday];
+      const timing = store.weeklyTimings?.[today];
 
-  const isStoreClosedToday =
-    !!store &&
-    (!todayTiming ||
-      todayTiming.isClosed ||
-      !todayTiming.openTime ||
-      !todayTiming.closeTime);
+      return timing ? !timing.isClosed : null;
+    })()
+  : null;
 
   const storeImages = store
     ? [store.image, ...(store.images || [])]
@@ -220,13 +270,41 @@ function StoreDetailsContent() {
             <ArrowLeft size={23} />
           </button>
 
-          <div>
-            <h1 className="text-2xl font-bold text-(--text-primary) sm:text-3xl">
-              Store Details
-            </h1>
-            <p className="mt-1 text-sm text-(--text-secondary) sm:text-base">
-              View store info and choose a service
-            </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-(--surface-secondary) text-(--primary)">
+                <Store size={30} />
+              </div>
+
+              <h2 className="text-xl font-extrabold text-(--text-primary) sm:text-2xl">
+                Store Details
+              </h2>
+            </div>
+
+            <span
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold ${
+                storeOpenStatus === true
+                  ? "bg-emerald-500/10 text-emerald-600"
+                  : storeOpenStatus === false
+                    ? "bg-red-500/10 text-red-600"
+                    : "bg-gray-500/10 text-gray-500"
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  storeOpenStatus === true
+                    ? "bg-emerald-500"
+                    : storeOpenStatus === false
+                      ? "bg-red-500"
+                      : "bg-gray-500"
+                }`}
+              />
+              {storeOpenStatus === true
+                ? "Open"
+                : storeOpenStatus === false
+                  ? "Closed"
+                  : "Hours unavailable"}
+            </span>
           </div>
         </header>
 
@@ -314,24 +392,6 @@ function StoreDetailsContent() {
             <ExternalLink size={16} />
           </button>
         </div>
-
-        {isStoreClosedToday && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#F2D3A0] bg-[#FFF8E8] p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FCECCF] text-[#B7791F]">
-              <Clock size={20} />
-            </div>
-
-            <div>
-              <p className="text-sm font-bold text-[#946117]">
-                This store is closed today.
-              </p>
-              <p className="mt-1 text-xs leading-5 text-[#9A752F]">
-                This store is closed today. Please check the weekly schedule for
-                operating hours.
-              </p>
-            </div>
-          </div>
-        )}
 
         {/* Choose a Service */}
         {isQrEntry ? (

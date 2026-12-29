@@ -55,6 +55,7 @@ function PhoneChargingGuide() {
     <ServiceGuide
       storeId={storeId}
       service="Phone Charging"
+      prices={prices}
       icons={[
         QrCode,
         CalendarDays,

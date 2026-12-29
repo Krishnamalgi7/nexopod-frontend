@@ -148,7 +148,7 @@ export default function OlaStoreMap({
           style: currentMapStyle,
           container: mapContainerRef.current,
           center,
-          zoom: 13.5,
+          zoom: 15,
         });
 
         if (cancelled) {
@@ -552,7 +552,7 @@ export default function OlaStoreMap({
 
           if (searchedCoordinates.length === 1) {
             mapRef.current.setCenter(searchedCoordinates[0]);
-            mapRef.current.setZoom(15);
+            mapRef.current.setZoom(14);
           } else if (searchedCoordinates.length > 1) {
             const bounds = searchedCoordinates.reduce(
               (bounds, coordinates) => bounds.extend(coordinates),
@@ -564,7 +564,7 @@ export default function OlaStoreMap({
 
             mapRef.current.fitBounds(bounds, {
               padding: 60,
-              maxZoom: 15,
+              maxZoom: 14,
               duration: 800,
             });
           }
@@ -572,11 +572,11 @@ export default function OlaStoreMap({
 
         // Return to the customer's location when search is cleared.
         else if (customerLocation) {
-          mapRef.current.setCenter([
-            customerLocation.longitude,
-            customerLocation.latitude,
-          ]);
-          mapRef.current.setZoom(13);
+          mapRef.current.easeTo({
+            center: [customerLocation.longitude, customerLocation.latitude],
+            zoom: 14.5,
+            duration: 800,
+          });
         }
       } catch (error) {
         console.error("Unable to add store markers:", error);

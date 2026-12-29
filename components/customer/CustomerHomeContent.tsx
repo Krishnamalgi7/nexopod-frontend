@@ -7,14 +7,17 @@ import {
   ChevronRight,
   MapPin,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   X,
+  ExternalLink,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import SearchBar from "@/components/common/SearchBar";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import Navbar from "@/components/customer/Navbar";
 import OlaStoreMap from "@/components/customer/OlaStoreMap";
+import useClickOutside from "@/hooks/common/useClickOutside";
 
 interface StoreItem {
   _id: string;
@@ -131,6 +134,16 @@ export default function UserHomePage() {
   } | null>(null);
 
   const [customerLocality, setCustomerLocality] = useState("Bengaluru");
+  const [areaSearchOpen, setAreaSearchOpen] = useState(false);
+  const [areaSearchQuery, setAreaSearchQuery] = useState("");
+  const [searchedArea, setSearchedArea] = useState("");
+  const [areaStores, setAreaStores] = useState<StoreItem[]>([]);
+  const [areaSearchLoading, setAreaSearchLoading] = useState(false);
+  const areaSearchRef = useClickOutside<HTMLDivElement>(() => {
+    if (areaSearchOpen) {
+      setAreaSearchOpen(false);
+    }
+  });
 
   const [locationResolved, setLocationResolved] = useState(false);
   const [showLocationPermissionPopup, setShowLocationPermissionPopup] =
@@ -404,6 +417,71 @@ export default function UserHomePage() {
     };
   }, [searchQuery, selectedService, currentPage]);
 
+  // Search stores around the separately selected area.
+  useEffect(() => {
+    const area = searchedArea.trim();
+
+    if (!area || searchQuery.trim()) {
+      setAreaSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(async () => {
+      setAreaSearchLoading(true);
+
+      try {
+        const params = new URLSearchParams({
+          search: area,
+          service: selectedService === "All Services" ? "all" : selectedService,
+          page: String(currentPage),
+          limit: "10",
+        });
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/public/stores?${params.toString()}`,
+          { signal: controller.signal },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to search this area.");
+        }
+
+        setAreaStores(result.data || []);
+        setPagination(result.pagination || null);
+      } catch (error) {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error("Area store search failed:", error);
+          setAreaStores([]);
+          setPagination(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setAreaSearchLoading(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchedArea, searchQuery, selectedService, currentPage]);
+
+  useEffect(() => {
+    const query = areaSearchQuery.trim();
+
+    const timer = window.setTimeout(() => {
+      setSearchedArea(query);
+      setCurrentPage(1);
+    }, 400);
+
+    return () => window.clearTimeout(timer);
+  }, [areaSearchQuery]);
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % carouselImages.length);
@@ -412,7 +490,11 @@ export default function UserHomePage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const filteredStores = searchQuery.trim() ? stores : nearbyStores;
+  const filteredStores = searchQuery.trim()
+    ? stores
+    : searchedArea.trim()
+      ? areaStores
+      : nearbyStores;
 
   const goToAllStores = () => {
     router.push("/customer/all-stores");
@@ -454,17 +536,161 @@ export default function UserHomePage() {
                 <span className="text-[#19e3d0]">NexonPod</span>
               </h1>
 
-              <p className="mt-2 flex items-center gap-2 text-sm font-medium text-white/90 sm:text-base">
+              <div
+                ref={areaSearchRef}
+                className="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-white/90 sm:text-base"
+              >
                 <MapPin size={18} className="shrink-0 text-[#19e3d0]" />
 
-                <span>Your current location :</span>
+                <span>
+                  {searchedArea
+                    ? "Showing stores near:"
+                    : "Your current location:"}
+                </span>
 
-                {customerLocality && (
-                  <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-[#006c6b] shadow-sm sm:text-sm">
-                    {customerLocality}
-                  </span>
+                {!areaSearchOpen ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAreaSearchQuery(searchedArea);
+                        setAreaSearchOpen(true);
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#006c6b] shadow-sm transition hover:bg-gray-100 sm:text-sm"
+                    >
+                      {searchedArea || customerLocality}
+                      <span aria-hidden="true">⌄</span>
+                    </button>
+
+                    {searchedArea && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchedArea("");
+                          setAreaSearchQuery("");
+                          setAreaStores([]);
+                          setAreaSearchOpen(false);
+                          setCurrentPage(1);
+                        }}
+                        aria-label="Reset area search and return to my location"
+                        title="Back to my location"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
+                      >
+                        <RotateCcw size={16} />
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="w-full max-w-sm space-y-2">
+                    <div className="relative w-full min-w-0 max-w-[220px] sm:max-w-[280px] md:max-w-[320px]">
+                      {/* Area input */}
+                      <div className="relative flex items-center">
+                        <Search
+                          size={14}
+                          className="pointer-events-none absolute left-3 text-gray-400"
+                        />
+
+                        <input
+                          autoFocus
+                          type="text"
+                          value={areaSearchQuery}
+                          onChange={(event) =>
+                            setAreaSearchQuery(event.target.value)
+                          }
+                          placeholder="Enter area, e.g. Jayanagar"
+                          className="h-8 w-full rounded-full border border-white/30 bg-white py-1 pl-8 pr-9 text-xs text-gray-900 shadow-sm outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-[#19e3d0] sm:h-9 sm:pl-9 sm:pr-10 sm:text-sm"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAreaSearchQuery("");
+                            setSearchedArea("");
+                            setAreaStores([]);
+                            setCurrentPage(1);
+                            setAreaSearchOpen(false);
+                          }}
+                          aria-label="Clear area search"
+                          className="absolute right-1.5 flex h-7 w-7 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 sm:right-2"
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
+
+                      {/* Autocomplete dropdown directly below the area input */}
+                      {areaSearchQuery.trim().length > 0 && (
+                        <div className="absolute left-0 right-0 top-full z-[100] mt-2 max-h-64 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 text-gray-900 shadow-2xl">
+                          <p className="px-3 py-2 text-xs font-semibold text-gray-500">
+                            {areaSearchLoading
+                              ? "Finding nearby shops..."
+                              : `${areaStores.length} nearby shops`}
+                          </p>
+
+                          {areaSearchLoading ? (
+                            <div className="px-3 py-5 text-center text-sm text-gray-500">
+                              Searching nearby shops...
+                            </div>
+                          ) : areaStores.length > 0 ? (
+                            <div className="space-y-1">
+                              {areaStores.map((store) => (
+                                <div
+                                  key={store._id}
+                                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100"
+                                >
+                                  {/* Shop name and address */}
+                                  <button
+                                    type="button"
+                                    onClick={() => goToStoreDetails(store._id)}
+                                    className="min-w-0 flex-1 text-left"
+                                  >
+                                    <p className="truncate text-sm font-semibold text-gray-800">
+                                      {store.name}
+                                    </p>
+
+                                    {store.address && (
+                                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                                        {store.address}
+                                      </p>
+                                    )}
+                                  </button>
+
+                                  {/* Open directions in Google Maps */}
+                                  {(store.location?.coordinates ||
+                                    store.address) && (
+                                    <a
+                                      href={
+                                        store.location?.coordinates
+                                          ? `https://www.google.com/maps/dir/?api=1&destination=${store.location.coordinates[1]},${store.location.coordinates[0]}`
+                                          : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(store.address || "")}`
+                                      }
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label={`Get directions to ${store.name}`}
+                                      title="Get directions"
+                                      onClick={(event) =>
+                                        event.stopPropagation()
+                                      }
+                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#009D87] transition hover:bg-[#009D87]/10"
+                                    >
+                                      <ExternalLink size={18} />
+                                    </a>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            searchedArea.trim() && (
+                              <p className="px-3 py-4 text-center text-sm text-gray-500">
+                                No nearby shops found in this area.
+                              </p>
+                            )
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 )}
-              </p>
+              </div>
             </div>
 
             {/* Search and filters */}
@@ -475,7 +701,7 @@ export default function UserHomePage() {
                   setSearchQuery(value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search by store name, area, street or PIN code..."
+                placeholder="Search by store name or PIN code..."
                 inputType="text"
                 iconSize={21}
                 iconPosition="inline"
@@ -527,7 +753,7 @@ export default function UserHomePage() {
           <OlaStoreMap
             stores={filteredStores}
             customerLocation={customerLocation}
-            searchActive={Boolean(searchQuery.trim())}
+            searchActive={Boolean(searchQuery.trim() || searchedArea.trim())}
           />
         ) : (
           <section className="relative z-0 overflow-hidden rounded-none border-0 bg-transparent">
@@ -615,7 +841,13 @@ export default function UserHomePage() {
 
           {/* All stores remain visible */}
           <div className="flex flex-col gap-3 pb-3">
-            {(searchQuery.trim() ? searchLoading : storesLoading) ? (
+            {(
+              searchQuery.trim()
+                ? searchLoading
+                : searchedArea.trim()
+                  ? areaSearchLoading
+                  : storesLoading
+            ) ? (
               <div className="space-y-3">
                 {[1, 2].map((item) => (
                   <div

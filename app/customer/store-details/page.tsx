@@ -15,7 +15,7 @@ import {
   CircleCheck,
   Circle,
   X,
-  LoaderCircle,
+
   Phone,
   Store,
   CircleExclamationPoint,

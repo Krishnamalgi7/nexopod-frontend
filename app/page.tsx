@@ -72,15 +72,15 @@ export default function HomePage() {
       {/* Header */}
       <header className="relative z-10 mx-auto mb-0 flex w-full max-w-[1440px] flex-row items-center justify-between gap-3 px-5 py-4 sm:px-10 lg:px-16">
         <Link href="/" className="flex items-center">
-  <Image
-    src="/landingpagelogo.png"
-    alt="Nexopod Logo"
-    width={260}
-    height={100}
-    priority
-    className="h-auto w-[190px] object-contain sm:w-[230px] lg:w-[260px]"
-  />
-</Link>
+          <Image
+            src="/landingpagelogo.png"
+            alt="Nexopod Logo"
+            width={260}
+            height={100}
+            priority
+            className="h-auto w-[190px] object-contain sm:w-[230px] lg:w-[260px]"
+          />
+        </Link>
 
         <button
           type="button"
@@ -183,24 +183,101 @@ export default function HomePage() {
         })}
       </section>
 
-      {/* Login options */}
-      <footer className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-center gap-3 px-6 pb-10 sm:px-10 lg:px-16 mt-12">
-        <Link
-          href="/shopowner/login"
-          className="inline-flex items-center justify-center gap-2 rounded-full border border-(--primary) px-5 py-3 text-sm font-bold text-(--primary) transition hover:bg-(--surface-secondary) sm:px-7"
-        >
-          <Store size={19} />
-          Login as Shop Owner
-        </Link>
 
-        <Link
-          href="/superadmin/login"
-          className="inline-flex items-center justify-center gap-2 rounded-full border border-(--primary) px-5 py-3 text-sm font-bold text-(--primary) transition hover:bg-(--surface-secondary) sm:px-7"
-        >
-          <ShieldCheck size={19} />
-          Login as Admin
-        </Link>
+     
+     
+      {/* Landing Page Footer */}
+      <footer className="relative z-10 mt-0 overflow-hidden bg-[#073F43] text-white">
+        <div className="mx-auto w-full max-w-[1440px] px-6 py-5 sm:px-10 lg:px-16">
+
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+
+            {/* Brand section */}
+            <div className="max-w-xl">
+              <div className="inline-flex rounded-xl bg-white px-3 py-2">
+                <Link href="/">
+                  <Image
+                    src="/landingpagelogo.png"
+                    alt="NexonPod"
+                    width={180}
+                    height={65}
+                    className="h-auto w-[145px] object-contain"
+                  />
+                </Link>
+              </div>
+
+              <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+                Convenience at your fingertips.
+              </h2>
+
+              <p className="mt-3 max-w-md text-sm leading-7 text-white/70">
+                Discover nearby stores, explore available services,
+                and book appointments with ease through NexonPod.
+              </p>
+            </div>
+
+            {/* Account section */}
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5 lg:min-w-[390px]">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-200">
+                Account access
+              </p>
+
+              <h3 className="mt-2 text-xl font-bold">
+                Welcome back
+              </h3>
+
+              <p className="mt-1 text-sm text-white/65">
+                Sign in to manage your account.
+              </p>
+
+              <div className="mt-4 flex flex-col gap-2">
+                <Link
+                  href="/shopowner/login"
+                  className="flex items-center justify-between rounded-xl bg-[#10A69B] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0D9488]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Store size={18} />
+                    Shop Owner Login
+                  </span>
+                  <ArrowRight size={18} />
+                </Link>
+
+                <Link
+                  href="/superadmin/login"
+                  className="flex items-center justify-between rounded-xl border border-white/20 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  <span className="flex items-center gap-2">
+                    <ShieldCheck size={18} />
+                    Admin Login
+                  </span>
+                  <ArrowRight size={18} />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer bottom */}
+          <div className="mt-7 flex flex-col gap-4 border-t border-white/15 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 NexonPod. All rights reserved.</p>
+
+            <p>
+              Location data ©{" "}
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/80 underline underline-offset-2 hover:text-white"
+              >
+                OpenStreetMap contributors
+              </a>
+            </p>
+          </div>
+        </div>
       </footer>
+
+
+
+
     </main>
   );
 }

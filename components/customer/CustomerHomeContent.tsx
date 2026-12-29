@@ -691,6 +691,7 @@ export default function UserHomePage() {
                   </div>
                 )}
               </div>
+
             </div>
 
             {/* Search and filters */}

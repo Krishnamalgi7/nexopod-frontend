@@ -1,16 +1,45 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import Image from "next/image";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
   ScanQrCode,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Navigation,
+  Phone,
+  Clock3,
+  Grid2X2,
 } from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import LoadingState from "@/components/common/LoadingState";
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
+
+const isStoreQrTokenValid = (token: string | null) => {
+  if (!token) return false;
+
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return false;
+
+    const normalizedPayload = payload
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const decoded = JSON.parse(
+      atob(normalizedPayload.padEnd(Math.ceil(normalizedPayload.length / 4) * 4, "=")),
+    );
+
+    return typeof decoded.exp === "number" && decoded.exp > Date.now() / 1000;
+  } catch {
+    return false;
+  }
+};
 
 function PickerVerificationForm() {
   const router = useRouter();
@@ -26,7 +55,7 @@ function PickerVerificationForm() {
     name: string;
     address?: string;
     addressLink?: string;
-        contactNumber?: string;
+    contactNumber?: string;
     timings?: string;
     isOpen?: boolean;
     currentDay?: string;
@@ -52,20 +81,48 @@ function PickerVerificationForm() {
   const [storeLoading, setStoreLoading] = useState(true);
   const [storeError, setStoreError] = useState("");
   const [qrAuthorized, setQrAuthorized] = useState(false);
+  const [verificationModalOpen, setVerificationModalOpen] = useState(false);
   const [scheduleVisible, setScheduleVisible] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
-    if (!storeDetails?._id) return;
-
-    const authorizedToken = sessionStorage.getItem("storeQrAuthorizationToken");
+        const authorizedToken = sessionStorage.getItem("storeQrAuthorizationToken");
     const authorizedStoreId = sessionStorage.getItem(
       "storeQrAuthorizedStoreId",
     );
-
-    setQrAuthorized(
-      Boolean(authorizedToken && authorizedStoreId === storeDetails._id),
+    const tokenIsValid = isStoreQrTokenValid(authorizedToken);
+    const authorizationContext = sessionStorage.getItem(
+      "storeQrAuthorizationContext",
     );
-  }, [storeDetails]);
+    const contextMatches = token
+      ? authorizationContext === `picker:${token}`
+      : bookingReference
+        ? authorizationContext === `customer:${bookingReference}`
+        : true;
+
+    // Normal customer flow: validate the previously scanned Store QR.
+    if (storeId && !token && !bookingReference) {
+      const isAuthorized = Boolean(
+  tokenIsValid && authorizedStoreId === storeId,
+);
+
+      setQrAuthorized(isAuthorized);
+      setVerificationModalOpen(isAuthorized);
+      return;
+    }
+
+    // Direct-link flow: validate authorization against the resolved store.
+    if (storeDetails?._id) {
+            const isAuthorized = Boolean(
+        tokenIsValid &&
+          authorizedStoreId === storeDetails._id &&
+          contextMatches,
+      );
+
+      setQrAuthorized(isAuthorized);
+      setVerificationModalOpen(isAuthorized);
+    }
+  }, [storeDetails, storeId, token, bookingReference]);
 
   useEffect(() => {
     const resolveStore = async () => {
@@ -104,6 +161,11 @@ function PickerVerificationForm() {
 
     if (token || bookingReference) {
       resolveStore();
+    } else if (storeId) {
+      // Normal customer flow: store QR authorization is already completed.
+      setStoreDetails(null);
+      setStoreError("");
+      setStoreLoading(false);
     } else {
       setStoreError("Invalid pickup link.");
       setStoreLoading(false);
@@ -112,6 +174,7 @@ function PickerVerificationForm() {
 
   const [pickerPhone, setPickerPhone] = useState("");
   const [pin, setPin] = useState("");
+  const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -129,6 +192,17 @@ function PickerVerificationForm() {
 
     setLoading(true);
     setError("");
+
+    const verifiedStoreId =
+      storeDetails?._id ||
+      storeId ||
+      sessionStorage.getItem("storeQrAuthorizedStoreId");
+
+    if (!verifiedStoreId) {
+      setError("Store ID is missing. Please scan the correct Store QR code again.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const verificationUrl = isCustomer
@@ -152,7 +226,7 @@ function PickerVerificationForm() {
             ? { bookingReference, customerPhone: pickerPhone }
             : { pickerPhone }),
           pin,
-          storeId: storeDetails?._id || storeId,
+          storeId: verifiedStoreId,
         }),
       });
 
@@ -162,7 +236,7 @@ function PickerVerificationForm() {
         throw new Error(result.message || "Unable to verify pickup.");
       }
 
-      const {
+            const {
         sessionToken,
         bookingId,
         items,
@@ -177,6 +251,7 @@ function PickerVerificationForm() {
         result.data.collectorType || (isCustomer ? "customer" : "picker"),
       );
       sessionStorage.setItem("pickMeLaterBookingId", bookingId);
+      sessionStorage.setItem("pickMeLaterStoreId", verifiedStoreId);
       sessionStorage.setItem("pickMeLaterItems", JSON.stringify(items || []));
       sessionStorage.setItem(
         "pickMeLaterItemPhotos",
@@ -207,11 +282,37 @@ function PickerVerificationForm() {
     }
   };
 
+  const storeImages = [
+    storeDetails?.image,
+    ...(storeDetails?.images || []),
+  ].filter((image): image is { type: string; path: string } =>
+    Boolean(image?.path),
+  );
+
+  const showPreviousImage = () => {
+    setActiveImageIndex((current) =>
+      current === 0 ? storeImages.length - 1 : current - 1,
+    );
+  };
+
+  const showNextImage = () => {
+    setActiveImageIndex((current) =>
+      current === storeImages.length - 1 ? 0 : current + 1,
+    );
+  };
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F5F8FA] px-4 py-10">
-      <section className="w-full max-w-md rounded-3xl border border-[#E7EDF1] bg-white p-6 shadow-lg sm:p-8">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E4F7F3] text-[#00BFA5]">
-          <ShieldCheck size={34} />
+      <section className="w-full max-w-xl rounded-3xl border border-[#E7EDF1] bg-white p-5 shadow-lg sm:p-7 lg:p-8">
+        <div className="mb-5 flex items-center justify-start">
+          <Image
+            src="/landingpagelogo.png"
+            alt="NexoPod"
+            width={150}
+            height={48}
+            priority
+            className="h-10 w-auto object-contain"
+          />
         </div>
 
         {storeLoading ? (
@@ -222,26 +323,56 @@ function PickerVerificationForm() {
           <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
             {storeError}
           </div>
-                ) : storeDetails ? (
+        ) : storeDetails ? (
           <div className="mt-6 overflow-hidden rounded-2xl border border-[#E7EDF1] bg-white">
-            {storeDetails.image?.path ? (
-              <img
-                src={`${API_BASE_URL}${storeDetails.image.path}`}
-                alt={storeDetails.name}
-                className="h-48 w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-36 items-center justify-center bg-[#F1F6F7] text-sm text-[#7B8798]">
-                Store image unavailable
-              </div>
-            )}
+            <div className="relative">
+              {storeImages.length > 0 ? (
+                <>
+                  <img
+                    src={`${API_BASE_URL}${storeImages[activeImageIndex]?.path}`}
+                    alt={`${storeDetails.name} - Image ${activeImageIndex + 1}`}
+                    className="h-52 w-full object-cover"
+                  />
+
+                  {storeImages.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={showPreviousImage}
+                        aria-label="Previous store image"
+                        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#142D46] shadow-md transition hover:bg-white"
+                      >
+                        <ChevronLeft size={20} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={showNextImage}
+                        aria-label="Next store image"
+                        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#142D46] shadow-md transition hover:bg-white"
+                      >
+                        <ChevronRight size={20} />
+                      </button>
+
+                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">
+                        {activeImageIndex + 1} / {storeImages.length}
+                      </div>
+                    </>
+                  )}
+                </>
+              ) : (
+                <div className="flex h-40 items-center justify-center bg-[#F1F6F7] text-sm text-[#7B8798]">
+                  Store image unavailable
+                </div>
+              )}
+            </div>
 
             <div className="p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#00A98F]">
                 Pickup Store
               </p>
 
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-bold text-[#142D46]">
                   {storeDetails.name}
                 </h2>
@@ -283,7 +414,7 @@ function PickerVerificationForm() {
                 </a>
               )}
 
-                            <div className="mt-4 border-t border-[#E7EDF1] pt-3">
+              <div className="mt-4 border-t border-[#E7EDF1] pt-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#7B8798]">
                   Store Timings
                 </p>
@@ -321,14 +452,31 @@ function PickerVerificationForm() {
                     Store Gallery
                   </p>
                   <div className="flex gap-3 overflow-x-auto pb-2">
-                    {storeDetails.images.map((image, index) => (
-                      <img
-                        key={`${image.path}-${index}`}
-                        src={`${API_BASE_URL}${image.path}`}
-                        alt={`${storeDetails.name} gallery ${index + 1}`}
-                        className="h-24 w-32 shrink-0 rounded-xl border border-[#E7EDF1] object-cover"
-                      />
-                    ))}
+                    {storeDetails.images.map((image, index) => {
+                      const carouselIndex = storeDetails.image?.path
+                        ? index + 1
+                        : index;
+
+                      return (
+                        <button
+                          key={`${image.path}-${index}`}
+                          type="button"
+                          onClick={() => setActiveImageIndex(carouselIndex)}
+                          aria-label={`View store image ${index + 1}`}
+                          className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                            activeImageIndex === carouselIndex
+                              ? "border-[#00A98F]"
+                              : "border-[#E7EDF1] hover:border-[#8ADBCB]"
+                          }`}
+                        >
+                          <img
+                            src={`${API_BASE_URL}${image.path}`}
+                            alt={`${storeDetails.name} gallery ${index + 1}`}
+                            className="h-24 w-32 object-cover"
+                          />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}
@@ -351,111 +499,199 @@ function PickerVerificationForm() {
           </button>
         )}
 
-        <div className="mt-5 text-center">
-          <h1 className="text-2xl font-extrabold text-[#142D46]">
-            Verify Your Pickup
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-[#7B8798]">
-            {storeId && !token
-              ? "Enter your registered mobile number and the four-digit pickup PIN to find your booking."
-              : isCustomer
-                ? "Enter your registered mobile number and the four-digit pickup PIN to continue."
-                : "Enter the mobile number assigned by the customer and the four-digit pickup PIN to continue."}
-          </p>
-        </div>
+        {!storeLoading &&
+          !storeError &&
+          qrAuthorized &&
+          !verificationModalOpen && (
+            <button
+              type="button"
+              onClick={() => setVerificationModalOpen(true)}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00BFA5] to-[#00C99A] px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"
+            >
+              <ShieldCheck size={19} />
+              Login to Verify Pickup
+            </button>
+          )}
 
         {!token && !storeId && !bookingReference ? (
           <div className="mt-7 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
             <AlertCircle className="mb-2 inline" size={18} /> Invalid pickup
             link. Please open the complete link shared with you.
           </div>
-        ) : !qrAuthorized ? null : (
-          <form onSubmit={handleVerify} className="mt-7 space-y-5">
-            <div>
-              <label
-                htmlFor="picker-phone"
-                className="mb-2 block text-sm font-semibold text-[#142D46]"
-              >
-                {isCustomer
-                  ? "Customer Registered Mobile Number"
-                  : storeId && !token
-                    ? "Registered Customer / Assigned Picker Mobile Number"
-                    : "Assigned Picker Mobile Number"}
-              </label>
-              <input
-                id="picker-phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel"
-                maxLength={10}
-                value={pickerPhone}
-                onChange={(event) =>
-                  setPickerPhone(
-                    event.target.value.replace(/\D/g, "").slice(0, 10),
-                  )
-                }
-                placeholder="Enter 10-digit mobile number"
-                required
-                className="w-full rounded-xl border border-[#E7EDF1] bg-[#F9FBFC] px-4 py-3.5 text-base text-[#142D46] outline-none transition focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/15"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="pickup-pin"
-                className="mb-2 block text-sm font-semibold text-[#142D46]"
-              >
-                Four-Digit Pickup PIN
-              </label>
-              <input
-                id="pickup-pin"
-                type="password"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={4}
-                value={pin}
-                onChange={(event) =>
-                  setPin(event.target.value.replace(/\D/g, "").slice(0, 4))
-                }
-                placeholder="Enter 4-digit PIN"
-                required
-                className="w-full rounded-xl border border-[#E7EDF1] bg-[#F9FBFC] px-4 py-4 text-center text-2xl font-bold tracking-[0.5em] text-[#142D46] outline-none transition focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/15"
-              />
-            </div>
-
-            {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-                <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                <p>{error}</p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={
-                pickerPhone.length !== 10 || pin.length !== 4 || loading
-              }
-              className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00BFA5] to-[#00C99A] px-5 py-3 font-bold text-white shadow-md shadow-[#00BFA5]/20 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+        ) : qrAuthorized && verificationModalOpen ? (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#142D46]/55 px-4 py-6 backdrop-blur-sm"
+            onClick={() => setVerificationModalOpen(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="pickup-verification-title"
+              onClick={(event) => event.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#E7EDF1] bg-white p-6 shadow-2xl sm:p-8"
             >
-              {loading ? (
-                <>
-                  <LoadingState size={32} />
-                  Verifying...
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 size={18} />
-                  Verify & Continue
-                </>
-              )}
-            </button>
-          </form>
-        )}
+              <button
+                type="button"
+                onClick={() => setVerificationModalOpen(false)}
+                className="absolute right-5 top-5 rounded-lg px-3 py-1.5 text-sm font-semibold text-[#7B8798] transition hover:bg-[#F1F6F7] hover:text-[#142D46]"
+              >
+                Close
+              </button>
+
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E4F7F3] text-[#00BFA5]">
+                <ShieldCheck size={30} />
+              </div>
+
+              <div className="mt-4 text-center">
+                <h1
+                  id="pickup-verification-title"
+                  className="text-2xl font-extrabold text-[#142D46]"
+                >
+                  Verify Your Pickup
+                </h1>
+                <p className="mt-2 text-sm leading-6 text-[#7B8798]">
+                  {storeId && !token
+                    ? "Enter your registered mobile number and the four-digit pickup PIN to find your booking."
+                    : isCustomer
+                      ? "Enter your registered mobile number and the four-digit pickup PIN to continue."
+                      : "Enter the mobile number assigned by the customer and the four-digit pickup PIN to continue."}
+                </p>
+              </div>
+
+              <form onSubmit={handleVerify} className="mt-7 space-y-5">
+                <div>
+                  <label
+                    htmlFor="picker-phone"
+                    className="mb-2 block text-sm font-semibold text-[#142D46]"
+                  >
+                    {isCustomer
+                      ? "Customer Registered Mobile Number"
+                      : storeId && !token
+                        ? "Registered Customer / Assigned Picker Mobile Number"
+                        : "Assigned Picker Mobile Number"}
+                  </label>
+
+                  <div className="flex overflow-hidden rounded-xl border border-[#E7EDF1] bg-[#F9FBFC] transition focus-within:border-[#00BFA5] focus-within:ring-2 focus-within:ring-[#00BFA5]/15">
+                    <span className="flex items-center border-r border-[#E7EDF1] px-4 text-base font-semibold text-[#142D46]">
+                      +91
+                    </span>
+
+                    <input
+                      id="picker-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      maxLength={10}
+                      value={pickerPhone}
+                      onChange={(event) =>
+                        setPickerPhone(
+                          event.target.value.replace(/\D/g, "").slice(0, 10),
+                        )
+                      }
+                      placeholder="Enter 10-digit mobile number"
+                      required
+                      className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-base text-[#142D46] outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-3 block text-sm font-semibold text-[#142D46]">
+                    Four-Digit Pickup PIN
+                  </label>
+
+                  <div className="grid grid-cols-4 gap-3">
+                    {[0, 1, 2, 3].map((index) => (
+                      <input
+                        key={index}
+                        ref={(element) => {
+                          pinInputRefs.current[index] = element;
+                        }}
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        maxLength={1}
+                        value={pin[index] || ""}
+                        onChange={(event) => {
+                          const digit = event.target.value
+                            .replace(/\D/g, "")
+                            .slice(-1);
+                          const updated = pin.split("");
+                          updated[index] = digit;
+                          const nextPin = updated.join("").slice(0, 4);
+
+                          setPin(nextPin);
+
+                          if (digit && index < 3) {
+                            pinInputRefs.current[index + 1]?.focus();
+                          }
+                        }}
+                        onKeyDown={(event) => {
+                          if (
+                            event.key === "Backspace" &&
+                            !pin[index] &&
+                            index > 0
+                          ) {
+                            pinInputRefs.current[index - 1]?.focus();
+                          }
+                        }}
+                        onPaste={(event) => {
+                          event.preventDefault();
+                          const pasted = event.clipboardData
+                            .getData("text")
+                            .replace(/\D/g, "")
+                            .slice(0, 4);
+
+                          if (pasted) {
+                            setPin(pasted);
+                            pinInputRefs.current[
+                              Math.min(pasted.length, 3)
+                            ]?.focus();
+                          }
+                        }}
+                        aria-label={`PIN digit ${index + 1}`}
+                        required
+                        className="!h-14 !w-full !min-w-0 rounded-xl border-2 border-[#DCE7E9] bg-white text-center text-2xl font-bold text-[#142D46] outline-none transition focus:border-[#00BFA5] focus:bg-[#F0FBF9] focus:ring-2 focus:ring-[#00BFA5]/20"
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                    <p>{error}</p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={
+                    pickerPhone.length !== 10 || pin.length !== 4 || loading
+                  }
+                  className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00BFA5] to-[#00C99A] px-5 py-3 font-bold text-white shadow-md shadow-[#00BFA5]/20 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading ? (
+                    <>
+                      <LoadingState size={32} />
+                      Verifying...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={18} />
+                      Verify & Continue
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          </div>
+        ) : null}
 
         <p className="mt-7 text-center text-xs text-[#9AA6B2]">
           NexonPod · Secure Pickup Verification
         </p>
-           </section>
+      </section>
 
       {scheduleVisible && storeDetails && (
         <WeeklyScheduleModal

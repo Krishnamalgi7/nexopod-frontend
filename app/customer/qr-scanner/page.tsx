@@ -130,10 +130,21 @@ function CustomerQRScannerContent() {
                 authorizationResult.data.authorizationToken,
               );
 
-              sessionStorage.setItem(
+                            sessionStorage.setItem(
                 "storeQrAuthorizedStoreId",
                 result.data._id,
               );
+
+              if (isPickupVerification) {
+                sessionStorage.setItem(
+                  "storeQrAuthorizationContext",
+                  pickupToken
+                    ? `picker:${pickupToken}`
+                    : `customer:${bookingReference}`,
+                );
+              } else {
+                sessionStorage.removeItem("storeQrAuthorizationContext");
+              }
 
               if (!cancelled) {
                 const storeId = encodeURIComponent(result.data._id);

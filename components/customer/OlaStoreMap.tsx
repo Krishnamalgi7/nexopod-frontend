@@ -44,9 +44,8 @@ interface OlaStoreMapProps {
 }
 
 const MAP_STYLES = {
-  light:
-    "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/169f21ed-ea37-43ed-aa7c-01d1e09b9a18/Nexo%20style%20white",
-  dark: "https://api.olamaps.io/styleEditor/v1/styleEdit/styles/169f21ed-ea37-43ed-aa7c-01d1e09b9a18/Nexo%20style%20Dark",
+  light: "/api/ola-map-style?theme=light",
+  dark: "/api/ola-map-style?theme=dark",
 };
 
 function getStoreOpenStatus(
@@ -78,9 +77,10 @@ async function getCleanMapStyle(styleUrl: string, apiKey: string) {
 
   const style = await response.json();
 
-  // Remove only the invalid 3D model layer.
+  // Remove all layers that reference the unavailable 3D model source layer.
   style.layers = style.layers.filter(
-    (layer: { id: string }) => layer.id !== "3d_model_data",
+    (layer: { id?: string; "source-layer"?: string }) =>
+      layer.id !== "3d_model_data" && layer["source-layer"] !== "3d_model",
   );
 
   return style;
@@ -169,8 +169,17 @@ export default function OlaStoreMap({
             ? firstStore.location!.coordinates
             : [77.5946, 12.9716];
 
+        const cleanStyleUrl = new URL(
+          currentMapStyle,
+          window.location.origin,
+        ).toString();
+
+        if (cancelled || !mapContainerRef.current) return;
+
+        cleanStyleRef.current = cleanStyleUrl;
+
         const map = await olaMaps.init({
-          style: currentMapStyle,
+          style: cleanStyleUrl,
           container: mapContainerRef.current,
           center,
           zoom: 15,
@@ -254,12 +263,14 @@ export default function OlaStoreMap({
 
     const updateMapStyle = async () => {
       try {
-        const cleanStyle = await getCleanMapStyle(currentMapStyle, apiKey);
+        const cleanStyleUrl = new URL(currentMapStyle, window.location.origin);
+
+        cleanStyleUrl.searchParams.set("api_key", apiKey);
 
         if (cancelled || !mapRef.current) return;
 
-        cleanStyleRef.current = cleanStyle;
-        mapRef.current.setStyle(cleanStyle);
+        cleanStyleRef.current = cleanStyleUrl.toString();
+        mapRef.current.setStyle(cleanStyleUrl.toString());
         appliedStyleUrlRef.current = currentMapStyle;
       } catch (error) {
         console.error("Unable to change Ola Maps theme:", error);
@@ -485,18 +496,9 @@ export default function OlaStoreMap({
           statusText.style.fontSize = "10px";
           statusText.style.fontWeight = "700";
           statusText.style.color =
-            isOpen === null
-              ? "#6B7280"
-              : isOpen
-                ? "#059669"
-                : "#DC2626";
+            isOpen === null ? "#6B7280" : isOpen ? "#059669" : "#DC2626";
 
-          information.append(
-            storeName,
-            statusText,
-            distanceText,
-            servicesText,
-          );
+          information.append(storeName, statusText, distanceText, servicesText);
 
           // Right chevron.
           const chevron = document.createElement("span");

@@ -729,10 +729,14 @@ function CreateBookingContent({
         }`,
         {
           method: "POST",
-          headers:
+                    headers:
             mode === "shopowner"
               ? { Authorization: `Bearer ${token}` }
-              : undefined,
+              : {
+                  Authorization: `Bearer ${
+                    sessionStorage.getItem("storeQrAuthorizationToken") || ""
+                  }`,
+                },
           body: formData,
         },
       );

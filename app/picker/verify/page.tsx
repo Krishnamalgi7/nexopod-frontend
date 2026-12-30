@@ -1,17 +1,114 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  ScanQrCode,
+} from "lucide-react";
 import API_BASE_URL from "@/services/common/api";
 import LoadingState from "@/components/common/LoadingState";
+import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 
 function PickerVerificationForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
   const storeId = searchParams.get("storeId") || "";
   const bookingReference = searchParams.get("bookingReference") || "";
   const isCustomer = Boolean(bookingReference);
+
+  const [storeDetails, setStoreDetails] = useState<{
+    _id: string;
+    storeCode: string;
+    name: string;
+    address?: string;
+    addressLink?: string;
+        contactNumber?: string;
+    timings?: string;
+    isOpen?: boolean;
+    currentDay?: string;
+    services?: string[];
+    weeklyTimings?: Record<
+      string,
+      {
+        isClosed: boolean;
+        openTime?: string;
+        closeTime?: string;
+      }
+    >;
+    image?: {
+      type: string;
+      path: string;
+    };
+    images?: {
+      type: string;
+      path: string;
+    }[];
+  } | null>(null);
+
+  const [storeLoading, setStoreLoading] = useState(true);
+  const [storeError, setStoreError] = useState("");
+  const [qrAuthorized, setQrAuthorized] = useState(false);
+  const [scheduleVisible, setScheduleVisible] = useState(false);
+
+  useEffect(() => {
+    if (!storeDetails?._id) return;
+
+    const authorizedToken = sessionStorage.getItem("storeQrAuthorizationToken");
+    const authorizedStoreId = sessionStorage.getItem(
+      "storeQrAuthorizedStoreId",
+    );
+
+    setQrAuthorized(
+      Boolean(authorizedToken && authorizedStoreId === storeDetails._id),
+    );
+  }, [storeDetails]);
+
+  useEffect(() => {
+    const resolveStore = async () => {
+      try {
+        setStoreLoading(true);
+        setStoreError("");
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/bookings/pick-me-later/resolve`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              ...(token ? { token } : { bookingReference }),
+            }),
+          },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.data?.store?._id) {
+          throw new Error(result.message || "Unable to load Store details.");
+        }
+
+        setStoreDetails(result.data.store);
+      } catch (err) {
+        setStoreError(
+          err instanceof Error ? err.message : "Unable to load Store details.",
+        );
+      } finally {
+        setStoreLoading(false);
+      }
+    };
+
+    if (token || bookingReference) {
+      resolveStore();
+    } else {
+      setStoreError("Invalid pickup link.");
+      setStoreLoading(false);
+    }
+  }, [token, bookingReference]);
 
   const [pickerPhone, setPickerPhone] = useState("");
   const [pin, setPin] = useState("");
@@ -40,17 +137,22 @@ function PickerVerificationForm() {
           ? `${API_BASE_URL}/api/bookings/pick-me-later/verify/${encodeURIComponent(token)}`
           : `${API_BASE_URL}/api/bookings/pick-me-later/verify-by-store`;
 
+      const storeQrAuthorizationToken = sessionStorage.getItem(
+        "storeQrAuthorizationToken",
+      );
+
       const response = await fetch(verificationUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${storeQrAuthorizationToken || ""}`,
         },
         body: JSON.stringify({
           ...(isCustomer
             ? { bookingReference, customerPhone: pickerPhone }
             : { pickerPhone }),
           pin,
-          ...(storeId && !token && !isCustomer ? { storeId } : {}),
+          storeId: storeDetails?._id || storeId,
         }),
       });
 
@@ -112,6 +214,143 @@ function PickerVerificationForm() {
           <ShieldCheck size={34} />
         </div>
 
+        {storeLoading ? (
+          <div className="mt-6 flex justify-center">
+            <LoadingState size={36} />
+          </div>
+        ) : storeError ? (
+          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+            {storeError}
+          </div>
+                ) : storeDetails ? (
+          <div className="mt-6 overflow-hidden rounded-2xl border border-[#E7EDF1] bg-white">
+            {storeDetails.image?.path ? (
+              <img
+                src={`${API_BASE_URL}${storeDetails.image.path}`}
+                alt={storeDetails.name}
+                className="h-48 w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-36 items-center justify-center bg-[#F1F6F7] text-sm text-[#7B8798]">
+                Store image unavailable
+              </div>
+            )}
+
+            <div className="p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#00A98F]">
+                Pickup Store
+              </p>
+
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-bold text-[#142D46]">
+                  {storeDetails.name}
+                </h2>
+
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    storeDetails.isOpen
+                      ? "bg-green-50 text-green-700"
+                      : "bg-red-50 text-red-600"
+                  }`}
+                >
+                  {storeDetails.isOpen ? "Open" : "Closed"}
+                </span>
+              </div>
+
+              {storeDetails.address && (
+                <p className="mt-2 text-sm leading-6 text-[#7B8798]">
+                  {storeDetails.address}
+                </p>
+              )}
+
+              {storeDetails.addressLink && (
+                <a
+                  href={storeDetails.addressLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center rounded-lg bg-[#E8F7F4] px-3 py-2 text-sm font-semibold text-[#008F7A]"
+                >
+                  Get Directions
+                </a>
+              )}
+
+              {storeDetails.contactNumber && (
+                <a
+                  href={`tel:${storeDetails.contactNumber}`}
+                  className="mt-3 block text-sm font-semibold text-[#142D46]"
+                >
+                  Contact: {storeDetails.contactNumber}
+                </a>
+              )}
+
+                            <div className="mt-4 border-t border-[#E7EDF1] pt-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#7B8798]">
+                  Store Timings
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setScheduleVisible(true)}
+                  className="mt-1 text-sm font-semibold text-[#008F7A] hover:underline"
+                >
+                  See weekly schedule
+                </button>
+              </div>
+
+              {storeDetails.services?.length ? (
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#7B8798]">
+                    Available Services
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {storeDetails.services.map((service) => (
+                      <span
+                        key={service}
+                        className="rounded-full bg-[#E8F7F4] px-3 py-1.5 text-xs font-semibold text-[#008F7A]"
+                      >
+                        {service}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {storeDetails.images?.length ? (
+                <div className="mt-4">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#7B8798]">
+                    Store Gallery
+                  </p>
+                  <div className="flex gap-3 overflow-x-auto pb-2">
+                    {storeDetails.images.map((image, index) => (
+                      <img
+                        key={`${image.path}-${index}`}
+                        src={`${API_BASE_URL}${image.path}`}
+                        alt={`${storeDetails.name} gallery ${index + 1}`}
+                        className="h-24 w-32 shrink-0 rounded-xl border border-[#E7EDF1] object-cover"
+                      />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {!storeLoading && !storeError && storeDetails && !qrAuthorized && (
+          <button
+            type="button"
+            onClick={() =>
+              router.push(
+                `/customer/qr-scanner?pickupToken=${encodeURIComponent(token)}&bookingReference=${encodeURIComponent(bookingReference)}&expectedStoreId=${encodeURIComponent(storeDetails._id)}`,
+              )
+            }
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00A98F] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#008F7A]"
+          >
+            <ScanQrCode size={20} />
+            Scan Store QR to Continue
+          </button>
+        )}
+
         <div className="mt-5 text-center">
           <h1 className="text-2xl font-extrabold text-[#142D46]">
             Verify Your Pickup
@@ -130,7 +369,7 @@ function PickerVerificationForm() {
             <AlertCircle className="mb-2 inline" size={18} /> Invalid pickup
             link. Please open the complete link shared with you.
           </div>
-        ) : (
+        ) : !qrAuthorized ? null : (
           <form onSubmit={handleVerify} className="mt-7 space-y-5">
             <div>
               <label
@@ -216,7 +455,15 @@ function PickerVerificationForm() {
         <p className="mt-7 text-center text-xs text-[#9AA6B2]">
           NexonPod · Secure Pickup Verification
         </p>
-      </section>
+           </section>
+
+      {scheduleVisible && storeDetails && (
+        <WeeklyScheduleModal
+          storeName={storeDetails.name}
+          weeklyTimings={storeDetails.weeklyTimings}
+          onClose={() => setScheduleVisible(false)}
+        />
+      )}
     </main>
   );
 }

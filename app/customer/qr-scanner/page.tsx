@@ -15,8 +15,12 @@ import LoadingState from "@/components/common/LoadingState";
 
 function CustomerQRScannerContent() {
   const router = useRouter();
-const searchParams = useSearchParams();
-const selectedService = searchParams.get("service");
+  const searchParams = useSearchParams();
+  const selectedService = searchParams.get("service");
+  const pickupToken = searchParams.get("pickupToken") || "";
+  const bookingReference = searchParams.get("bookingReference") || "";
+  const expectedStoreId = searchParams.get("expectedStoreId") || "";
+  const isPickupVerification = Boolean(pickupToken || bookingReference);
 
   const scannerRef = useRef<any>(null);
   const processingRef = useRef(false);
@@ -87,23 +91,73 @@ const selectedService = searchParams.get("service");
                 throw new Error(result.message || "Unable to find this store.");
               }
 
-              if (!cancelled) {
-  const storeId = encodeURIComponent(result.data._id);
+              if (
+                isPickupVerification &&
+                (!expectedStoreId || result.data._id !== expectedStoreId)
+              ) {
+                throw new Error(
+                  "This QR code does not belong to the pickup Store. Please scan the correct Store QR code.",
+                );
+              }
+              const authorizationResponse = await fetch(
+                `${API_BASE_URL}/api/public/stores/qr/${encodeURIComponent(storeCode)}/authorize`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    expectedStoreId: result.data._id,
+                  }),
+                },
+              );
 
-  if (selectedService === "Phone Charging") {
-    router.replace(
-      `/customer/create-booking/phone-charging?storeId=${storeId}`,
-    );
-  } else if (selectedService === "Pick Me Later") {
-    router.replace(
-      `/customer/create-booking/pick-me-later/options?storeId=${storeId}`,
-    );
-  } else {
-    router.replace(
-      `/customer/store-details?storeId=${storeId}&source=qr`,
-    );
-  }
-}
+              const authorizationResult = await authorizationResponse.json();
+
+              if (
+                !authorizationResponse.ok ||
+                !authorizationResult.success ||
+                !authorizationResult.data?.authorizationToken
+              ) {
+                throw new Error(
+                  authorizationResult.message ||
+                    "Unable to authorize this Store QR code.",
+                );
+              }
+
+              sessionStorage.setItem(
+                "storeQrAuthorizationToken",
+                authorizationResult.data.authorizationToken,
+              );
+
+              sessionStorage.setItem(
+                "storeQrAuthorizedStoreId",
+                result.data._id,
+              );
+
+              if (!cancelled) {
+                const storeId = encodeURIComponent(result.data._id);
+
+                if (isPickupVerification) {
+                  const pickupParams = pickupToken
+                    ? `token=${encodeURIComponent(pickupToken)}`
+                    : `bookingReference=${encodeURIComponent(bookingReference)}`;
+
+                  router.replace(`/picker/verify?${pickupParams}`);
+                } else if (selectedService === "Phone Charging") {
+                  router.replace(
+                    `/customer/create-booking/phone-charging?storeId=${storeId}`,
+                  );
+                } else if (selectedService === "Pick Me Later") {
+                  router.replace(
+                    `/customer/create-booking/pick-me-later/options?storeId=${storeId}`,
+                  );
+                } else {
+                  router.replace(
+                    `/customer/store-details?storeId=${storeId}&source=qr`,
+                  );
+                }
+              }
             } catch (err) {
               if (!cancelled) {
                 setError(
@@ -185,7 +239,15 @@ const selectedService = searchParams.get("service");
 
       scannerRef.current = null;
     };
-}, [scannerKey, router, selectedService]);
+  }, [
+    scannerKey,
+    router,
+    selectedService,
+    pickupToken,
+    bookingReference,
+    expectedStoreId,
+    isPickupVerification,
+  ]);
 
   const handleRetry = useCallback(() => {
     setError("");
@@ -303,7 +365,7 @@ const selectedService = searchParams.get("service");
           )}
         </section>
 
-                <p className="mt-5 text-center text-xs leading-5 text-(--text-secondary)">
+        <p className="mt-5 text-center text-xs leading-5 text-(--text-secondary)">
           Camera access is required to scan the store QR code. Allow camera
           permission when your browser asks.
         </p>

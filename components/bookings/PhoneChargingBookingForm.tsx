@@ -315,11 +315,17 @@ function CreateBookingContent({
           : `${process.env.NEXT_PUBLIC_API_URL}/api/bookings/phone-charging`,
         {
           method: "POST",
-          headers: {
+                    headers: {
             "Content-Type": "application/json",
             ...(isShopOwner && token
               ? { Authorization: `Bearer ${token}` }
-              : {}),
+              : !isShopOwner
+                ? {
+                    Authorization: `Bearer ${
+                      sessionStorage.getItem("storeQrAuthorizationToken") || ""
+                    }`,
+                  }
+                : {}),
           },
           body: JSON.stringify({
             ...(isShopOwner ? {} : { storeId }),

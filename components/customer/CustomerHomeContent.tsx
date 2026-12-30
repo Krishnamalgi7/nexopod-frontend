@@ -826,7 +826,7 @@ export default function UserHomePage() {
 
             <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
               <span className="rounded-full bg-(--surface-secondary) px-4 py-2 text-xs font-semibold text-(--primary) sm:text-sm">
-                {pagination?.totalStores ?? filteredStores.length} stores
+                {filteredStores.length} {filteredStores.length === 1 ? "store" : "stores"}
               </span>
 
               <button

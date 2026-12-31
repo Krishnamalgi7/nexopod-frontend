@@ -518,7 +518,7 @@ export default function ServiceGuide({ storeId, service, prices = {} }: Props) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-extrabold">
-                  Today's Slot Availability
+                  Live Slot Availability
                 </h2>
 
                 <p className="mt-1 text-sm text-(--text-secondary)">

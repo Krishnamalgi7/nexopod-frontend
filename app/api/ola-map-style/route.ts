@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 
 const MAP_STYLES = {
   light:
@@ -8,8 +9,10 @@ const MAP_STYLES = {
 
 export async function GET(request: NextRequest) {
   try {
-    const theme = request.nextUrl.searchParams.get("theme");
-    const apiKey = request.nextUrl.searchParams.get("api_key");
+    const { searchParams } = new URL(request.url);
+
+const theme = searchParams.get("theme");
+const apiKey = searchParams.get("api_key");
 
     if ((theme !== "light" && theme !== "dark") || !apiKey) {
       return NextResponse.json(
@@ -44,7 +47,9 @@ export async function GET(request: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
-  } catch (error) {
+    } catch (error) {
+    unstable_rethrow(error);
+
     console.error("Ola Maps style proxy failed:", error);
 
     return NextResponse.json(

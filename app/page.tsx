@@ -259,7 +259,7 @@ export default function HomePage() {
 
           {/* Footer bottom */}
           <div className="mt-7 flex flex-col gap-4 border-t border-white/15 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 NexonPod. All rights reserved.</p>
+            <p>© 2026 Get-it-Done Technologies - All Rights Reserved</p>
 
             <p>
               Location data ©{" "}

@@ -1011,7 +1011,7 @@ export default function UserHomePage() {
               <div key={image} className="h-full w-full shrink-0">
                 <ImageWithFallback
                   src={image}
-                  alt={`NexoPod promotion ${index + 1}`}
+                  alt={`NexonPod promotion ${index + 1}`}
                   className="h-full w-full object-contain lg:object-cover"
                 />
               </div>
@@ -1051,7 +1051,7 @@ export default function UserHomePage() {
               </h2>
 
               <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
-                Allow location access to discover NexoPod stores near you.
+                Allow location access to discover NexonPod stores near you.
                 Please enable location permission in your browser's site
                 settings.
               </p>

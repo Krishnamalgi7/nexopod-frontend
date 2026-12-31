@@ -30,7 +30,7 @@ export default function AuthLayout({ children, mode }: AuthLayoutProps) {
             <div className="mb-7 flex flex-col items-center text-center">
               <Link href="/" className="inline-block">
                 <h1 className="text-[38px] font-extrabold tracking-tight text-(--text-primary)">
-                  Nexo<span className="text-(--primary)">Pod</span>
+                  Nexon<span className="text-(--primary)">Pod</span>
                 </h1>
               </Link>
               <p className="mt-3 text-base text-(--text-secondary) sm:text-lg">

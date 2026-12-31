@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, House } from "lucide-react";
 import AuthLayout from "@/components/superadmin/AuthLayout";
 import {
   loginUser,
@@ -76,11 +77,11 @@ export default function LoginPage() {
   return (
     <AuthLayout mode="login">
       {/* Visible soft abstract background */}
-<div className="pointer-events-none absolute -left-30 -top-60 h-[460px] w-[460px] rounded-full bg-(--primary)/20 blur-2xl" />
+      <div className="pointer-events-none absolute -left-30 -top-60 h-[460px] w-[460px] rounded-full bg-(--primary)/20 blur-2xl" />
 
-<div className="pointer-events-none absolute -bottom-100 -right-38 h-[500px] w-[500px] rounded-full bg-(--primary)/20 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-100 -right-38 h-[500px] w-[500px] rounded-full bg-(--primary)/20 blur-2xl" />
 
-<div className="pointer-events-none absolute right-[35%] top-[15%] h-[220px] w-[220px] rounded-full bg-(--primary)/10 blur-2xl" />
+      <div className="pointer-events-none absolute right-[35%] top-[15%] h-[220px] w-[220px] rounded-full bg-(--primary)/10 blur-2xl" />
 
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold tracking-tight text-(--text-primary) sm:text-4xl">
@@ -176,6 +177,16 @@ export default function LoginPage() {
         >
           {loading ? "Signing in..." : "Sign In"}
         </button>
+
+         <div className="mb-5 flex justify-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-4 py-2.5 text-sm font-semibold text-(--text-primary) transition hover:border-(--primary) hover:text-(--primary)"
+            >
+              <House size={17} />
+              Home
+            </Link>
+          </div>
       </form>
 
       {registrationOpen && (

@@ -1,5 +1,7 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
+import { House } from "lucide-react";
 import { useShopOwnerAuthStore } from "@/stores/shopowner/authStore";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -282,7 +284,7 @@ export default function ShopOwnerLoginPage() {
                 isKeyboardOpen ? "text-2xl lg:text-4xl" : "text-4xl sm:text-5xl"
               }`}
             >
-              Nexo<span className="text-(--primary)">Pod</span>
+              Nexon<span className="text-(--primary)">Pod</span>
             </h1>
 
             <h2
@@ -448,6 +450,16 @@ export default function ShopOwnerLoginPage() {
                 </p>
               )}
             </form>
+
+            <div className="mt-4 flex justify-center">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 rounded-xl border border-(--border) bg-(--surface) px-4 py-2.5 text-sm font-semibold text-(--text-primary) transition hover:border-(--primary) hover:text-(--primary)"
+              >
+                <House size={17} />
+                Home
+              </Link>
+            </div>
           </div>
 
           <div

@@ -17,6 +17,7 @@ import {
   UserRound,
   Trash2,
   Package,
+  Camera,
 } from "lucide-react";
 import WeeklyScheduleModal from "@/components/common/WeeklyScheduleModal";
 import LoadingState from "@/components/common/LoadingState";
@@ -729,7 +730,7 @@ function CreateBookingContent({
         }`,
         {
           method: "POST",
-                    headers:
+          headers:
             mode === "shopowner"
               ? { Authorization: `Bearer ${token}` }
               : {
@@ -1329,24 +1330,41 @@ function CreateBookingContent({
                               {item.name.trim() || `Item ${index + 1}`}
                             </p>
 
-                            <p className="mt-1 text-xs text-(--text-secondary)">
+                            <p
+                              className="mt-1 truncate text-xs text-(--text-secondary)"
+                              title={item.photo ? item.photo.name : undefined}
+                            >
                               {item.photo ? item.photo.name : "Photo required"}
                             </p>
 
-                            <label className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--primary)">
-                              <ImagePlus size={14} />
-                              {item.photo ? "Change photo" : "Upload photo"}
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                              <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--primary)">
+                                <Camera size={14} />
+                                Take Photo
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  capture="environment"
+                                  className="hidden"
+                                  onChange={(event) =>
+                                    handleItemPhotoChange(event, index)
+                                  }
+                                />
+                              </label>
 
-                              <input
-                                type="file"
-                                accept="image/*"
-                                capture="environment"
-                                className="hidden"
-                                onChange={(event) =>
-                                  handleItemPhotoChange(event, index)
-                                }
-                              />
-                            </label>
+                              <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--primary)">
+                                <ImagePlus size={14} />
+                                Gallery
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(event) =>
+                                    handleItemPhotoChange(event, index)
+                                  }
+                                />
+                              </label>
+                            </div>
                           </div>
 
                           {item.photo && (

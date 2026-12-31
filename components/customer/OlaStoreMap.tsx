@@ -133,7 +133,7 @@ export default function OlaStoreMap({
     // Start timeout before SDK initialization.
     loadTimeout = setTimeout(() => {
       loadTimedOut = true;
-      setMapError("The map is taking too long to load.");
+      setMapError("We are expiencing high traffic kindly browse the nearby stores below");
     }, 15000);
 
     const initializeMap = async () => {
@@ -569,10 +569,10 @@ export default function OlaStoreMap({
           nameLabel.style.position = "relative";
           nameLabel.style.zIndex = "1";
 
-          // Existing NexoPod marker image.
+          // Existing NexonPod marker image.
           const markerElement = document.createElement("img");
           markerElement.src = "/nexopod-marker.png";
-          markerElement.alt = "NexoPod store";
+          markerElement.alt = "NexonPod store";
           markerElement.style.width = "90px";
           markerElement.style.height = "90px";
           markerElement.style.objectFit = "contain";
@@ -696,7 +696,7 @@ export default function OlaStoreMap({
           </button>
 
           <p className="text-xs text-(--text-secondary)">
-            Please check your internet connection and try again.
+            Map is only pointing out the marker you can still browse the nearby stores below.
           </p>
         </div>
       ) : (

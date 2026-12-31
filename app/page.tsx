@@ -184,15 +184,10 @@ export default function HomePage() {
         })}
       </section>
 
-
-     
-     
       {/* Landing Page Footer */}
       <footer className="relative z-10 mt-0 overflow-hidden bg-[#073F43] text-white">
         <div className="mx-auto w-full max-w-[1440px] px-6 py-5 sm:px-10 lg:px-16">
-
           <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
-
             {/* Brand section */}
             <div className="max-w-xl">
               <div className="inline-flex rounded-xl bg-white px-3 py-2">
@@ -212,48 +207,32 @@ export default function HomePage() {
               </h2>
 
               <p className="mt-3 max-w-md text-sm leading-7 text-white/70">
-                Discover nearby stores, explore available services,
-                and book appointments with ease through NexonPod.
+                Discover nearby stores, explore available services, and book
+                appointments with ease through NexonPod.
               </p>
             </div>
 
             {/* Account section */}
-            <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5 lg:min-w-[390px]">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-200">
-                Account access
+            <div className="flex flex-col gap-3 lg:items-end">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/50">
+                Account Access
               </p>
 
-              <h3 className="mt-2 text-xl font-bold">
-                Welcome back
-              </h3>
+              <Link
+                href="/shopowner/login"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm text-white/75 transition hover:border-white/40 hover:bg-white/5 hover:text-white"
+              >
+                Shop Owner Login
+                <ArrowRight size={15} />
+              </Link>
 
-              <p className="mt-1 text-sm text-white/65">
-                Sign in to manage your account.
-              </p>
-
-              <div className="mt-4 flex flex-col gap-2">
-                <Link
-                  href="/shopowner/login"
-                  className="flex items-center justify-between rounded-xl bg-[#10A69B] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0D9488]"
-                >
-                  <span className="flex items-center gap-2">
-                    <Store size={18} />
-                    Shop Owner Login
-                  </span>
-                  <ArrowRight size={18} />
-                </Link>
-
-                <Link
-                  href="/superadmin/login"
-                  className="flex items-center justify-between rounded-xl border border-white/20 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
-                >
-                  <span className="flex items-center gap-2">
-                    <ShieldCheck size={18} />
-                    Admin Login
-                  </span>
-                  <ArrowRight size={18} />
-                </Link>
-              </div>
+              <Link
+                href="/superadmin/login"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm text-white/75 transition hover:border-white/40 hover:bg-white/5 hover:text-white"
+              >
+                Admin Login
+                <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
 
@@ -276,10 +255,7 @@ export default function HomePage() {
         </div>
       </footer>
 
-
-
       <SupportPopup />
-
     </main>
   );
 }

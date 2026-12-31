@@ -307,7 +307,7 @@ function PickerVerificationForm() {
         <div className="mb-5 flex items-center justify-start">
           <Image
             src="/landingpagelogo.png"
-            alt="NexoPod"
+            alt="NexonPod"
             width={150}
             height={48}
             priority
